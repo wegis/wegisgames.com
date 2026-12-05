@@ -13,63 +13,72 @@
   --serif:'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang','바탕',serif;
   --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
   --pen:'Nanum Pen Script','Nanum Myeongjo','Batang',serif;
-  --ink:#1d1c21; --paper:#f6f3ec; --accent:#a3261e;
+  /* the book's colours: white paper, black ink, a green-grey for small print, vermilion from the cover */
+  --ink:#151515; --paper:#ffffff; --accent:#e2381f; --gray:#8e9184; --cover-ink:#1e0b07;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#0b0d12;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:#0a0a0a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;outline:none}
 
 /* ---------- HUD ---------- */
-.hud{position:fixed;z-index:6;font:500 12px/1.4 var(--sans);letter-spacing:.04em;color:#f1ede4;text-shadow:0 1px 6px rgba(0,0,0,.6);user-select:none}
-#roomtag{top:max(16px,env(safe-area-inset-top));left:18px;cursor:pointer}
-#roomtag .n{display:block;font-size:11px;opacity:.65;letter-spacing:.18em}
+.hud{position:fixed;z-index:6;font:500 12px/1.4 var(--sans);letter-spacing:.04em;color:var(--ink);text-shadow:none;user-select:none}
+#roomtag{top:max(12px,env(safe-area-inset-top));left:12px;cursor:pointer;background:rgba(255,255,255,.85);padding:7px 13px 8px;border-radius:2px}
+#roomtag .n{display:block;font-size:11px;color:var(--gray);letter-spacing:.18em}
 #roomtag .t{display:block;font:700 19px/1.3 var(--serif);letter-spacing:0}
 #tools{top:max(14px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
-#tools button{background:rgba(20,20,26,.62);border:1px solid rgba(255,255,255,.16);color:#f1ede4;padding:7px 11px;border-radius:999px;font-size:12px;backdrop-filter:blur(6px)}
-#tools button:hover{background:rgba(40,40,48,.8)}
-#count{left:18px;bottom:max(16px,env(safe-area-inset-bottom));opacity:.85}
+#tools button{background:rgba(255,255,255,.85);border:1px solid rgba(21,21,21,.12);color:var(--ink);padding:7px 11px;border-radius:2px;font-size:12px;backdrop-filter:blur(6px)}
+#tools button:hover{background:#fff}
+#count{left:16px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(255,255,255,.85);padding:5px 12px;border-radius:2px}
 #count b{font:700 15px var(--serif)}
 #prompt{left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
-  background:rgba(250,247,240,.95);color:var(--ink);text-shadow:none;border-radius:999px;padding:10px 18px 10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:13px;display:flex;gap:10px;align-items:center}
+  background:#fff;color:var(--ink);text-shadow:none;border-radius:2px;padding:10px 18px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:13px;display:flex;gap:10px;align-items:center}
 #prompt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #prompt .k{font-size:11px;opacity:.55}
 #prompt .no{font:700 15px var(--serif)}
 #banner{top:max(62px,calc(env(safe-area-inset-top) + 48px));left:50%;transform:translate(-50%,-8px);width:min(520px,calc(100vw - 32px));opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;
-  background:rgba(250,247,240,.93);color:var(--ink);text-shadow:none;border-radius:6px;padding:18px 22px 16px;box-shadow:0 14px 50px rgba(0,0,0,.35);letter-spacing:0}
+  background:rgba(255,255,255,.95);color:var(--ink);text-shadow:none;border-radius:2px;padding:18px 22px 16px;box-shadow:0 12px 40px rgba(0,0,0,.22);letter-spacing:0}
 #banner.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #banner .n{font:500 11px var(--sans);letter-spacing:.2em;opacity:.55}
 #banner .t{font:800 24px/1.35 var(--serif);margin:4px 0 6px}
 #banner .s{font:400 14px/1.6 var(--serif);color:#5b5048;margin-bottom:10px}
 #banner .i{font:400 12.5px/1.75 var(--sans);color:#4a4650;border-top:1px solid rgba(0,0,0,.1);padding-top:10px}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38) 100%)}
-#heartvig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,20,35,.55) 100%)}
+#heartvig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(226,56,31,.45) 100%)}
 
 /* ---------- overlays ---------- */
-.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,8,12,.58);backdrop-filter:blur(3px);transition:opacity .35s}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(21,21,21,.35);backdrop-filter:blur(3px);transition:opacity .35s}
 .ov.hidden{opacity:0;pointer-events:none}
-.card{background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.5);transition:transform .4s,background-color .8s,color .8s}
+.card{background:var(--paper);color:var(--ink);border-radius:2px;box-shadow:0 24px 70px rgba(0,0,0,.28);transition:transform .4s,background-color .8s,color .8s}
 .ov.hidden .card{transform:translateY(14px)}
 .x{font:500 12px var(--sans);letter-spacing:.06em;opacity:.6;padding:6px 4px;white-space:nowrap;flex:none}
 .x:hover{opacity:1}
 
 /* start */
-#start{background:radial-gradient(ellipse at 50% 40%,#1b1c24 0%,#0b0d12 70%)}
-#start .inner{width:min(620px,92vw);color:#efeae0;text-align:center;padding:24px}
-#start .by{font:500 12px var(--sans);letter-spacing:.35em;opacity:.6}
-#start h1{font:800 clamp(30px,6vw,50px)/1.3 var(--serif);margin:18px 0 22px;letter-spacing:-.01em;word-break:keep-all}
-#start .st{font:400 15px/1.95 var(--serif);opacity:.82;word-break:keep-all}
-#start .how{margin:26px auto 0;font:400 12px/1.9 var(--sans);opacity:.55;word-break:keep-all}
-#start .past{margin-top:12px;font:400 12px var(--sans);color:#9fb3d9;opacity:.9}
-#start .home{position:absolute;top:max(16px,env(safe-area-inset-top));left:18px;font:500 12px var(--sans);letter-spacing:.06em;color:#efeae0;opacity:.6;text-decoration:none}#start .home:hover{opacity:1}
-.mh-r{display:flex;gap:12px;align-items:flex-start;flex:none}.mh-r a.x{text-decoration:none;color:inherit}
-#start .btns{margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#start .alt{margin-top:18px;font:400 12px var(--sans);opacity:.55}
+/* the start screen is the book's cover: vermilion, one white cut, the title standing beside it */
+#start{background:linear-gradient(180deg,#e4412a 0%,#df3920 52%,#d02d18 100%);color:var(--cover-ink);gap:clamp(18px,5vw,72px);padding:max(46px,env(safe-area-inset-top)) 4vw max(20px,env(safe-area-inset-bottom));backdrop-filter:none}
+#start .cover{position:relative;flex:none;height:min(86vh,(92vw - 400px) * 1.42);min-height:280px;aspect-ratio:560/795;container-type:size}
+#start .cut{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#start h1{position:absolute;left:66.6%;top:12.6%;margin:0;writing-mode:vertical-rl;white-space:nowrap;font:400 15px/1 var(--serif);font-size:max(13px,2.15cqh);letter-spacing:.56em;word-spacing:-.1em}
+#start .by{position:absolute;left:9.4%;top:91.4%;white-space:nowrap;font:400 11px/1 var(--serif);font-size:max(11px,1.4cqh);letter-spacing:.42em}
+#start .inner{width:min(360px,100%);flex:none;align-self:flex-end;margin-bottom:7vh;text-align:left;max-height:100%;overflow:auto}
+#start .how{font:400 12px/1.95 var(--sans);opacity:.82;word-break:keep-all}
+#start .how .t{display:none}
+body.touch #start .how .d{display:none}
+body.touch #start .how .t{display:inline}
+#start .rot{display:none;margin-top:10px;font:400 12px var(--sans);opacity:.85}
+#start .past{margin-top:12px;font:400 12px var(--sans);opacity:.85}
+#start .btns{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+#start .btns button{padding:12px 20px;border-radius:2px;font:500 14px var(--sans);letter-spacing:.04em}
+#start .btns button:disabled{opacity:.45;cursor:wait}
+#start .b1{background:var(--cover-ink);color:#fbf3ee}
+#start .b2{border:1px solid rgba(30,11,7,.55);color:var(--cover-ink)}
+#start .b1:not(:disabled):hover{background:#000}
+#start .b2:not(:disabled):hover{background:rgba(30,11,7,.08)}
+#start .home{position:absolute;top:max(16px,env(safe-area-inset-top));left:18px;font:500 12px var(--sans);letter-spacing:.06em;color:var(--cover-ink);opacity:.72;text-decoration:none;z-index:1}#start .home:hover{opacity:1}
+@media (max-aspect-ratio:1/1){#start{flex-direction:column;justify-content:flex-start;gap:12px}#start .cover{height:auto;width:min(84vw,(100vh - 310px) * .7045)}#start .inner{align-self:center;margin:0;width:min(420px,92vw)}}
+#start .alt{margin-top:16px;font:400 12px var(--sans);opacity:.75}
 #start .alt a{color:inherit;text-underline-offset:3px}
-#start .btns button{padding:13px 22px;border-radius:999px;font:500 14px var(--sans);letter-spacing:.04em}
-#start .b1{background:#efeae0;color:#14141a}
-#start .b2{border:1px solid rgba(239,234,224,.35);color:#efeae0}
-#start .b1:hover{background:#fff}
 
 /* reader */
 #reader .card{width:min(780px,94vw);max-height:min(92vh,92dvh);display:flex;flex-direction:column}
@@ -90,16 +99,12 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-a
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* room themes for reader */
-#reader[data-room=lobby] .card{background:#f6f3ec}
-#reader[data-room=glass] .card{background:#eaf0f3}
-#reader[data-room=room] .card{background:#16151b;color:#e8e2d6}
-#reader[data-room=thread] .card{background:#f6ede8}
+#reader[data-room=room] .card{background:#151515;color:#f0efea}
 #reader[data-room=thread] .pc-no{color:var(--accent);opacity:.8}
-#reader[data-room=fog] .card{background:#e9ebec}
-#reader[data-room=heart] .card{background:#f6eceb}
-#reader[data-room=inherit] .card{background:#f0e9dd}
-#reader[data-room=game] .card{background:#f2e7cf}
-#reader[data-room=ring] .card{background:#eeebf4}
+#reader[data-room=fog] .card{background:#f3f3f1}
+#reader[data-room=heart] .card{background:#fbf3ef}
+/* the book prints no numbers over its pieces */
+.pc-no,#ending .no{display:none}
 
 /* modes */
 .dialogue .dl{animation:rise .5s ease both;max-width:80%}
@@ -112,11 +117,11 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-a
 .fade .ln{transition:opacity 1s}
 .capsule{display:flex;flex-direction:column;align-items:center;gap:7px;white-space:normal}
 .capsule .ln{display:inline-block;min-width:4.6em;text-align:center;border:1.5px solid currentColor;border-radius:999px;padding:1px 14px;line-height:1.9;
-  background:linear-gradient(90deg,rgba(163,38,30,.12) 0 50%,transparent 50%);animation:rise .5s ease both}
+  background:linear-gradient(90deg,rgba(226,56,31,.12) 0 50%,transparent 50%);animation:rise .5s ease both}
 .capsule .ln:last-child{min-width:2.2em;border-style:dashed}
 .diptych{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(18px,6vw,70px)}
 .diptych .col .ln{transition:color .25s,background-color .25s;border-radius:3px}
-.diptych .col .ln.hl{color:var(--accent);background:rgba(163,38,30,.07)}
+.diptych .col .ln.hl{color:var(--accent);background:rgba(226,56,31,.07)}
 @media (max-width:520px){.diptych{gap:0 16px}.diptych .pc-text{font-size:15px}}
 .breath{position:relative}
 .breath .veil{position:absolute;inset:-16px -20px;border-radius:14px;pointer-events:none;
@@ -144,7 +149,7 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-a
 .map-head p{font:400 12px/1.7 var(--sans);opacity:.6;margin-top:4px;word-break:keep-all}
 .map-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:6px 22px 22px;overflow:auto}
 @media (max-width:760px){.map-body{grid-template-columns:minmax(0,1fr)}}
-#mapcv{width:100%;max-width:100%;min-width:0;height:auto;display:block;border-radius:4px;cursor:pointer;background:#0f1117}
+#mapcv{width:100%;max-width:100%;min-width:0;height:auto;display:block;border-radius:2px;cursor:pointer;background:#fff;border:1px solid rgba(21,21,21,.12)}
 .map-list{font-size:13px}
 .map-list section{margin-bottom:18px}
 .map-list h3{font:700 16px var(--serif);display:flex;gap:8px;align-items:baseline;cursor:pointer}
@@ -163,7 +168,7 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-a
 #ending .no{font:500 12px var(--sans);letter-spacing:.2em;opacity:.5;margin-top:16px}
 #ending .stat{font:400 13px/1.9 var(--sans);opacity:.7;margin-top:30px}
 #ending .btns{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#ending .btns button{padding:12px 20px;border-radius:999px;border:1px solid rgba(239,234,224,.35);color:#efeae0;font:500 13px var(--sans)}
+#ending .btns button{padding:12px 20px;border-radius:2px;border:1px solid rgba(239,234,224,.35);color:#efeae0;font:500 13px var(--sans)}
 #ending .btns .b1{background:#efeae0;color:#14141a}
 #ending{background:rgba(6,6,9,.9)}
 
@@ -185,9 +190,22 @@ canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-a
 
 <div class="ov" id="start">
   <a class="home" href="../">← 페이지: 웨기스</a>
-  <div class="inner">
-    <div class="by">류정환 글 전시</div>
+  <div class="cover">
+    <svg class="cut" viewBox="0 0 1000 1420" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="cutBlur" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="cutSoft" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+        <clipPath id="cutClip"><path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z"/></clipPath>
+      </defs>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z" transform="translate(-9 6)" fill="#6e1206" opacity=".42" filter="url(#cutBlur)"/>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z" fill="#fbfaf7"/>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250" fill="none" stroke="#b9b2a8" stroke-width="12" opacity=".75" clip-path="url(#cutClip)" filter="url(#cutSoft)"/>
+      <path d="M512 1068L518 1090L513 1112L508 1090ZM529 1216L533 1230L528 1246L525 1230Z" fill="#fbfaf7"/>
+    </svg>
     <h1 id="sTitle"></h1>
+    <div class="by">류정환 글 전시</div>
+  </div>
+  <div class="inner">
     <p class="how">걷기 — 방향키·WASD, 또는 바닥을 클릭·탭<br>읽기 — 작품 앞에서 Space·Enter, 또는 작품을 클릭<br>도면과 전체 목록 — M</p>
     <div class="btns"><button class="b1" id="enterSound">소리와 함께 입장</button><button class="b2" id="enterQuiet">조용히 입장</button></div>
     <p class="alt">걸어 다니며 보고 싶다면 <a href="index.html">입체 전시(3D)로 보기</a></p>
@@ -232,7 +250,9 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 /* ================= world ================= */
 const T = 40, RW = 15, RH = 11, COLS = 49, ROWS = 37;
 const grid = Array.from({length: ROWS}, () => new Uint8Array(COLS).fill(1)); // 0 floor, 1 wall, 2 object
-const ROOMS = CUR.rooms.map((r, i) => Object.assign({}, r, {idx: i, x0: 1 + r.c * 16, y0: 1 + r.r * 12, exhibits: []}));
+// the floors follow the book: its white, its pale grey and rose, and a black floor for the dark room
+const BOOK_FLOOR = {"lobby": "#f6f6f3", "glass": "#f3f3f0", "room": "#232323", "thread": "#f6f6f3", "fog": "#ededea", "heart": "#f3e6df", "inherit": "#f6f6f3", "game": "#ece9e0", "ring": "#f6f6f3"};
+const ROOMS = CUR.rooms.map((r, i) => Object.assign({}, r, {idx: i, x0: 1 + r.c * 16, y0: 1 + r.r * 12, exhibits: [], floor: BOOK_FLOOR[r.key] || r.floor}));
 const RK = {}; ROOMS.forEach(r => RK[r.key] = r);
 for (const r of ROOMS) for (let y = r.y0; y < r.y0 + RH; y++) for (let x = r.x0; x < r.x0 + RW; x++) grid[y][x] = 0;
 const DOORS = new Set();
@@ -600,10 +620,10 @@ function drawRoomUnder(r, t) {
     ctx.font = `800 27px ${FS}`; ctx.fillText(CUR.title, X + W / 2, Y + 6.9 * T);
     ctx.font = `500 11px ${FN}`; ctx.fillStyle = 'rgba(40,34,30,.3)'; ctx.fillText('류정환 글 전시', X + W / 2, Y + 6.9 * T + 24);
   } else if (r.key === 'game') {
-    ctx.strokeStyle = 'rgba(70,45,20,.42)'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(21,21,21,.3)'; ctx.lineWidth = 1; ctx.beginPath();
     for (let i = 0; i < RW; i++) { ctx.moveTo(X + (i + .5) * T, Y + T / 2); ctx.lineTo(X + (i + .5) * T, Y + H - T / 2); }
     for (let j = 0; j < RH; j++) { ctx.moveTo(X + T / 2, Y + (j + .5) * T); ctx.lineTo(X + W - T / 2, Y + (j + .5) * T); }
-    ctx.stroke(); ctx.fillStyle = 'rgba(70,45,20,.6)';
+    ctx.stroke(); ctx.fillStyle = 'rgba(21,21,21,.5)';
     for (const [i, j] of [[3, 2], [11, 2], [7, 5], [3, 8], [11, 8]]) { ctx.beginPath(); ctx.arc(X + (i + .5) * T, Y + (j + .5) * T, 3, 0, 6.29); ctx.fill(); }
     for (const s of stones) {
       const age = t - s.t, a = Math.min(1, age * 6);
@@ -618,8 +638,8 @@ function drawRoomUnder(r, t) {
     ctx.font = `12px ${FS}`; ctx.textAlign = 'center';
     [1.75, 2.85, 3.95].forEach((rr, k) => {
       const R = rr * T, n = Math.floor(2 * Math.PI * R / 13), dir = k % 2 ? -1 : 1, rot = t * .045 * dir;
-      ctx.strokeStyle = 'rgba(80,70,120,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, 6.29); ctx.stroke();
-      ctx.fillStyle = 'rgba(70,60,115,.33)';
+      ctx.strokeStyle = 'rgba(21,21,21,.1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, 6.29); ctx.stroke();
+      ctx.fillStyle = 'rgba(21,21,21,.3)';
       const chars = [...src.slice(k * 211, k * 211 + n)];
       for (let i = 0; i < chars.length; i++) {
         const a = rot + i * 2 * Math.PI / n;
@@ -631,19 +651,19 @@ function drawRoomUnder(r, t) {
     ctx.font = carpet.font; ctx.textAlign = 'left';
     for (const c of carpet.chunks) {
       const d = Math.hypot(c.x + c.w / 2 - P.x, c.y - 4 - P.y);
-      ctx.fillStyle = `rgba(70,48,28,${.08 + .6 * fall(d / (2.3 * T))})`;
+      ctx.fillStyle = `rgba(21,21,21,${.08 + .6 * fall(d / (2.3 * T))})`;
       ctx.fillText(c.s, c.x, c.y);
     }
   } else if (r.key === 'heart') {
     const bt = (t % 1.05) / 1.05, pulse = Math.exp(-((bt / .05) ** 2)) + .7 * Math.exp(-(((bt - .22) / .05) ** 2));
-    ctx.fillStyle = `rgba(200,40,60,${.08 * pulse})`; ctx.fillRect(X, Y, W, H);
+    ctx.fillStyle = `rgba(226,56,31,${.08 * pulse})`; ctx.fillRect(X, Y, W, H);
   }
 }
 function drawRoomOver(r, t) {
   if (r.key === 'thread') {
     const ws = r.exhibits.filter(e => e.type === 'wall');
     const pt = e => ({x: e.rect.x + e.rect.w / 2 + (e.side === 'W' ? 8 : e.side === 'E' ? -8 : 0), y: e.rect.y + e.rect.h / 2 + (e.side === 'N' ? 8 : e.side === 'S' ? -8 : 0)});
-    ctx.strokeStyle = 'rgba(163,38,30,.5)'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(226,56,31,.5)'; ctx.lineWidth = 1.2;
     for (let i = 0; i < ws.length; i++) {
       const a = pt(ws[i]), b = pt(ws[(i + 1) % ws.length]);
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 16 + 5 * Math.sin(t * .8 + i);
@@ -654,7 +674,7 @@ function drawRoomOver(r, t) {
       for (const e of r.exhibits) { const d = Math.hypot(e.fx - P.x, e.fy - P.y); if (d < bd) { bd = d; best = e; } }
       if (best) {
         const a = best.type === 'wall' ? pt(best) : {x: best.fx, y: best.fy};
-        ctx.strokeStyle = 'rgba(163,38,30,.75)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(P.x, P.y);
+        ctx.strokeStyle = 'rgba(226,56,31,.75)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(P.x, P.y);
         ctx.quadraticCurveTo((P.x + a.x) / 2, (P.y + a.y) / 2 + 12 + 4 * Math.sin(t * 2), a.x, a.y); ctx.stroke();
       }
     }
@@ -669,7 +689,7 @@ function drawRoomOver(r, t) {
 function drawExhibit(ex, t) {
   const r = ex.rect, near = ex === nearEx, dark = ex.room.key === 'room', read = isRead(ex);
   ctx.save();
-  if (near) { ctx.shadowColor = 'rgba(163,38,30,.9)'; ctx.shadowBlur = 16; }
+  if (near) { ctx.shadowColor = 'rgba(226,56,31,.9)'; ctx.shadowBlur = 16; }
   if (ex.type === 'wall') {
     ctx.fillStyle = dark ? '#d8d1c2' : '#232228'; ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.shadowBlur = 0;
@@ -706,15 +726,15 @@ function drawExhibit(ex, t) {
     if (ex.side === 'W') { lx = r.x + r.w + 5; ly = ex.fy + 3; al = 'left'; }
     if (ex.side === 'E') { lx = r.x - 5; ly = ex.fy + 3; al = 'right'; }
   } else ly = r.y + r.h + 13;
-  ctx.textAlign = al; ctx.fillStyle = near ? '#a3261e' : col; ctx.fillText(ex.label, lx, ly);
+  ctx.textAlign = al; ctx.fillStyle = near ? '#e2381f' : col; ctx.fillText(ex.label, lx, ly);
   if (read) {
     const w = ctx.measureText(ex.label).width, dx = al === 'center' ? -w / 2 - 6 : al === 'left' ? -5 : -w - 6;
-    ctx.fillStyle = '#a3261e'; ctx.beginPath(); ctx.arc(lx + dx, ly - 3.5, 1.8, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#e2381f'; ctx.beginPath(); ctx.arc(lx + dx, ly - 3.5, 1.8, 0, 6.29); ctx.fill();
   }
 }
 function drawSteps(t) {
   const draw = (s, c) => { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.4, 0, 0, 6.29); ctx.fill(); ctx.restore(); };
-  for (const s of pastSteps) draw(s, 'rgba(70,100,170,.2)');
+  for (const s of pastSteps) draw(s, 'rgba(142,145,132,.32)');
   for (const s of steps) { const age = t - s.t; draw(s, `rgba(25,25,32,${Math.max(.07, .3 - age * .004)})`); }
 }
 function drawPlayer(x, y, alpha, mirrorX, mirrorY) {
@@ -736,7 +756,7 @@ function draw(t) {
   drawVoid(t, vx0, vy0, vx1, vy1);
   const vis = ROOMS.filter(inView);
   for (const r of vis) drawRoomUnder(r, t);
-  ctx.fillStyle = '#d3cdc1';
+  ctx.fillStyle = '#e2e1dc';
   for (const k of DOORS) ctx.fillRect((k % COLS) * T, ((k / COLS) | 0) * T, T, T);
   // exit
   const ex0 = EXIT.x0 * T, ey = EXIT.y * T, g = ctx.createLinearGradient(0, ey, 0, ey + T);
@@ -747,7 +767,7 @@ function draw(t) {
   for (const r of vis) drawRoomOver(r, t);
   if (clickMark) {
     const a = 1 - (t - clickMark.t) / .6;
-    if (a > 0) { ctx.strokeStyle = `rgba(163,38,30,${a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(clickMark.x, clickMark.y, 6 + (1 - a) * 12, 0, 6.29); ctx.stroke(); } else clickMark = null;
+    if (a > 0) { ctx.strokeStyle = `rgba(226,56,31,${a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(clickMark.x, clickMark.y, 6 + (1 - a) * 12, 0, 6.29); ctx.stroke(); } else clickMark = null;
   }
   // reflections in the glass room
   if (curRoom === RK.glass) {
@@ -757,7 +777,7 @@ function draw(t) {
   drawPlayer(P.x, P.y, 1);
   // walls
   ctx.save(); ctx.translate(3, 5); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fill(wallPath); ctx.restore();
-  ctx.fillStyle = '#f2efe8'; ctx.fill(wallPath);
+  ctx.fillStyle = '#151515'; ctx.fill(wallPath);
   for (const gl of GLASS.concat(WINDOW)) {
     ctx.fillStyle = '#0b0d12'; ctx.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T);
     ctx.fillStyle = 'rgba(170,205,230,.32)'; ctx.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T);
@@ -883,7 +903,7 @@ function renderDiptych(ws) {
   }));
   sec.appendChild(grid2); return sec;
 }
-const BUTTERFLY = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".8"><path d="M60 30 C40 2 6 6 10 30 C13 48 40 46 58 40"/><path d="M60 30 C80 2 114 6 110 30 C107 48 80 46 62 40"/><path d="M58 42 C40 50 26 72 40 78 C50 82 56 62 59 46"/><path d="M62 42 C80 50 94 72 80 78 C70 82 64 62 61 46"/><path d="M60 28 L60 66"/><path d="M60 28 C56 18 50 14 46 12 M60 28 C64 18 70 14 74 12"/></g><line x1="60" y1="0" x2="60" y2="36" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="2.5" r="2.5" fill="#a3261e"/></svg>';
+const BUTTERFLY = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".8"><path d="M60 30 C40 2 6 6 10 30 C13 48 40 46 58 40"/><path d="M60 30 C80 2 114 6 110 30 C107 48 80 46 62 40"/><path d="M58 42 C40 50 26 72 40 78 C50 82 56 62 59 46"/><path d="M62 42 C80 50 94 72 80 78 C70 82 64 62 61 46"/><path d="M60 28 L60 66"/><path d="M60 28 C56 18 50 14 46 12 M60 28 C64 18 70 14 74 12"/></g><line x1="60" y1="0" x2="60" y2="36" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="2.5" r="2.5" fill="#e2381f"/></svg>';
 
 function roomList(r) { return r.exhibits; }
 function openExhibit(ex) {
@@ -942,25 +962,25 @@ function drawMap() {
   MS = w / (COLS * T); const h = ROWS * T * MS;
   mapcv.width = w * dpr; mapcv.height = h * dpr; mapcv.style.height = h + 'px';
   const m = mctx; m.setTransform(dpr * MS, 0, 0, dpr * MS, 0, 0);
-  m.fillStyle = '#0f1117'; m.fillRect(0, 0, COLS * T, ROWS * T);
+  m.fillStyle = '#ffffff'; m.fillRect(0, 0, COLS * T, ROWS * T);
   for (const r of ROOMS) {
     m.fillStyle = r.floor; m.fillRect(r.x0 * T, r.y0 * T, RW * T, RH * T);
-    if (r === curRoom) { m.fillStyle = 'rgba(163,38,30,.12)'; m.fillRect(r.x0 * T, r.y0 * T, RW * T, RH * T); }
+    if (r === curRoom) { m.fillStyle = 'rgba(226,56,31,.12)'; m.fillRect(r.x0 * T, r.y0 * T, RW * T, RH * T); }
   }
-  m.fillStyle = '#d3cdc1'; for (const k of DOORS) m.fillRect((k % COLS) * T, ((k / COLS) | 0) * T, T, T);
-  m.fillStyle = '#f2efe8'; m.fill(wallPath);
-  for (const gl of GLASS.concat(WINDOW)) { m.fillStyle = '#7fa6c4'; m.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T); }
+  m.fillStyle = '#e2e1dc'; for (const k of DOORS) m.fillRect((k % COLS) * T, ((k / COLS) | 0) * T, T, T);
+  m.fillStyle = '#151515'; m.fill(wallPath);
+  for (const gl of GLASS.concat(WINDOW)) { m.fillStyle = '#8e9184'; m.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T); }
   for (const e of EXH) {
-    m.fillStyle = isRead(e) ? '#a3261e' : 'rgba(0,0,0,0)'; m.strokeStyle = e.room.key === 'room' ? '#ddd' : '#333'; m.lineWidth = 2 / MS * .8;
+    m.fillStyle = isRead(e) ? '#e2381f' : 'rgba(0,0,0,0)'; m.strokeStyle = e.room.key === 'room' ? '#ddd' : '#333'; m.lineWidth = 2 / MS * .8;
     m.beginPath(); m.arc(e.fx, e.fy, 5 / MS * .55, 0, 6.29); m.fill(); m.stroke();
   }
   for (const r of ROOMS) {
     const cx = (r.x0 + RW / 2) * T, cy = (r.y0 + RH / 2) * T, dark = r.key === 'room';
     m.textAlign = 'center'; m.fillStyle = dark ? 'rgba(240,235,225,.6)' : 'rgba(30,28,34,.5)';
     m.font = `500 ${11 / MS * .9}px ${SANS()}`; m.fillText(r.num === r.name ? '' : r.num, cx, cy - 10 / MS);
-    m.fillStyle = dark ? '#f1ece2' : '#1d1c21'; m.font = `800 ${15 / MS * .9}px ${SERIF()}`; m.fillText(r.name, cx, cy + 9 / MS);
+    m.fillStyle = dark ? '#f0efea' : '#151515'; m.font = `800 ${15 / MS * .9}px ${SERIF()}`; m.fillText(r.name, cx, cy + 9 / MS);
   }
-  m.fillStyle = '#a3261e'; m.beginPath(); m.arc(P.x, P.y, 7 / MS * .7, 0, 6.29); m.fill();
+  m.fillStyle = '#e2381f'; m.beginPath(); m.arc(P.x, P.y, 7 / MS * .7, 0, 6.29); m.fill();
   m.strokeStyle = '#fff'; m.lineWidth = 2 / MS * .6; m.stroke();
 }
 mapcv.addEventListener('click', e => {

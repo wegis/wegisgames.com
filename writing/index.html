@@ -13,10 +13,11 @@
 :root{
   --serif:'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang','바탕',serif;
   --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
-  --ink:#1d1c21; --paper:#f6f3ec; --accent:#a3261e;
+  /* the book's colours: white paper, black ink, a green-grey for small print, vermilion from the cover */
+  --ink:#151515; --paper:#ffffff; --accent:#e2381f; --gray:#8e9184; --cover-ink:#1e0b07;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#0b0d12;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;background:#0a0a0a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 #world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -26,16 +27,16 @@ body:not(.touch):not(.nolock) #world{cursor:pointer}
 body.nolock.started:not(.touch) #world{cursor:none}
 body.locked #world{cursor:none}
 #lockhint.on{opacity:.95}
-#lockhint{left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:12.5px;padding:7px 14px;border-radius:999px;background:rgba(20,20,26,.66);text-shadow:none;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#lockhint{left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:12.5px;padding:7px 14px;border-radius:2px;background:rgba(255,255,255,.88);text-shadow:none;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 
-.hud{position:fixed;z-index:6;font:500 12px/1.4 var(--sans);letter-spacing:.04em;color:#f1ede4;text-shadow:0 1px 6px rgba(0,0,0,.65);user-select:none;-webkit-user-select:none}
-#roomtag{top:max(12px,env(safe-area-inset-top));left:12px;pointer-events:none;background:rgba(20,20,26,.5);padding:7px 13px 8px;border-radius:10px;backdrop-filter:blur(6px);text-shadow:none}
-#count{background:rgba(20,20,26,.5);padding:5px 12px;border-radius:999px;backdrop-filter:blur(6px);text-shadow:none}
-#roomtag .n{display:block;font-size:11px;opacity:.7;letter-spacing:.18em}
+.hud{position:fixed;z-index:6;font:500 12px/1.4 var(--sans);letter-spacing:.04em;color:var(--ink);text-shadow:none;user-select:none;-webkit-user-select:none}
+#roomtag{top:max(12px,env(safe-area-inset-top));left:12px;pointer-events:none;background:rgba(255,255,255,.82);padding:7px 13px 8px;border-radius:2px;backdrop-filter:blur(6px);text-shadow:none}
+#count{background:rgba(255,255,255,.82);padding:5px 12px;border-radius:2px;backdrop-filter:blur(6px);text-shadow:none}
+#roomtag .n{display:block;font-size:11px;color:var(--gray);letter-spacing:.18em}
 #roomtag .t{display:block;font:800 19px/1.3 var(--serif);letter-spacing:0}
 #tools{top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:6px}
-#tools button,#tools a{background:rgba(20,20,26,.62);border:1px solid rgba(255,255,255,.16);color:#f1ede4;padding:7px 11px;border-radius:999px;font-size:12px;text-decoration:none;backdrop-filter:blur(6px);text-shadow:none}
-#tools button:hover,#tools a:hover{background:rgba(40,40,48,.85)}
+#tools button,#tools a{background:rgba(255,255,255,.82);border:1px solid rgba(21,21,21,.12);color:var(--ink);padding:7px 11px;border-radius:2px;font-size:12px;text-decoration:none;backdrop-filter:blur(6px);text-shadow:none}
+#tools button:hover,#tools a:hover{background:#fff}
 #count{left:16px;bottom:max(14px,env(safe-area-inset-bottom))}
 #count b{font:800 15px var(--serif)}
 body.touch #count{left:auto;right:16px}
@@ -46,52 +47,57 @@ body.touch #count{left:auto;right:16px}
 #focusbar .lb{padding:0 8px;font-size:12.5px;white-space:nowrap}
 #focusbar .lb b{font:800 14px var(--serif)}
 body.touch.started #focusbar{bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px))}
-#hint{left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 58px));transform:translateX(-50%);font-size:12.5px;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;white-space:nowrap}
+#hint{left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 58px));transform:translateX(-50%);font-size:12.5px;padding:7px 14px;border-radius:2px;background:rgba(255,255,255,.88);opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;white-space:nowrap}
 #hint.on{opacity:.95}
 body.touch #hint{bottom:max(206px,calc(env(safe-area-inset-bottom) + 196px))}
 /* a phone on its side: the screen is too short to keep the bar above the joystick, so it goes to the bottom edge between the joystick and the counter */
 @media (orientation:landscape) and (max-height:540px){body.touch.started #focusbar{bottom:max(10px,env(safe-area-inset-bottom))}body.touch #start .rot{display:block}body.touch #hint{bottom:max(62px,calc(env(safe-area-inset-bottom) + 52px))}}
-#heartvig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(150,20,35,.5) 100%)}
-#fade{position:fixed;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none;transition:opacity .22s}
+#heartvig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(226,56,31,.42) 100%)}
+#fade{position:fixed;inset:0;z-index:15;background:#f4f4f1;opacity:0;pointer-events:none;transition:opacity .22s}
 #fade.on{opacity:1}
-#joy{position:fixed;z-index:7;left:max(18px,env(safe-area-inset-left));bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));width:120px;height:120px;border-radius:50%;background:rgba(20,20,26,.3);border:1px solid rgba(255,255,255,.25);touch-action:none;display:none}
-#joy .k{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(250,247,240,.85);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#joy{position:fixed;z-index:7;left:max(18px,env(safe-area-inset-left));bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid rgba(21,21,21,.25);touch-action:none;display:none}
+#joy .k{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.25)}
 body.touch.started #joy{display:block}
 
 /* overlays (start, plan & list, failure) */
-.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,8,12,.6);backdrop-filter:blur(3px);transition:opacity .35s}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(21,21,21,.35);backdrop-filter:blur(3px);transition:opacity .35s}
 .ov.hidden{opacity:0;pointer-events:none}
-.card{background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.card{background:var(--paper);color:var(--ink);border-radius:2px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
 .x{font:500 12px var(--sans);letter-spacing:.06em;opacity:.6;padding:6px 4px;white-space:nowrap;flex:none}
 .x:hover{opacity:1}
-#start{background:radial-gradient(ellipse at 50% 40%,rgba(27,28,36,.82) 0%,rgba(11,13,18,.94) 70%)}
-#start .inner{width:min(640px,92vw);color:#efeae0;text-align:center;padding:24px;max-height:100%;overflow:auto}
-#start .by{font:500 12px var(--sans);letter-spacing:.35em;opacity:.6}
-#start h1{font:800 clamp(30px,6vw,50px)/1.3 var(--serif);margin:18px 0 22px;letter-spacing:-.01em;word-break:keep-all}
-#start .st{font:400 15px/1.95 var(--serif);opacity:.82;word-break:keep-all}
-#start .how{margin:24px auto 0;font:400 12px/1.95 var(--sans);opacity:.6;word-break:keep-all}
+/* the start screen is the book's cover: vermilion, one white cut, the title standing beside it */
+#start{background:linear-gradient(180deg,#e4412a 0%,#df3920 52%,#d02d18 100%);color:var(--cover-ink);gap:clamp(18px,5vw,72px);padding:max(46px,env(safe-area-inset-top)) 4vw max(20px,env(safe-area-inset-bottom));backdrop-filter:none}
+#start .cover{position:relative;flex:none;height:min(86vh,(92vw - 400px) * 1.42);min-height:280px;aspect-ratio:560/795;container-type:size}
+#start .cut{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#start h1{position:absolute;left:66.6%;top:12.6%;margin:0;writing-mode:vertical-rl;white-space:nowrap;font:400 15px/1 var(--serif);font-size:max(13px,2.15cqh);letter-spacing:.56em;word-spacing:-.1em}
+#start .by{position:absolute;left:9.4%;top:91.4%;white-space:nowrap;font:400 11px/1 var(--serif);font-size:max(11px,1.4cqh);letter-spacing:.42em}
+#start .inner{width:min(360px,100%);flex:none;align-self:flex-end;margin-bottom:7vh;text-align:left;max-height:100%;overflow:auto}
+#start .how{font:400 12px/1.95 var(--sans);opacity:.82;word-break:keep-all}
 #start .how .t{display:none}
 body.touch #start .how .d{display:none}
 body.touch #start .how .t{display:inline}
-#start .rot{display:none;margin-top:10px;font:400 12px var(--sans);color:#e0c9a0;opacity:.9}
-#start .past{margin-top:12px;font:400 12px var(--sans);color:#9fb3d9;opacity:.9}
-#start .btns{margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#start .btns button{padding:13px 22px;border-radius:999px;font:500 14px var(--sans);letter-spacing:.04em}
+#start .rot{display:none;margin-top:10px;font:400 12px var(--sans);opacity:.85}
+#start .past{margin-top:12px;font:400 12px var(--sans);opacity:.85}
+#start .btns{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+#start .btns button{padding:12px 20px;border-radius:2px;font:500 14px var(--sans);letter-spacing:.04em}
 #start .btns button:disabled{opacity:.45;cursor:wait}
-#start .b1{background:#efeae0;color:#14141a}
-#start .b2{border:1px solid rgba(239,234,224,.35);color:#efeae0}
-#start .home{position:absolute;top:max(16px,env(safe-area-inset-top));left:18px;font:500 12px var(--sans);letter-spacing:.06em;color:#efeae0;opacity:.6;text-decoration:none}#start .home:hover{opacity:1}
+#start .b1{background:var(--cover-ink);color:#fbf3ee}
+#start .b2{border:1px solid rgba(30,11,7,.55);color:var(--cover-ink)}
+#start .b1:not(:disabled):hover{background:#000}
+#start .b2:not(:disabled):hover{background:rgba(30,11,7,.08)}
+#start .home{position:absolute;top:max(16px,env(safe-area-inset-top));left:18px;font:500 12px var(--sans);letter-spacing:.06em;color:var(--cover-ink);opacity:.72;text-decoration:none;z-index:1}#start .home:hover{opacity:1}
+@media (max-aspect-ratio:1/1){#start{flex-direction:column;justify-content:flex-start;gap:12px}#start .cover{height:auto;width:min(84vw,(100vh - 310px) * .7045)}#start .inner{align-self:center;margin:0;width:min(420px,92vw)}}
 .mh-r{display:flex;gap:12px;align-items:flex-start;flex:none}.mh-r a.x{text-decoration:none;color:inherit}
-#start .alt{margin-top:18px;font:400 12px var(--sans);opacity:.55}
+#start .alt{margin-top:16px;font:400 12px var(--sans);opacity:.75}
 #start .alt a{text-underline-offset:3px}
-#start .load{margin-top:12px;font:400 11.5px var(--sans);opacity:.5;min-height:1.4em}
+#start .load{margin-top:12px;font:400 11.5px var(--sans);opacity:.7;min-height:1.4em}
 #mapov .card{width:min(980px,96vw);max-height:min(94vh,94dvh);display:flex;flex-direction:column;overflow:hidden}
 .map-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 8px;gap:12px}
 .map-head h2{font:800 22px var(--serif)}
 .map-head p{font:400 12px/1.7 var(--sans);opacity:.6;margin-top:4px;word-break:keep-all}
 .map-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:6px 22px 22px;overflow:auto}
 @media (max-width:760px){.map-body{grid-template-columns:minmax(0,1fr)}}
-#mapcv{width:100%;max-width:100%;min-width:0;height:auto;display:block;border-radius:4px;cursor:pointer;background:#0f1117}
+#mapcv{width:100%;max-width:100%;min-width:0;height:auto;display:block;border-radius:2px;cursor:pointer;background:#fff;border:1px solid rgba(21,21,21,.12)}
 .map-list{font-size:13px}
 .map-list section{margin-bottom:18px}
 .map-list h3{font:700 16px var(--serif);display:flex;gap:8px;align-items:baseline;cursor:pointer}
@@ -103,10 +109,10 @@ body.touch #start .how .t{display:inline}
 .map-list li .no{font:700 12px var(--serif);min-width:4.8em;opacity:.8}
 .map-list li .ft{opacity:.6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .map-list li.read .no::after{content:' ●';color:var(--accent);font-size:8px;vertical-align:2px}
-#fail{z-index:30;background:#0b0d12}
-#fail .inner{width:min(520px,90vw);color:#efeae0;text-align:center;font:400 14px/1.9 var(--sans);word-break:keep-all}
+#fail{z-index:30;background:#f6f6f3}
+#fail .inner{width:min(520px,90vw);color:var(--ink);text-align:center;font:400 14px/1.9 var(--sans);word-break:keep-all}
 #fail h2{font:800 22px/1.5 var(--serif);margin-bottom:12px}
-#fail a{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:999px;background:#efeae0;color:#14141a;text-decoration:none;font-weight:500}
+#fail a{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:2px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -127,9 +133,22 @@ body.touch #start .how .t{display:inline}
 
 <div class="ov" id="start">
   <a class="home" href="../">← 페이지: 웨기스</a>
-  <div class="inner">
-    <div class="by">류정환 글 전시</div>
+  <div class="cover">
+    <svg class="cut" viewBox="0 0 1000 1420" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="cutBlur" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="cutSoft" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+        <clipPath id="cutClip"><path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z"/></clipPath>
+      </defs>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z" transform="translate(-9 6)" fill="#6e1206" opacity=".42" filter="url(#cutBlur)"/>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250 L446.5 1161 L461.5 1101 L476 1041 L501.5 921 L521.5 801 L540 680 L559 560 L578.5 440 L588 380 L598.5 320 L610 260 L620 215Z" fill="#fbfaf7"/>
+      <path d="M630 172 L616 215 L600 260 L581.5 320 L566 380 L553.5 440 L533 560 L514 680 L496.5 801 L478.5 921 L460 1041 L450.5 1101 L441.5 1161 L425 1250" fill="none" stroke="#b9b2a8" stroke-width="12" opacity=".75" clip-path="url(#cutClip)" filter="url(#cutSoft)"/>
+      <path d="M512 1068L518 1090L513 1112L508 1090ZM529 1216L533 1230L528 1246L525 1230Z" fill="#fbfaf7"/>
+    </svg>
     <h1 id="sTitle"></h1>
+    <div class="by">류정환 글 전시</div>
+  </div>
+  <div class="inner">
     <p class="how">
       <span class="d">걷기 — W A S D · 방향키 &nbsp;·&nbsp; 빨리 걷기 — Shift<br>둘러보기 — 마우스를 움직이기 (Esc로 마우스 풀기) &nbsp;·&nbsp; 도면과 목록 — M</span>
       <span class="t">걷기 — 왼쪽 아래 원을 끌기 &nbsp;·&nbsp; 둘러보기 — 화면을 끌기</span>
@@ -180,7 +199,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 if (TOUCH) document.body.classList.add('touch');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ACCENT = '#a3261e';
+const ACCENT = '#e2381f';
 const LOG = [];
 
 /* ================= renderer ================= */
@@ -198,8 +217,8 @@ renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0b0d12');
-scene.fog = new THREE.FogExp2(new THREE.Color('#e8e4da'), .018);
+scene.background = new THREE.Color('#0a0a0a');
+scene.fog = new THREE.FogExp2(new THREE.Color('#f2f2ef'), .018);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .05, 400);
 camera.rotation.order = 'YXZ';
 let HFOV = 1, VFOV = 1;
@@ -249,17 +268,19 @@ const SPAWN = {x: 24.5, z: 34.5, yaw: 0};
 const ENTRY = {lobby: [24.5, 33.6, 0], glass: [14.2, 30.5, Math.PI / 2], room: [8.5, 21.8, 0], thread: [8.5, 9.8, 0], fog: [18.6, 6.5, -Math.PI / 2], heart: [34.6, 6.5, -Math.PI / 2], inherit: [40.5, 14.6, Math.PI], game: [40.5, 26.6, Math.PI], ring: [24.5, 22.4, 0], outside: [24.5, 38.2, Math.PI]};
 
 /* ================= colours ================= */
+// one paper white for the rooms, as the book keeps to white pages; the fog room takes the book's pale grey and the heart room its pale rose
+const PAPER = {wall: '#fafaf8', floor: '#e4e3de', ceil: '#fcfcfb', ink: '#151515'};
 const THEME = {
-  lobby:   {wall: '#e4dfd5', floor: '#d6d0c4', ceil: '#e7e4de', paper: '#fbf9f4', ink: '#1d1c21', fog: ['#e8e4da', .016]},
-  glass:   {wall: '#dde4e8', floor: '#cfd8dd', ceil: '#e4eaee', paper: '#eef3f6', ink: '#1d1c21', fog: ['#cfd9df', .016]},
-  room:    {wall: '#4a4652', floor: '#2c2a32', ceil: '#24232a', paper: '#1d1c22', ink: '#ece6da', fog: ['#030304', .085], dark: true},
-  thread:  {wall: '#e8ddd5', floor: '#e0d0c5', ceil: '#ebe3dd', paper: '#f9f1ec', ink: '#1d1c21', fog: ['#ece2db', .018]},
-  fog:     {wall: '#d6dadc', floor: '#cbcfcf', ceil: '#dde0e1', paper: '#eef0f0', ink: '#1d1c21', fog: ['#d8dbdb', .19]},
-  heart:   {wall: '#e6d5d4', floor: '#dfcccb', ceil: '#e9dcdb', paper: '#f9efee', ink: '#1d1c21', fog: ['#ecdfdf', .02]},
-  inherit: {wall: '#e0d6c6', floor: '#d6cbb9', ceil: '#e5ddd1', paper: '#f4ede1', ink: '#1d1c21', fog: ['#e6dfd2', .018]},
-  game:    {wall: '#e2d6bf', floor: '#dcc394', ceil: '#e7ddc9', paper: '#f6ecd5', ink: '#1d1c21', fog: ['#e5d6b8', .015]},
-  ring:    {wall: '#dedbe7', floor: '#d6d3e0', ceil: '#e3e1eb', paper: '#f1eef7', ink: '#1d1c21', fog: ['#e7e4ee', .018]},
-  outside: {wall: '#2b2d35', floor: '#17181d', ceil: '#000000', paper: '#15161b', ink: '#efeae0', fog: ['#07080c', .028]},
+  lobby:   Object.assign({}, PAPER, {fog: ['#f2f2ef', .016]}),
+  glass:   Object.assign({}, PAPER, {fog: ['#eeeeeb', .016]}),
+  room:    {wall: '#2b2b2b', floor: '#1a1a1a', ceil: '#141414', ink: '#f0efea', fog: ['#050505', .085], dark: true},
+  thread:  Object.assign({}, PAPER, {fog: ['#f2f2ef', .018]}),
+  fog:     {wall: '#ededea', floor: '#e0e0dc', ceil: '#f2f2ef', ink: '#151515', fog: ['#ededea', .19]},
+  heart:   {wall: '#f1e4dc', floor: '#e6d6cd', ceil: '#f6ece6', ink: '#151515', fog: ['#f3e6df', .02]},
+  inherit: Object.assign({}, PAPER, {fog: ['#f2f2ef', .018]}),
+  game:    Object.assign({}, PAPER, {floor: '#e8e5dc', fog: ['#f2f1ec', .015]}),
+  ring:    Object.assign({}, PAPER, {fog: ['#f2f2ef', .018]}),
+  outside: {wall: '#2b2b2b', floor: '#151515', ceil: '#000000', ink: '#efefea', fog: ['#07070a', .028]},
 };
 const C = h => new THREE.Color(h);
 
@@ -356,8 +377,7 @@ function columnize(rows, o) {
 const F = .044, MAXCOL = .9, COLH = 1.78, CG = .28;
 function headerRows(w, ink, extra, center) {
   const rows = []; let y = 0;
-  const lab = w.id === 'untitled' ? '번호 없음' : (w.id === 'nabi' || w.id === '') ? null : 'No. ' + w.label;
-  if (lab) { y += .03; rows.push({t: lab, st: {kind: 'sans', wgt: 500, f: .021, color: ink, alpha: .5, ls: .16}, y, x: 0, hdr: 1}); y += .02; }
+  // the book prints no numbers over its pieces, so the walls do not either (the plan's list still has them)
   if (w.title && w.id !== '') { y += .055; rows.push({t: w.title, st: {kind: 'serif', wgt: 800, f: .038, color: ink}, y, x: 0, hdr: 1}); y += .02; }
   if (extra) { y += .04; rows.push({t: extra, st: {kind: 'sans', wgt: 400, f: .02, color: ink, alpha: .62}, y, x: 0, hdr: 1}); }
   return {rows, h: y + .075, center};
@@ -398,7 +418,7 @@ function blockFor(w, th) {
         const x = (ox + r.x + cw / 2 - pw / 2) * k, y = (oy + r.y - F * .36 - ph / 2 + F * .02) * k;
         const rr = ph * k / 2;
         g.save(); g.beginPath(); g.roundRect(x, y, pw * k, ph * k, rr);
-        g.save(); g.clip(); g.fillStyle = 'rgba(163,38,30,.12)'; g.fillRect(x, y, pw * k / 2, ph * k); g.restore();
+        g.save(); g.clip(); g.fillStyle = 'rgba(226,56,31,.14)'; g.fillRect(x, y, pw * k / 2, ph * k); g.restore();
         g.lineWidth = Math.max(1, .0026 * k); g.strokeStyle = ink; if (last) g.setLineDash([.008 * k, .006 * k]); g.stroke(); g.restore();
       });
     });
@@ -409,7 +429,7 @@ function blockFor(w, th) {
     if (mode === 'sup') s2.sup = true;
     if (mode === 'dialogue') {
       colW = clamp(maxLineW(w.text, st) / .78, .5, MAXCOL);
-      const other = Object.assign({}, st, {color: th.key === 'thread' ? '#9a3b33' : '#6b5f78'});
+      const other = Object.assign({}, st, {color: th.dark ? '#bdbdb7' : th.key === 'thread' ? '#b8321d' : '#7f8274'});
       para = p => p.startsWith('-') ? {st: other, maxW: colW * .8, xoff: colW * .2, align: 'r'} : {maxW: colW * .8};
     }
     if (mode === 'whisper') {
@@ -442,7 +462,7 @@ function diaryBlock(w) {
       g.beginPath(); g.moveTo((ox + c.x0) * k, (oy + y - lh * .18) * k); g.lineTo((ox + c.x1) * k, (oy + y - lh * .18) * k); g.stroke();
     }
   });
-  b.src = [{id: w.id, rows}]; b.paper = '#fbf8f0';
+  b.src = [{id: w.id, rows}];
   return b;
 }
 const BF = ['M60 30 C40 2 6 6 10 30 C13 48 40 46 58 40', 'M60 30 C80 2 114 6 110 30 C107 48 80 46 62 40', 'M58 42 C40 50 26 72 40 78 C50 82 56 62 59 46', 'M62 42 C80 50 94 72 80 78 C70 82 64 62 61 46', 'M60 28 L60 66', 'M60 28 C56 18 50 14 46 12 M60 28 C64 18 70 14 74 12', 'M60 0 L60 36'];
@@ -490,7 +510,7 @@ function diptychBlock(ws, th) {
   let alt = 0;
   b.under.push((g, k, ox, oy) => {
     for (const [r0, span] of bands) {
-      if ((alt++ % 2) === 0) { g.fillStyle = 'rgba(163,38,30,.055)'; g.fillRect((ox - .03) * k, (oy + top + r0 * lh) * k, (w + .06) * k, span * lh * k); }
+      if ((alt++ % 2) === 0) { g.fillStyle = 'rgba(226,56,31,.06)'; g.fillRect((ox - .03) * k, (oy + top + r0 * lh) * k, (w + .06) * k, span * lh * k); }
     }
     alt = 0;
     g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo((ox + colW[0] + gap / 2) * k, (oy + top) * k); g.lineTo((ox + colW[0] + gap / 2) * k, (oy + hgt) * k); g.stroke();
@@ -621,7 +641,7 @@ function face(buf, cx, cz, nx, nz, wd, y0, y1, base, skirt) {
   if (skirt && y0 < .01) { const sc = base.clone().multiplyScalar(o * .62); quadV(buf, ax + nx * .006, az + nz * .006, bx + nx * .006, bz + nz * .006, 0, .085, sc, sc); }
 }
 const NB = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-const JAMB = C('#d8d4cc'), JAMB_D = C('#55525c');
+const JAMB = C('#e4e3de'), JAMB_D = C('#333333');
 function buildWalls() {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (grid[y][x] !== 1) continue;
@@ -676,20 +696,20 @@ function floorTex(r) {
     g.fillStyle = th.floor; g.fillRect(0, 0, W, Hh);
     const line = (a) => { g.strokeStyle = `rgba(0,0,0,${a})`; g.lineWidth = 1; };
     if (r.key === 'game') {
-      g.strokeStyle = 'rgba(60,35,10,.55)'; g.lineWidth = 1.4;
+      g.strokeStyle = 'rgba(21,21,21,.3)'; g.lineWidth = 1.4;
       for (let i = 1; i < RW * 2; i++) { g.beginPath(); g.moveTo(i * K / 2, K / 2); g.lineTo(i * K / 2, Hh - K / 2); g.stroke(); }
       for (let j = 1; j < RH * 2; j++) { g.beginPath(); g.moveTo(K / 2, j * K / 2); g.lineTo(W - K / 2, j * K / 2); g.stroke(); }
-      g.fillStyle = 'rgba(60,35,10,.7)';
+      g.fillStyle = 'rgba(21,21,21,.5)';
       for (const [i, j] of [[6, 5], [15, 5], [24, 5], [6, 11], [15, 11], [24, 11], [6, 17], [15, 17], [24, 17]]) { g.beginPath(); g.arc(i * K / 2, j * K / 2, 3.5, 0, 6.29); g.fill(); }
     } else if (r.key === 'ring') {
-      g.strokeStyle = 'rgba(70,60,100,.13)'; g.lineWidth = 1.2;
+      g.strokeStyle = 'rgba(21,21,21,.08)'; g.lineWidth = 1.2;
       for (let rr = 2.8; rr < 9; rr += .6) { g.beginPath(); g.arc(7.5 * K, 5.5 * K, rr * K, 0, 6.29); g.stroke(); }
     } else if (r.key === 'lobby' || r.key === 'fog') {
       for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .05})`; g.fillRect(rnd() * W, rnd() * Hh, 2, 2); }
       line(.07); for (let x = 1.5; x < RW; x += 1.5) { g.beginPath(); g.moveTo(x * K, 0); g.lineTo(x * K, Hh); g.stroke(); }
       for (let z = 1.1; z < RH; z += 1.1 * (r.key === 'lobby' ? 2 : 1)) { g.beginPath(); g.moveTo(0, z * K); g.lineTo(W, z * K); g.stroke(); }
     } else if (r.key === 'heart') {
-      for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < .6 ? '120,40,40' : '255,255,255'},${.05 + rnd() * .1})`; g.beginPath(); g.arc(rnd() * W, rnd() * Hh, .6 + rnd() * 1.6, 0, 6.29); g.fill(); }
+      for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < .6 ? '226,56,31' : '255,255,255'},${.04 + rnd() * .08})`; g.beginPath(); g.arc(rnd() * W, rnd() * Hh, .6 + rnd() * 1.6, 0, 6.29); g.fill(); }
     } else { // boards
       const bw = .22 * K;
       for (let z = 0; z < Hh; z += bw) {
@@ -719,8 +739,8 @@ function exhibitPanel(room, ids) {
   let blocks;
   if (MODES[ids[0]] === 'diptych') blocks = [diptychBlock(ids.map(id => WK[id]), th)];
   else blocks = ids.map(id => blockFor(WK[id], th));
-  const paper = blocks[0].paper || th.paper;
-  const P = composePanel(blocks, paper);
+  // written straight on the wall, as the book sets its pieces straight on the page: no paper, no frame
+  const P = composePanel(blocks, null);
   P.blocks = blocks;
   return P;
 }
@@ -751,24 +771,11 @@ function hang(s, x, y, z, nx, nz, lit) {
   s.pos = m.position; s.mesh = m; scene.add(m);
   return m;
 }
-const SHADOW_TEX = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 6, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.55, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
-const shadowMat = new THREE.MeshBasicMaterial({map: SHADOW_TEX, transparent: true, opacity: .3, depthWrite: false});
-// a soft pool of light on the wall around each piece, as if a spot were aimed at it
-const POOL_TEX = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,252,244,.85)'); gr.addColorStop(.45, 'rgba(255,252,244,.5)'); gr.addColorStop(1, 'rgba(255,252,244,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
-const poolMat = new THREE.MeshBasicMaterial({map: POOL_TEX, transparent: true, depthWrite: false});
-function boardFor(P, room, ex, x, yc, z, nx, nz, isWallText) {
-  const th = THEME[room.key], lit = !!th.dark;
-  const s = makeSurf(P.w, P.h, P.draw, {room: room.key, ex, transparent: isWallText});
-  const off = isWallText ? .008 : .035;
-  const m = hang(s, x + nx * off, yc, z + nz * off, nx, nz, lit);
-  if (!isWallText) {
-    const back = new THREE.Mesh(new THREE.BoxGeometry(P.w, P.h, .026), lit ? new THREE.MeshLambertMaterial({color: C(th.paper).multiplyScalar(.8)}) : new THREE.MeshBasicMaterial({color: C(th.paper).multiplyScalar(.82)}));
-    back.position.set(x + nx * .019, yc, z + nz * .019); back.rotation.y = m.rotation.y; scene.add(back);
-    if (!lit) {
-      const sh = new THREE.Mesh(new THREE.PlaneGeometry(P.w + .22, P.h + .22), shadowMat); sh.position.set(x + nx * .006 + nz * .015, yc - .035, z + nz * .006 - nx * .015); sh.rotation.y = m.rotation.y; sh.renderOrder = -1; scene.add(sh);
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(P.w + 1.5, P.h + 1.3), poolMat); pl.position.set(x + nx * .003, yc + .12, z + nz * .003); pl.rotation.y = m.rotation.y; pl.renderOrder = -2; scene.add(pl);
-    }
-  }
+// every text, the pieces included, is painted straight onto the wall: a transparent surface a few millimetres in front of it
+function boardFor(P, room, ex, x, yc, z, nx, nz) {
+  const lit = !!THEME[room.key].dark;
+  const s = makeSurf(P.w, P.h, P.draw, {room: room.key, ex, transparent: true});
+  const m = hang(s, x + nx * .008, yc, z + nz * .008, nx, nz, lit);
   if (ex) {
     m.userData = {kind: 'panel', ex, surf: s, P};
     PICK.push(m);
@@ -911,11 +918,10 @@ function buildDrum(room, p, ex) {
     const colRows = rows.filter(r => r.y > 0 && r.x >= c.x0 - .001 && r.x < c.x1);
     const hdr = ci === 0 ? hd.rows : [];
     const draw = (g, k) => {
-      g.fillStyle = th.paper; g.fillRect(0, 0, segW * k, segH * k);
       for (const r of hdr) drawRow(g, k, r, PAD, PAD);
       for (const r of colRows) drawRow(g, k, Object.assign({}, r, {x: r.x - c.x0}), PAD, PAD);
     };
-    const s = makeSurf(segW, segH, draw, {room: room.key, ex});
+    const s = makeSurf(segW, segH, draw, {room: room.key, ex, transparent: true});
     const th0 = ci * (segW + gap) / R, thl = segW / R;
     const m = new THREE.Mesh(new THREE.CylinderGeometry(R + .006, R + .006, segH, 24, 1, true, th0, thl), surfMaterial(s, false));
     m.position.set(cx, yc, cz); scene.add(m);
@@ -973,7 +979,7 @@ function buildExhibition() {
   for (const p of lobbyLast) {
     const ex = newExhibit(OUT, p.ids, 'free');
     const w = WK['257'], ink = THEME.outside.ink;
-    const items = [{t: 'No. 257', st: {kind: 'sans', wgt: 500, f: .026, color: ink, alpha: .55, ls: .2}, nowrap: true}];
+    const items = []; // no number over it, as in the book
     w.text.split('\n').forEach((ln, i) => items.push({t: ln, st: {kind: 'serif', wgt: 800, f: .07, color: ink}, lh: 1.7, gap: i ? 0 : .06}));
     const tb = textBlock(items, 2.4, true);
     const rows = []; let pi = 0;
@@ -989,7 +995,7 @@ function buildExhibition() {
       drawBlock(g, k, sb, .15, tb.h + .2);
     };
     const cx = 24.5, cz = 41.2, hx = 1.85;
-    const buf = freeBuf.basic, base = C('#2f3139');
+    const buf = freeBuf.basic, base = C('#2b2b2b');
     face(buf, cx, cz - .15, 0, -1, 3.7, 0, 3.2, base, false); face(buf, cx, cz + .15, 0, 1, 3.7, 0, 3.2, base, false);
     face(buf, cx - hx, cz, -1, 0, .3, 0, 3.2, base, false); face(buf, cx + hx, cz, 1, 0, .3, 0, 3.2, base, false);
     quadH(buf, cx - hx, cz - .15, cx + hx, cz + .15, 3.2, false, base);
@@ -1003,7 +1009,7 @@ function buildExhibition() {
     const sides = d.vertical ? [[-1, 0, d.a, d.b], [1, 0, d.b, d.a]] : [[0, -1, d.a, d.b], [0, 1, d.b, d.a]];
     for (const [dx, dy, here, there] of sides) {
       if (!here) continue;
-      const ink = here.key === 'outside' ? '#cfc9bd' : THEME[here.key].dark ? '#a9a2b4' : '#2a2830';
+      const ink = here.key === 'outside' ? '#d9d9d4' : THEME[here.key].dark ? '#bdbdb7' : '#151515';
       let num, name;
       if (d === EXITDOOR) { if (here === OUT) { num = '들어가는 곳'; name = '입구'; } else { num = '나가는 곳'; name = '출구'; } }
       else { num = there.num; name = there.name; }
@@ -1033,7 +1039,7 @@ function buildWorld() {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(RW, RH), cm);
     c.rotation.x = Math.PI / 2; c.position.set(r.x0 + RW / 2, H, r.y0 + RH / 2); scene.add(c);
     if (!th.dark) { // long light strips
-      const sm = r.key === 'heart' ? HEART_STRIP : new THREE.MeshBasicMaterial({color: '#fffdf6'});
+      const sm = r.key === 'heart' ? HEART_STRIP : new THREE.MeshBasicMaterial({color: '#ffffff'});
       for (const dz of [2.75, 5.5, 8.25]) {
         if (r.key === 'ring' && dz === 5.5) continue;
         const s = new THREE.Mesh(new THREE.PlaneGeometry(RW - 2.5, .14), sm);
@@ -1043,13 +1049,13 @@ function buildWorld() {
   }
   for (const d of DOORS) for (const [x, y] of d.tiles) {
     const dark = (d.a && d.a.key === 'room') || (d.b && d.b.key === 'room');
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dark ? new THREE.MeshLambertMaterial({color: '#3a3842'}) : new THREE.MeshBasicMaterial({color: d === EXITDOOR ? '#8d8a85' : '#c9c3b8'}));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dark ? new THREE.MeshLambertMaterial({color: '#2a2a2a'}) : new THREE.MeshBasicMaterial({color: d === EXITDOOR ? '#8e9184' : '#d9d8d3'}));
     m.rotation.x = -Math.PI / 2; m.position.set(x + .5, .001, y + .5); m.userData.kind = 'floor'; scene.add(m); PICK.push(m);
   }
   // courtyard and the ground beyond
-  const cy = new THREE.Mesh(new THREE.PlaneGeometry(13, 7), new THREE.MeshBasicMaterial({color: '#1b1c22'}));
+  const cy = new THREE.Mesh(new THREE.PlaneGeometry(13, 7), new THREE.MeshBasicMaterial({color: '#1c1c1c'}));
   cy.rotation.x = -Math.PI / 2; cy.position.set(24.5, .001, 40.5); cy.userData.kind = 'floor'; scene.add(cy); PICK.push(cy);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({color: '#08090c'}));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({color: '#0a0a0a'}));
   ground.rotation.x = -Math.PI / 2; ground.position.set(24.5, -.02, 22); scene.add(ground);
   // the sky
   const sky = new THREE.Mesh(new THREE.SphereGeometry(190, 32, 16), new THREE.MeshBasicMaterial({side: THREE.BackSide, vertexColors: true, fog: false, depthWrite: false}));
@@ -1073,8 +1079,8 @@ function buildWorld() {
 const HEART_STRIP = new THREE.MeshBasicMaterial({color: '#fff2f0'});
 const GHOSTS = [];
 function buildGlass() {
-  const paneMat = new THREE.MeshBasicMaterial({color: '#a9c6d8', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide});
-  const frameMat = new THREE.MeshBasicMaterial({color: '#59626b'});
+  const paneMat = new THREE.MeshBasicMaterial({color: '#c3c6bc', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide});
+  const frameMat = new THREE.MeshBasicMaterial({color: '#7f8274'});
   const W = new THREE.Mesh(new THREE.PlaneGeometry(11, H), paneMat); W.position.set(1, H / 2, 30.5); W.rotation.y = Math.PI / 2; scene.add(W);
   const S = new THREE.Mesh(new THREE.PlaneGeometry(15, H), paneMat); S.position.set(8.5, H / 2, 36); scene.add(S);
   const bar = (x, z, w, d, h, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameMat); m.position.set(x, y, z); scene.add(m); };
@@ -1082,7 +1088,7 @@ function buildGlass() {
   for (let x = 1; x <= 16.01; x += 15 / 8) bar(x, 36, .08, .06, H, H / 2);
   bar(1, 30.5, .07, 11, .07, .04); bar(8.5, 36, 15, .07, .07, .04); bar(1, 30.5, .07, 11, .07, H - .04); bar(8.5, 36, 15, .07, .07, H - .04);
   // the visitor, reflected in the glass
-  const gm = new THREE.MeshBasicMaterial({color: '#7f93ad', transparent: true, opacity: .2, depthWrite: false});
+  const gm = new THREE.MeshBasicMaterial({color: '#8e9184', transparent: true, opacity: .2, depthWrite: false});
   for (let i = 0; i < 2; i++) {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .95, 4, 12), gm); body.position.y = .82; g.add(body);
@@ -1094,21 +1100,32 @@ let RAIN = null, WINLIGHT = null;
 function buildWindow() {
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.9), new THREE.MeshBasicMaterial({color: '#1b2638', transparent: true, opacity: .45, depthWrite: false}));
   pane.position.set(1.002, 1.8, 18.5); pane.rotation.y = Math.PI / 2; scene.add(pane);
-  const fm = new THREE.MeshLambertMaterial({color: '#57525e'});
+  const fm = new THREE.MeshLambertMaterial({color: '#3a3a3a'});
   for (const z of [16, 17.67, 19.33, 21]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.9, .06), fm); m.position.set(1.02, 1.8, z); scene.add(m); }
   const sill = new THREE.Mesh(new THREE.BoxGeometry(.25, .05, 5.1), fm); sill.position.set(1.1, .83, 18.5); scene.add(sill);
   const N = 260, pos = new Float32Array(N * 6), sp = new Float32Array(N);
   for (let i = 0; i < N; i++) { const x = -.3 - rnd() * 7, z = 14.5 + rnd() * 8, y = rnd() * 6; pos.set([x, y, z, x - .03, y - .35, z], i * 6); sp[i] = 5 + rnd() * 3; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  RAIN = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: '#9fb3d0', transparent: true, opacity: .5, fog: false})); RAIN.userData.sp = sp; scene.add(RAIN);
-  WINLIGHT = new THREE.PointLight('#8fa6cf', 2.2, 5, 1.2); WINLIGHT.position.set(1.8, 1.9, 18.5); scene.add(WINLIGHT);
+  RAIN = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: '#bdbdb7', transparent: true, opacity: .5, fog: false})); RAIN.userData.sp = sp; scene.add(RAIN);
+  WINLIGHT = new THREE.PointLight('#c9cbc2', 2.2, 5, 1.2); WINLIGHT.position.set(1.8, 1.9, 18.5); scene.add(WINLIGHT);
 }
-const LAMP = new THREE.PointLight('#ffe2b8', 7, 7.5, 1.25);
+const LAMP = new THREE.PointLight('#fff0dc', 7, 7.5, 1.25);
 scene.add(LAMP, new THREE.AmbientLight('#ffffff', .05));
 let FOGS = [], CARPET_U = {value: new THREE.Vector3()}, STONES = null, STEPS_NOW = null, STEPS_PAST = null, THREAD_LINE = null, SKYLIGHT = null;
 function blobTex() {
   return canvasTex(256, 256, (g) => {
     for (let i = 0; i < 26; i++) { const x = 60 + rnd() * 136, y = 60 + rnd() * 136, r = 30 + rnd() * 60; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  });
+}
+// white with soft edges (the veil's base)
+function featherTex() {
+  return canvasTex(128, 128, (g, w, h) => {
+    const im = g.createImageData(w, h), E = 26;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = Math.min(1, Math.min(x, y, w - 1 - x, h - 1 - y) / E), i = (y * w + x) * 4;
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * a * a * (3 - 2 * a));
+    }
+    g.putImageData(im, 0, 0);
   });
 }
 function matcap(c0, c1) {
@@ -1118,7 +1135,7 @@ function buildEffects() {
   // fog room: drifting veils
   const bt = blobTex(), fr = RK.fog;
   for (let i = 0; i < 16; i++) {
-    const sm = new THREE.SpriteMaterial({map: bt, color: '#f3f5f5', transparent: true, opacity: .55, depthWrite: false});
+    const sm = new THREE.SpriteMaterial({map: bt, color: '#f2f2ef', transparent: true, opacity: .55, depthWrite: false});
     const s = new THREE.Sprite(sm); s.scale.set(4 + rnd() * 3, 2.2 + rnd() * 1.4, 1);
     s.position.set(fr.x0 + 1 + rnd() * 13, .6 + rnd() * 2.2, fr.y0 + 1 + rnd() * 9); s.userData.v = [(rnd() - .5) * .25, (rnd() - .5) * .2];
     scene.add(s); FOGS.push(s);
@@ -1127,16 +1144,20 @@ function buildEffects() {
   const bex = EXH.find(e => e.ids[0] === '649');
   if (bex) {
     const t = bex.targets[0], s = bex.surfs[0];
-    const vm = new THREE.MeshBasicMaterial({map: blobTex(), color: '#e6e9ea', transparent: true, opacity: .96, depthWrite: false});
-    const veil = new THREE.Mesh(new THREE.PlaneGeometry(s.w + .5, s.h + .4), vm);
-    const base = new THREE.Mesh(new THREE.PlaneGeometry(s.w + .3, s.h + .2), new THREE.MeshBasicMaterial({color: '#e3e6e7', transparent: true, opacity: .9, depthWrite: false}));
-    for (const [m, o] of [[base, .06], [veil, .08]]) { m.position.copy(s.mesh.position).add(new THREE.Vector3(t.nx * o, 0, t.nz * o)); m.rotation.y = s.mesh.rotation.y; scene.add(m); m.userData = {kind: 'panel', ex: bex, surf: s, P: s.mesh.userData.P, veil: true}; PICK.push(m); }
+    // the veil is the wall's own shade where the piece hangs, with soft edges: on the bare wall it reads as mist, not as a board
+    const y = s.mesh.position.y, free = bex.kind === 'free';
+    const shade = ORIENT(t.nx, t.nz) * (free ? 1.01 * (.8 + .2 * y / FREE_H) : .8 + .185 * y / H);
+    const wc = C(THEME[bex.room.key].wall).multiplyScalar(shade);
+    const vm = new THREE.MeshBasicMaterial({map: blobTex(), color: wc.clone().lerp(C('#ffffff'), .3), transparent: true, opacity: .96, depthWrite: false});
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(s.w + .6, s.h + .5), vm);
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(s.w + .8, s.h + .6), new THREE.MeshBasicMaterial({map: featherTex(), color: wc, transparent: true, opacity: .9, depthWrite: false}));
+    for (const [m, o, ro] of [[base, .06, 3], [veil, .08, 4]]) { m.position.copy(s.mesh.position).add(new THREE.Vector3(t.nx * o, 0, t.nz * o)); m.rotation.y = s.mesh.rotation.y; m.renderOrder = ro; scene.add(m); m.userData = {kind: 'panel', ex: bex, surf: s, P: s.mesh.userData.P, veil: true}; PICK.push(m); }
     BREATH.ex = bex; BREATH.veil = [base, veil];
   }
   // inherit: 690 laid on the floor like a carpet; only the words under the visitor's feet surface
   const ir = RK.inherit, text = WK['690'].text.replace(/\n/g, ' ');
   const ctex = canvasTex(1500, 1100, (g) => {
-    const K = 100; g.font = `400 ${.23 * K}px ${FONT.serif}`; g.fillStyle = '#4d3f2d';
+    const K = 100; g.font = `400 ${.23 * K}px ${FONT.serif}`; g.fillStyle = '#151515';
     const maxW = (RW - 1) * K, lines = []; let cur = '';
     for (const ch of text) { if (g.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch; }
     if (cur) lines.push(cur);
@@ -1158,8 +1179,8 @@ function buildEffects() {
   STONES.forEach(s => { s.count = 0; s.frustumCulled = false; scene.add(s); });
   // footprints
   const fg = new THREE.CircleGeometry(.5, 14); fg.rotateX(-Math.PI / 2);
-  STEPS_NOW = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({color: '#2a2630', transparent: true, opacity: .17, depthWrite: false}), 800);
-  STEPS_PAST = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({color: '#6f86b8', transparent: true, opacity: .2, depthWrite: false}), 400);
+  STEPS_NOW = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({color: '#151515', transparent: true, opacity: .15, depthWrite: false}), 800);
+  STEPS_PAST = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({color: '#8e9184', transparent: true, opacity: .2, depthWrite: false}), 400);
   [STEPS_NOW, STEPS_PAST].forEach(s => { s.count = 0; s.frustumCulled = false; s.renderOrder = 2; scene.add(s); });
   // thread: red threads from piece to piece
   const tr = RK.thread, tm = new THREE.MeshBasicMaterial({color: ACCENT});
@@ -1175,7 +1196,7 @@ function buildEffects() {
   THREAD_LINE.userData.anchors = pts;
   // ring: a round skylight over the drum
   if (DRUM) {
-    SKYLIGHT = new THREE.Mesh(new THREE.CircleGeometry(DRUM.R + .4, 64), new THREE.MeshBasicMaterial({color: '#fbfaff'}));
+    SKYLIGHT = new THREE.Mesh(new THREE.CircleGeometry(DRUM.R + .4, 64), new THREE.MeshBasicMaterial({color: '#ffffff'}));
     SKYLIGHT.rotation.x = Math.PI / 2; SKYLIGHT.position.set(DRUM.cx, H - .012, DRUM.cz); scene.add(SKYLIGHT);
   }
 }
@@ -1362,7 +1383,7 @@ function updateLOD(dt) {
 }
 
 /* ================= room changes ================= */
-const fogTarget = {c: C('#e8e4da'), d: .016};
+const fogTarget = {c: C('#f2f2ef'), d: .016};
 function enterRoom(r) {
   if (r === curRoom) return;
   curRoom = r;
@@ -1581,7 +1602,7 @@ function effects(dt, t) {
     const bt = (t % 1.05) / 1.05, p = Math.exp(-((bt / .05) ** 2)) + .7 * Math.exp(-(((bt - .22) / .05) ** 2));
     hv.style.opacity = (.25 + .5 * p).toFixed(3);
     HEART_STRIP.color.setRGB(1, .9 - .35 * p, .88 - .4 * p);
-    scene.fog.color.lerp(C('#c23a44'), .05 * p);
+    scene.fog.color.lerp(C('#e2381f'), .05 * p);
   } else if (hv.style.opacity !== '0') hv.style.opacity = '0';
   // breath
   if (BREATH.ex) {
@@ -1625,24 +1646,24 @@ function drawMap() {
   const VR = 37.5; MS = w / COLS; const h = VR * MS;
   mapcv.width = w * dpr; mapcv.height = h * dpr; mapcv.style.height = h + 'px';
   const m = mctx; m.setTransform(dpr * MS, 0, 0, dpr * MS, 0, 0);
-  m.fillStyle = '#0f1117'; m.fillRect(0, 0, COLS, VR);
-  for (const r of ROOMS) { m.fillStyle = THEME[r.key].floor; m.fillRect(r.x0, r.y0, RW, RH); if (r === curRoom) { m.fillStyle = 'rgba(163,38,30,.14)'; m.fillRect(r.x0, r.y0, RW, RH); } }
-  m.fillStyle = '#d3cdc1'; for (const d of DOORS) for (const [x, y] of d.tiles) if (y < 37) m.fillRect(x, y, 1, 1);
-  m.fillStyle = '#f2efe8';
+  m.fillStyle = '#ffffff'; m.fillRect(0, 0, COLS, VR);
+  for (const r of ROOMS) { m.fillStyle = THEME[r.key].floor; m.fillRect(r.x0, r.y0, RW, RH); if (r === curRoom) { m.fillStyle = 'rgba(226,56,31,.12)'; m.fillRect(r.x0, r.y0, RW, RH); } }
+  m.fillStyle = '#e2e1dc'; for (const d of DOORS) for (const [x, y] of d.tiles) if (y < 37) m.fillRect(x, y, 1, 1);
+  m.fillStyle = '#151515';
   for (let y = 0; y < 37; y++) for (let x = 0; x < COLS; x++) if (grid[y][x] === 1) m.fillRect(x, y, 1.02, 1.02);
-  m.fillStyle = '#7fa6c4'; m.fillRect(0, 36, 17, 1); m.fillRect(0, 24, 1, 13); m.fillRect(0, 16, 1, 5);
-  for (const o of OBST) { m.fillStyle = '#9a958c'; if (o.type === 'box') { if (o.z0 < 37) m.fillRect(o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); } else { m.beginPath(); m.arc(o.x, o.z, o.r - .14, 0, 6.29); m.fill(); } }
+  m.fillStyle = '#8e9184'; m.fillRect(0, 36, 17, 1); m.fillRect(0, 24, 1, 13); m.fillRect(0, 16, 1, 5);
+  for (const o of OBST) { m.fillStyle = '#bdbdb7'; if (o.type === 'box') { if (o.z0 < 37) m.fillRect(o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); } else { m.beginPath(); m.arc(o.x, o.z, o.r - .14, 0, 6.29); m.fill(); } }
   for (const e of EXH) {
     if (!e.targets.length) continue; const t = e.targets[0]; if (t.pz > 37) continue;
-    m.fillStyle = isRead(e) ? ACCENT : 'rgba(0,0,0,0)'; m.strokeStyle = e.room.key === 'room' ? '#ddd' : '#333'; m.lineWidth = .12;
+    m.fillStyle = isRead(e) ? ACCENT : 'rgba(0,0,0,0)'; m.strokeStyle = e.room.key === 'room' ? '#ddd' : '#151515'; m.lineWidth = .12;
     m.beginPath(); m.arc(t.px + t.nx * .25, t.pz + t.nz * .25, .3, 0, 6.29); m.fill(); m.stroke();
   }
   m.textAlign = 'center';
   for (const r of ROOMS) {
     const cx = r.x0 + RW / 2, cy = r.y0 + RH / 2 + (r.key === 'ring' ? 3.6 : 0), dark = r.key === 'room';
-    m.fillStyle = dark ? 'rgba(240,235,225,.6)' : 'rgba(30,28,34,.5)'; m.font = `500 ${.8 * 11 / (MS * .9) * .09}px ${FONT.sans}`;
+    m.fillStyle = dark ? 'rgba(240,239,234,.6)' : '#8e9184'; m.font = `500 ${.8 * 11 / (MS * .9) * .09}px ${FONT.sans}`;
     m.font = `500 ${Math.max(.55, 10 / MS)}px ${FONT.sans}`; m.fillText(r.num === r.name ? '' : r.num, cx, cy - .6);
-    m.fillStyle = dark ? '#f1ece2' : '#1d1c21'; m.font = `800 ${Math.max(.8, 14 / MS)}px ${FONT.serif}`; m.fillText(r.name, cx, cy + .9);
+    m.fillStyle = dark ? '#f0efea' : '#151515'; m.font = `800 ${Math.max(.8, 14 / MS)}px ${FONT.serif}`; m.fillText(r.name, cx, cy + .9);
   }
   if (me.z < 37) {
     m.save(); m.translate(me.x, me.z); m.rotate(-(me.yaw + LOOK.yaw));

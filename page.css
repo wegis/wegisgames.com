@@ -75,25 +75,11 @@ h2 small { font: 500 12px var(--sans); letter-spacing: .3em; text-transform: upp
 .go a:not(.btn) { color: var(--ink-2); text-underline-offset: 4px; }
 .go a:not(.btn):hover { color: var(--red); }
 
-/* the exhibition, drawn in CSS: a gallery wall with three lit pieces */
-.gallery { position: relative; background: #d9d3c7; }
-.gallery .wall { position: absolute; inset: 0 0 26% 0; background: linear-gradient(#e3ded4, #d8d1c4); }
-.gallery .wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5%; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .08)); }
-.gallery .floor { position: absolute; inset: 74% 0 0 0; background:
-  repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 12.5%),
-  linear-gradient(#cbc3b4, #bdb4a3); }
-.gallery i { position: absolute; display: block; }
-.gallery .pool { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 244, .85), rgba(255, 252, 244, 0)); }
-.gallery .paper { background:
-  repeating-linear-gradient(180deg, transparent 0 11%, rgba(29, 28, 33, .16) 11% 13%, transparent 13% 19%) 22% 30% / 56% 55% no-repeat,
-  #fbf9f4; box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 3px 6px 10px -4px rgba(0, 0, 0, .25); }
-.gallery .p1 { left: 10%; top: 30%; width: 15%; height: 30%; }
-.gallery .p2 { left: 40%; top: 16%; width: 19%; height: 56%; }
-.gallery .p3 { left: 74%; top: 34%; width: 16%; height: 22%; }
-.gallery .q1 { left: 2%; top: 12%; width: 31%; height: 66%; }
-.gallery .q2 { left: 30%; top: -2%; width: 39%; height: 92%; }
-.gallery .q3 { left: 66%; top: 16%; width: 32%; height: 58%; }
-.gallery .p2::after { content: ""; position: absolute; left: 50%; top: -100%; width: 1px; height: 100%; background: rgba(163, 38, 30, .55); }
+/* the exhibition's card: the cover of the book it comes from, vermilion with one white cut */
+.bookcover { position: relative; background: linear-gradient(180deg, #e4412a 0%, #df3920 52%, #d02d18 100%); container-type: size; }
+.bookcover .cut { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bookcover .ttl { position: absolute; left: 56.6%; top: 12.6%; writing-mode: vertical-rl; white-space: nowrap; color: #1e0b07;
+  font: 400 10px/1 var(--serif); font-size: max(9px, 2.6cqh); letter-spacing: .5em; word-spacing: -.1em; }
 
 /* colophon */
 .colophon { margin-top: clamp(64px, 10vw, 120px); border-top: 1px solid var(--rule); padding: 26px 0 40px; font-size: 13.5px; color: var(--muted); }
