@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>잘린 정신의 조각들 — 류정환 글 전시</title>
+<meta name="description" content="류정환의 짧은 글 93편을 아홉 개의 방에 걸어 둔 걸어 다니는 전시.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --serif:'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang','바탕',serif;
+  --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+  --pen:'Nanum Pen Script','Nanum Myeongjo','Batang',serif;
+  --ink:#1d1c21; --paper:#f6f3ec; --accent:#a3261e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0d12;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;outline:none}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;z-index:6;font:500 12px/1.4 var(--sans);letter-spacing:.04em;color:#f1ede4;text-shadow:0 1px 6px rgba(0,0,0,.6);user-select:none}
+#roomtag{top:max(16px,env(safe-area-inset-top));left:18px;cursor:pointer}
+#roomtag .n{display:block;font-size:11px;opacity:.65;letter-spacing:.18em}
+#roomtag .t{display:block;font:700 19px/1.3 var(--serif);letter-spacing:0}
+#tools{top:max(14px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
+#tools button{background:rgba(20,20,26,.62);border:1px solid rgba(255,255,255,.16);color:#f1ede4;padding:7px 11px;border-radius:999px;font-size:12px;backdrop-filter:blur(6px)}
+#tools button:hover{background:rgba(40,40,48,.8)}
+#count{left:18px;bottom:max(16px,env(safe-area-inset-bottom));opacity:.85}
+#count b{font:700 15px var(--serif)}
+#prompt{left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  background:rgba(250,247,240,.95);color:var(--ink);text-shadow:none;border-radius:999px;padding:10px 18px 10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:13px;display:flex;gap:10px;align-items:center}
+#prompt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#prompt .k{font-size:11px;opacity:.55}
+#prompt .no{font:700 15px var(--serif)}
+#banner{top:max(62px,calc(env(safe-area-inset-top) + 48px));left:50%;transform:translate(-50%,-8px);width:min(520px,calc(100vw - 32px));opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;
+  background:rgba(250,247,240,.93);color:var(--ink);text-shadow:none;border-radius:6px;padding:18px 22px 16px;box-shadow:0 14px 50px rgba(0,0,0,.35);letter-spacing:0}
+#banner.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#banner .n{font:500 11px var(--sans);letter-spacing:.2em;opacity:.55}
+#banner .t{font:800 24px/1.35 var(--serif);margin:4px 0 6px}
+#banner .s{font:400 14px/1.6 var(--serif);color:#5b5048;margin-bottom:10px}
+#banner .i{font:400 12.5px/1.75 var(--sans);color:#4a4650;border-top:1px solid rgba(0,0,0,.1);padding-top:10px}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38) 100%)}
+#heartvig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,20,35,.55) 100%)}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,8,12,.58);backdrop-filter:blur(3px);transition:opacity .35s}
+.ov.hidden{opacity:0;pointer-events:none}
+.card{background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.5);transition:transform .4s,background-color .8s,color .8s}
+.ov.hidden .card{transform:translateY(14px)}
+.x{font:500 12px var(--sans);letter-spacing:.06em;opacity:.6;padding:6px 4px;white-space:nowrap;flex:none}
+.x:hover{opacity:1}
+
+/* start */
+#start{background:radial-gradient(ellipse at 50% 40%,#1b1c24 0%,#0b0d12 70%)}
+#start .inner{width:min(620px,92vw);color:#efeae0;text-align:center;padding:24px}
+#start .by{font:500 12px var(--sans);letter-spacing:.35em;opacity:.6}
+#start h1{font:800 clamp(30px,6vw,50px)/1.3 var(--serif);margin:18px 0 22px;letter-spacing:-.01em;word-break:keep-all}
+#start .st{font:400 15px/1.95 var(--serif);opacity:.82;word-break:keep-all}
+#start .how{margin:26px auto 0;font:400 12px/1.9 var(--sans);opacity:.55;word-break:keep-all}
+#start .past{margin-top:12px;font:400 12px var(--sans);color:#9fb3d9;opacity:.9}
+#start .home{position:absolute;top:max(16px,env(safe-area-inset-top));left:18px;font:500 12px var(--sans);letter-spacing:.06em;color:#efeae0;opacity:.6;text-decoration:none}#start .home:hover{opacity:1}
+.mh-r{display:flex;gap:12px;align-items:flex-start;flex:none}.mh-r a.x{text-decoration:none;color:inherit}
+#start .btns{margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#start .alt{margin-top:18px;font:400 12px var(--sans);opacity:.55}
+#start .alt a{color:inherit;text-underline-offset:3px}
+#start .btns button{padding:13px 22px;border-radius:999px;font:500 14px var(--sans);letter-spacing:.04em}
+#start .b1{background:#efeae0;color:#14141a}
+#start .b2{border:1px solid rgba(239,234,224,.35);color:#efeae0}
+#start .b1:hover{background:#fff}
+
+/* reader */
+#reader .card{width:min(780px,94vw);max-height:min(92vh,92dvh);display:flex;flex-direction:column}
+.rd-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px 22px;font:500 11.5px/1 var(--sans);letter-spacing:.14em}
+.rd-top .rm{opacity:.55}
+.rd-scroll{overflow:auto;padding:22px clamp(22px,7vw,72px) 46px;flex:1;overscroll-behavior:contain}
+.rd-nav{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid rgba(127,127,127,.18);font:500 12px var(--sans)}
+.rd-nav button{padding:8px 10px;opacity:.65}.rd-nav button:hover{opacity:1}
+.rd-nav .pos{opacity:.45;letter-spacing:.1em}
+.piece{animation:rise .7s ease both}
+.piece + .piece{margin-top:46px;padding-top:38px;border-top:1px solid rgba(127,127,127,.2)}
+.pc-no{font:500 12px var(--sans);letter-spacing:.16em;opacity:.5;margin-bottom:20px}
+.pc-title{font:800 23px/1.4 var(--serif);margin:-8px 0 24px}
+.pc-text{font-family:var(--serif);font-size:clamp(16px,2.1vw,19px);line-height:2.05;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.pc-text.prose{text-align:justify}
+.pc-text sup{font-size:.62em;line-height:0}
+.ln:empty::before{content:'\00a0'}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* room themes for reader */
+#reader[data-room=lobby] .card{background:#f6f3ec}
+#reader[data-room=glass] .card{background:#eaf0f3}
+#reader[data-room=room] .card{background:#16151b;color:#e8e2d6}
+#reader[data-room=thread] .card{background:#f6ede8}
+#reader[data-room=thread] .pc-no{color:var(--accent);opacity:.8}
+#reader[data-room=fog] .card{background:#e9ebec}
+#reader[data-room=heart] .card{background:#f6eceb}
+#reader[data-room=inherit] .card{background:#f0e9dd}
+#reader[data-room=game] .card{background:#f2e7cf}
+#reader[data-room=ring] .card{background:#eeebf4}
+
+/* modes */
+.dialogue .dl{animation:rise .5s ease both;max-width:80%}
+.dialogue .dl.b{margin-left:auto;text-align:right;color:#6b5f78}
+#reader[data-room=thread] .dialogue .dl.b{color:#9a3b33}
+.shape{white-space:normal;overflow-x:auto;font-size:18px;line-height:1.95}
+.shape .ln{white-space:pre;animation:tremble 3.2s ease-in-out infinite}
+@keyframes tremble{0%,100%{transform:none}48%{transform:none}50%{transform:translateX(.6px)}52%{transform:translateX(-.8px)}54%{transform:none}}
+.whisper .ln.inner{opacity:.48;font-size:.9em;padding-left:1.2em}
+.fade .ln{transition:opacity 1s}
+.capsule{display:flex;flex-direction:column;align-items:center;gap:7px;white-space:normal}
+.capsule .ln{display:inline-block;min-width:4.6em;text-align:center;border:1.5px solid currentColor;border-radius:999px;padding:1px 14px;line-height:1.9;
+  background:linear-gradient(90deg,rgba(163,38,30,.12) 0 50%,transparent 50%);animation:rise .5s ease both}
+.capsule .ln:last-child{min-width:2.2em;border-style:dashed}
+.diptych{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(18px,6vw,70px)}
+.diptych .col .ln{transition:color .25s,background-color .25s;border-radius:3px}
+.diptych .col .ln.hl{color:var(--accent);background:rgba(163,38,30,.07)}
+@media (max-width:520px){.diptych{gap:0 16px}.diptych .pc-text{font-size:15px}}
+.breath{position:relative}
+.breath .veil{position:absolute;inset:-16px -20px;border-radius:14px;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 35%,#f4f5f6,#e3e6e8 55%,#d5d9dc);box-shadow:0 0 30px 18px #e3e6e8}
+.breath-ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 34px;font:500 12.5px var(--sans)}
+.breath-ctl .hold{padding:11px 18px;border-radius:999px;background:#1d1c21;color:#f4f1ea;user-select:none;-webkit-user-select:none;touch-action:none}
+.breath-ctl .hold.on{background:#7c1d1d}
+.breath-ctl .meter{opacity:.6;min-width:7em}
+.breath-ctl .link{text-decoration:underline;opacity:.55}
+.loop-ctl{display:flex;gap:16px;align-items:center;margin-top:26px;font:500 12px var(--sans)}
+.loop-ctl button{padding:8px 14px;border:1px solid currentColor;border-radius:999px;opacity:.7}
+.loop-ctl .cnt{opacity:.5;letter-spacing:.08em}
+.diary-wrap{background:repeating-linear-gradient(transparent 0 37px,rgba(70,90,140,.18) 37px 38px);padding:4px 4px 10px}
+.diary-wrap .pc-title{font:400 30px/1.2 var(--pen);margin:0 0 6px;color:#2f3b63}
+.diary-wrap .pc-text{font-family:var(--pen);font-size:clamp(21px,2.6vw,24px);line-height:38px;color:#26304f}
+.pinned{text-align:center}
+.pinned svg{width:92px;height:auto;margin:2px auto 8px;display:block;opacity:.85}
+.pinned .pc-title{margin-top:0}
+.pinned .pc-text{text-align:justify}
+
+/* map */
+#mapov .card{width:min(980px,96vw);max-height:min(94vh,94dvh);display:flex;flex-direction:column;overflow:hidden}
+.map-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 8px;gap:12px}
+.map-head h2{font:800 22px var(--serif)}
+.map-head p{font:400 12px/1.7 var(--sans);opacity:.6;margin-top:4px;word-break:keep-all}
+.map-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:6px 22px 22px;overflow:auto}
+@media (max-width:760px){.map-body{grid-template-columns:minmax(0,1fr)}}
+#mapcv{width:100%;max-width:100%;min-width:0;height:auto;display:block;border-radius:4px;cursor:pointer;background:#0f1117}
+.map-list{font-size:13px}
+.map-list section{margin-bottom:18px}
+.map-list h3{font:700 16px var(--serif);display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.map-list h3 small{font:500 11px var(--sans);letter-spacing:.14em;opacity:.5}
+.map-list .q{font:400 12.5px/1.6 var(--serif);color:#6a5d52;margin:2px 0 6px}
+.map-list ul{list-style:none}
+.map-list li button{display:flex;gap:10px;width:100%;text-align:left;padding:4px 6px;border-radius:3px;font:400 12.5px/1.5 var(--sans)}
+.map-list li button:hover{background:rgba(0,0,0,.05)}
+.map-list li .no{font:700 12px var(--serif);min-width:4.8em;opacity:.8}
+.map-list li .ft{opacity:.6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.map-list li.read .no::after{content:' ●';color:var(--accent);font-size:8px;vertical-align:2px}
+
+/* ending */
+#ending .inner{width:min(600px,92vw);text-align:center;color:#efeae0;padding:24px}
+#ending .q{font:700 clamp(22px,4vw,30px)/1.8 var(--serif);white-space:pre-wrap;word-break:keep-all}
+#ending .no{font:500 12px var(--sans);letter-spacing:.2em;opacity:.5;margin-top:16px}
+#ending .stat{font:400 13px/1.9 var(--sans);opacity:.7;margin-top:30px}
+#ending .btns{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#ending .btns button{padding:12px 20px;border-radius:999px;border:1px solid rgba(239,234,224,.35);color:#efeae0;font:500 13px var(--sans)}
+#ending .btns .b1{background:#efeae0;color:#14141a}
+#ending{background:rgba(6,6,9,.9)}
+
+@media (prefers-reduced-motion:reduce){.shape .ln,.piece,.dialogue .dl,.capsule .ln{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="전시장. 방향키로 걷고 작품 앞에서 스페이스를 눌러 읽습니다. 목록 버튼으로 모든 글을 볼 수 있습니다."></canvas>
+<div id="vig"></div><div id="heartvig"></div>
+
+<div class="hud" id="roomtag" title="방 소개 다시 보기"><span class="n"></span><span class="t"></span></div>
+<div class="hud" id="tools">
+  <button id="bMap">도면·목록 <span style="opacity:.5">M</span></button>
+  <button id="bSound">소리 켜기</button>
+</div>
+<div class="hud" id="count">읽은 글 <b id="cRead">0</b> / <span id="cAll">93</span></div>
+<button class="hud" id="prompt"><span class="no"></span><span>읽기</span><span class="k">Space</span></button>
+<div class="hud" id="banner"><div class="n"></div><div class="t"></div></div>
+
+<div class="ov" id="start">
+  <a class="home" href="../">← 페이지: 웨기스</a>
+  <div class="inner">
+    <div class="by">류정환 글 전시</div>
+    <h1 id="sTitle"></h1>
+    <p class="how">걷기 — 방향키·WASD, 또는 바닥을 클릭·탭<br>읽기 — 작품 앞에서 Space·Enter, 또는 작품을 클릭<br>도면과 전체 목록 — M</p>
+    <div class="btns"><button class="b1" id="enterSound">소리와 함께 입장</button><button class="b2" id="enterQuiet">조용히 입장</button></div>
+    <p class="alt">걸어 다니며 보고 싶다면 <a href="index.html">입체 전시(3D)로 보기</a></p>
+  </div>
+</div>
+
+<div class="ov hidden" id="reader" role="dialog" aria-modal="true" aria-label="작품 읽기">
+  <div class="card">
+    <div class="rd-top"><span class="rm" id="rdRoom"></span><button class="x" id="rdClose">닫기 ✕</button></div>
+    <div class="rd-scroll" id="rdScroll"><div id="rdBody"></div></div>
+    <div class="rd-nav"><button id="rdPrev">← 이전 작품</button><span class="pos" id="rdPos"></span><button id="rdNext">다음 작품 →</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="mapov" role="dialog" aria-modal="true" aria-label="도면과 목록">
+  <div class="card">
+    <div class="map-head"><div><h2>도면</h2><p>도면에서 방을 누르면 그 방으로 걸어 들어갑니다. 오른쪽 목록에서 글을 바로 펼칠 수도 있습니다. ● 표시는 이미 읽은 글입니다.</p></div><div class="mh-r"><a class="x" href="../">← 페이지: 웨기스</a><button class="x" id="mapClose">닫기 ✕</button></div></div>
+    <div class="map-body"><canvas id="mapcv"></canvas><div class="map-list" id="mapList"></div></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="ending" role="dialog" aria-modal="true">
+  <div class="inner">
+    <div class="q" id="endQ"></div>
+    <div class="no">No. 257</div>
+    <div class="stat" id="endStat"></div>
+    <div class="btns"><button class="b1" id="endAgain">다시 들어가기</button><button id="endMap">도면 보기</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const WORKS = [{"id": "214-7", "text": "내외부 순환의 통로를 이어붙여놓는 일. 환기가 중요하다는 말의 뜻을 잘못 이해하였나? 언제나 극단으로만 치닫는다. 온종일 통창을 열어놓는 집은 죽은 집이다. 사생활은 생존의 흔적이다.\n죽은 새는 무언가를 쫓아다닌다. (눈에 x자가 그려진 채로.) 그에게는 추구만이 있을 뿐 비밀은 없다. (배가 훤히 열려있기 때문이다.) 비행이 새를 죽였다. 세계 너머에는 유리창이 있었다. (이상도 그렇게 죽었다.)", "label": "214-7"}, {"id": "220", "text": "써내려갔다.\n나를 찾기 위해 써내려갔다.\n써내려갔으나,\n이미 나는 문장 속에 없었다.\n도망간 나를 좇아,\n한 문장 더 써내려갔다.\n그러나 또다시,\n나는 문장 속에 없었다.\n펜을 내려놓았다.\n\n펜촉에 가려지던 여백이,\n눈에 들어왔다.\n\n여백들 사이로,\n\n그가 떠나간\n\n자취들이,\n\n밟혔다.", "label": "220"}, {"id": "222", "text": "작은 공간 속에 시간이 남는다.\n내가 당신의 작은 공간을 접했을 때, 당신의 시간은 나를 세계로 재생되었다.\n\n야경이 참 아름다운데,\n이제 밤중의 내 마음은 그것을 따라가지 못한다.\n내가 당신 속에서 재생될 일이 있을까?\n\n나에게도 작은 공간이 있을까?", "label": "222"}, {"id": "223", "text": "새벽이 되어서야 슬픈 음악을 견딜 수 있게 된다.", "label": "223"}, {"id": "234", "text": "공간을 잡으려다가 미끄러진다 이미\n새로운 공간이 되어있었다.", "title": "퇴고", "label": "234"}, {"id": "241", "text": "별 일 아니었다고 말해줘.\n아무 일도 아니었다고.\n다 지나간 일이라고, 괜히 붙잡혀있는 거라고.\n\n말하면서도 나는 이미\n심장에 운석이 떨어져서\n패인 구덩이를 절벽에 서서\n지켜보고 있다.", "label": "241"}, {"id": "243", "text": "유언 빼고는 모두 습작이다.", "label": "243"}, {"id": "245", "text": "나는 과거의 나를 전혀 기억하지 못하는데,\n과거에 겪었던 사건들은 분명하게 기억한다.\n\n나는 내가 한때 빠져있던 사유는 기억하지 못하는데,\n내가 사랑했던 사람들은 또렷하게 기억한다.", "label": "245"}, {"id": "246-2", "text": "그 사람이 살아있도록, 계속해서 기억해주는 것. 미움을 통하더라도 그것은 사랑이 아닐 수가 없다. 가장 깊은 사랑은 언제나 존재를 향한 사랑이고, 얕은 부분이 밉더라도 그 사실은 달라지지 않는다.", "label": "246-2"}, {"id": "257", "text": "당신이 한때 나를 읽어주셔서 행복했습니다.\n조심히 가세요. 미안해", "label": "257"}, {"id": "258", "text": "비친 상이 무서워서 거울을 부쉈더니,\n되려 눈동자에 생채기.\n\n햇빛이나 받으라고 창을 열어두었다.", "label": "258"}, {"id": "261", "text": "좁은 가슴에 갇혀 터져버린\n부푼 마음아.\n\n조각들을 내던져 날아보고 싶다.", "label": "261"}, {"id": "263", "text": "그대의\n아름다운\n목소리.\n\n푸르른\n별이 앉은\n눈동자.\n\n구름이\n들어앉은\n마음까지.\n\n안고 가리라.", "label": "263"}, {"id": "263-2", "text": "우리의\n남기어질\n목소리.\n\n푸르른\n봄이 삼킨\n시간들.\n\n구름을\n비추었던\n거울까지.\n\n두고 가리라.", "label": "263-2"}, {"id": "285", "text": "당신이 쓴 시조차도 읽을 수가 없어, 나는.", "title": "ADHD", "label": "285"}, {"id": "290", "text": "나일 많이 먹은 난 아직도,\n미래에 삶을 걸고.\n\n하루 숨 쉬기도 힘든 가슴,\n곁엔 사람이 없고.\n\n내 몸 가득 채운 거울 안에,\n그대는 떠나있고.\n\n좁은 방 속의 그림자만이,\n나를 문안해오네.", "label": "290"}, {"id": "291", "text": "불 꺼진 방 안은 나의 둥지. 창밖은 차가운 비가 내리고. 차라리 꽁꽁 얼어붙어 눈이 되기만을 기다리는 기분.   (하루 몇 번이나 숨을 쉴 수 있을까.)   마음과 생각들은 모래로 된 기둥. 내리는 비를 머금고 무너져버려라.", "label": "291"}, {"id": "291-2", "text": "바깥의 고요는 안의 혼돈, 안의 고요는 바깥의 혼돈.", "label": "291-2"}, {"id": "292", "text": "사랑을 하다가도 죽음이 두렵다던 너.", "label": "292"}, {"id": "295", "text": "달을 향해 가자.\n\n우리가 알던 누구도 없는 곳으로,\n새로운 가족과 친구들이 있는 곳으로,\n전에 알던 나조차도 없는 곳으로,\n\n달을 향해 가자.\n\n노래가 우주에 울려퍼지는 곳으로,\n눈물마저 중력을 잃게 되는 곳으로,\n빙빙 돌다 엎어져 잠들게 될 곳으로,\n\n달을 향해 가자.", "label": "295"}, {"id": "301", "text": "올라탈 수 없는 두 발을 쥐고 누워있다.\n\n시간이 나를 놓쳤다고 생각하였으나,\n여전히 붙잡혀있었다.", "label": "301"}, {"id": "302", "text": "어디서 이리 짙은 곰팡이가 피었나 걱정 섞인 너의 말에 몰래 생각했네 곰팡이가 나온 곳은 나의 기침이라고.", "label": "302"}, {"id": "306", "text": "슬픈 노래가 아니라 무서운 노래입니다.\n나는 적적함이 귀신보다 무섭습니다.", "label": "306"}, {"id": "308", "text": "나는 태어날 때까지만 해도 내게 심장이 있다는 걸 알아채지 못했다.\n내가 한 마리의 생명임을 알아차리던 해에, 심장은 태어났다.\n그제서야 나는 심장이 없으면 죽게 되었다.\n머리는 자식의\n탯줄이 되어주는 호흡기를 끊을 수가 없었다.\n무언의 협박에조차,\n조용히 가슴에 손을 대던 것이\n양식이었다.", "label": "308"}, {"id": "310-2", "text": "앉아있어도 서있어도 누워있어도 뛰어다녀도 스쳐가는 것을 막을 수가 없다. 인생론과 시론이 의미가 없을 정도로 인생과 시는 이미 인생과 시다.", "label": "310-2"}, {"id": "312", "text": "위태로운 위치의 화분이\n박제가 된 채로 놓여있다.\n\n박제된 화분은 물을 주면\n당장이라도 살아날 듯이 촉촉하게\n말라있다.\n\n물을 주는 것이 저 가엾은\n전시품이 앓던 박테리아를 일깨울까\n두려워한다.\n\n위태로운 화분이 떨어져 깨질까봐\n두려워한다.\n\n머릿속에 저 화분은 이미 깨져있고, 갈라져있고,\n감염되어있다.\n\n나의 소중한 거실 한 켠에 자리잡은\n화분들의 선반은\n쳐다볼 수가 없다.\n\n손 댈 수도 없다.\n\n막연히 선반이\n부서져버리기를\n꿈꾸고 있다.", "label": "312"}, {"id": "321", "text": "저승사자는 내 이름을 호명하지만,\n나는 저승사자의 이름도 알 수 없고,\n그 앞에서 입도 열 수가 없다.\n\n멋대로 입을 여는 순간 저승사자는\n너의 때가 아니라며 밀치고,\n눕히고,\n열을 일으킨다.\n\n그리고는 명부상에 들어와있는\n죽음의 언어를 향하여 타인에게로\n사라지는 것이다.\n\n외침에 지쳐 잠드는 밤.", "label": "321"}, {"id": "324", "text": "친구야,\n내가 너를 던진 것일까,\n네가 나를 던진 것일까.", "label": "324"}, {"id": "327", "text": "무르지 않을 것을 다짐하였으나 어쩔 수 없이 반복해서 무르게 되는 것이 삶이지 애초부터 무르기를 다짐하고 들어가는 것은 시체들이나 하는 짓이다.", "label": "327"}, {"id": "333", "text": "당신의 마음이라 생각했던 마음이\n사실은 나의 마음이었네요.\n\n당신의 이야기가 나의 아픔이 된 건,\n당신이 몹시 달랐기 때문이죠.", "label": "333"}, {"id": "350", "text": "마음편히 호명하지도\n못 할 사이.\n\n유명한 이름을 빌려서\n사랑하는 이들을 사랑하고.\n\n먼지 덮인 책을 털어\n당신의 속을 헤아린다.", "label": "350"}, {"id": "373", "text": "나의 오래된 방 안에 떠다니는 사람들,\n당신이 원하는지는 모르겠지만.\n\n잃어버리게 될 시간이 그리워,\n눈 앞에 다가왔던 종말들.\n\n익숙한 나의 피부 위에는\n그러한 무늬들이 새겨져 있고,\n\n앞당겨온 사진에는\n섬광밖에 찍혀있지 않았었다.", "label": "373"}, {"id": "383", "text": "나의 마음은 편해질 수 없으니\n몸만 찾아 떠날래요.", "label": "383"}, {"id": "386", "text": "나의 시간아, 천박한 고래들에 사로잡혀 잡아먹힌 물고기들의 무리. 때는 1996년이었고 너의 두 눈동자에는 소금기가 어렸다. 하늘이 바다를 비춘다고 바다가 하늘이 되는가? 도래한 왜인들의 습격에 대하여서는 강감찬 정도는 되어야 물리칠 수 있을 것이다. 구태여 습한 이곳에 조롱들이 판을 치고, 얽매여온 강가에 앉아 가쁜 숨을 내쉰다. 아가미는 차가운 비같이 수면 위로 솟구치지만, 뒤를 돌아보지 마라, 물고기야. 뒤를 보지마. 공허히 벌린 말소리가 너의 멸종까지 쫓아온다.", "label": "386"}, {"id": "397Alter", "text": "잘린 실의 끝은 언제나 지저분한 것에 대하여. 나의 시대는 조기 종료, 고쳐낸 기계들의 나사가 떨어지는 시간. 너는 내 곁에 있지만 있지 않다 -언제나 그래왔지. 사람보다는 차라리 귀신과 친구하는 편이 더 나은 것은 아닐까 싶어. 있지만 없는 사람, 없지만 있는 사람⋯. 나의 구질구질함을 또다시 짧은 편지 안에 적어서 던져버리지만, 단지 나는 비둘기 한 마리가 우리집 방 안으로, 창문을 통해 들어와서 단 한 장의 종이라도 물어 세상 누군가에게 안겨주길 바라는 것이다. 또는 비둘기야, 네가 읽어다오.", "label": "397Alter"}, {"id": "398", "text": "이때 기억 나?\n- 어느 때?\n그때.\n- 그때?\n응, 그때.\n- 기억 나지.\n진짜?\n- 그럼.\n그럼 이때는?\n- 어느 때?\n그때.\n- 그때?\n응, 그때.\n- 기억 안 나.\n왜?\n- 별로 기쁘지 않았었어.", "label": "398"}, {"id": "478", "text": "main이 요동친다. 이렇게 보면 이렇게 보이고 저렇게 보면 저렇게 보이는 세상. 내게 사실들은 하루살이다. 옆 사람의 입김에도 태어나고 죽고, 나 자신의 변덕에도 태어나고 죽는 생명체 -그들은 어떻게 멸종을 면하는 걸까?", "label": "478"}, {"id": "481", "text": "당신이 어제 가치있다고 느껴왔던 것들은,\n오늘 내가 부숴버렸습니다.\n내일을 꿈꾸며 멈춰있는 강물 위를 헤엄치는 모습이\n사뭇 우스워 보입니다.\n가려운 곳을 긁듯이 솟구치는 본능을 억누르지 못한 비버는,\n절망 속에서도 나뭇가지를 모읍니다.\n강물의 유속이 심해질수록 사망의 위험은 커집니다.", "label": "481"}, {"id": "482Alter", "text": "너와 나의 몸을 따라 가는 여행.\n너의 느낌을 나는 모르고, 나의 느낌을 너는 모르지만,\n우리는 서로 같은 것을 느끼고 있지.\n\n사랑은 서로의 말을 기꺼이 무시하는 것,\n아무 행동도 없이 관계를 이어나가는 것,\n나 자신의 느낌만이 남아있음을 아는 것,\n너에게 있는 무언가를 감각하는 것.\n\n하늘과 달이 푸르고 별은 한 점도 없지만\n도시 위의 너와 나는 같은 느낌을 받고 있지.\n\n그건 또다시 우리의 실수이자 오만일 거야.", "label": "482Alter"}, {"id": "487", "text": "나의 성긴 정신은 오늘도 정석적인 말을 빌려 부끄러움을 숨긴다. 한때 차분해졌던 마음에 마그마가 분출되면 한 번 더 화상 속에서 용해된 애매한 물질들은 눈 앞을 떠다닌다. 그러던 와중 네가 생각난다. 지금 나는 다가갈 수도 표현할 수도 없는 상태, 구겨진 안면을 다림질하는 것밖에는 더 할 수 있는 게. 늘상 초라하고 원색적인 삶의 이면에는 화려함이 있어왔으니 다음에는 어떤 색들을 섞어 이 마음을 숨길까. 어떤 무늬의 돗자리를 깔아 침이 흥건히 묻은 콘크리트를 덮을까. 아주 단단한 착각.", "label": "487"}, {"id": "488", "text": "어째서 나의 부끄러움이 부끄러운 나는 숨겨둔 우리를 끊고 달려가고자 하는 것일까. 달려가는 종착지는 너의 집. 아직 노이즈가 없던 때, 노이즈가 공포스러워 지지직 거리는 TV를 덜컹거리는 심장으로 재빠르게 눕혀두던 때. 온전한 무지개가 세상을 뒤덮던 나의 눈에 친구야, 너희 집에는 네가 있어서 참 좋았다. 나는 그곳에 갇혀있는 걸까, 이곳에 갇혀있는 걸까? 어느 쪽에서 더 많이 웃고, 더 많이 울었나? 미끄러지는 물바다에 심장이라는 다육이는 꼬인 벌레 몇 마리에 허덕이고 있다. 정상 발달의 범주는 어디까지인가?", "label": "488"}, {"id": "503", "text": "마음이 어디로 갈지는 마음이 정하고,\n나는 나의 마음이 아닙니다.", "label": "503"}, {"id": "525", "text": "불안감 때문에 생활패턴이 늘상 깨져있었는데, 문제는 내 불안감의 원인이 생활패턴의 파손이었다는 것이다.", "label": "525"}, {"id": "538", "text": "하늘을 날기 위해 목을 매달았소.", "label": "538"}, {"id": "539", "text": "들끓는 마음에 얼음을. 당신 옆에서 편안할 수 없습니다 나는. 눈짓하지 마십시오, 말하지 마십시오, 동작하지 마십시오. 내가 하는 사랑은 정지된 순간을 향합니다. 사라지기 직전의 시.", "label": "539"}, {"id": "540", "text": "종의 띠는 스펙트럼으로 이어진다 -여러 지역의 연속 속에서 나는 이전의 나와 같은 나였으나 반복되는 이전은 추억과 기호를 잃고 끈의 산 아래로 외딴, 외딴 종을 숨쉬게 했다.", "label": "540"}, {"id": "553", "text": "기억하십시오. 이것은 끝났습니다. 아무 일도 일어나지 않았다는 듯이 흩어지는 겁니다. 추억으로 남기지도, 언급하지도 마십시오. 혹은 편한 대로 해도 상관 없습니다. 어차피 그 시기는 비어있었고, 무엇으로 채우든 가능한 상상입니다.", "label": "553"}, {"id": "557", "text": "당신의 사랑, 당신의 믿음, 당신의 미움, 당신의 지옥. 불안한 이들의 정신의 칼이 불안한 이들의 정신의 배를 찔렀다. 새어나오는 것은 피가 아닌 곰팡이 자욱한 먼지가 도시를 감싸도는 황폐화된 풍경 위를 걷던 나그네가 건물 입구 콘크리트 위에 걸터 앉았다. 바라본 하늘은 사각형(천원지방). 빠르게 굴리면 하늘로 날아갈까 내달리는 걸음, 걸음마다 한숨 한숨에는 다음 숨을 힘들게 하는 독신이 숨어있네요. 내일이면 또 강의실에 가야하네.", "label": "557"}, {"id": "558", "text": "아가페는 유행, 증오심은 현장.\n태양빛은 유행, 매일밤은 현장.\n어두움은 유행, 형광등은 현장.\n주변인은 유행, 머릿속은 현장.", "label": "558"}, {"id": "592", "text": "정신이 나를 괴롭힌다 나의 정신이 나를 괴롭힌\n다 원래는 나의 정신이 나를 이리도 괴롭히지는 않았던 것\n같은데 언제부터 나의 정신은 나를 아침 일찍부터 깨\n우고 멈추지 않는 자책 속에 심장을 벌레먹게 하였\n나 운명 속의 무언가가 나를 시샘하는가 혹은 내가 저지른 업보가 나에게 되\n돌아오고 있는가 스스로가 죄가 많아 자기 아들이 죽었다는 나의 모교\n장례식장에 앉아 고개를 들지 못했다는 안쓰럽고 의아한 아버지의 지인처\n럼 내 안에도 씻을 수 없는 원죄가 스며들어\n있나 아니면 나의 아버지가 죄가 많\n아 내가 죽으려는 것인가 누구에게 죄를 부렸고 누구의\n죄를 가지고 왔나 자취방 공기 속에 악마가\n살고있는 것 또한 분명하다 내 주변을 수없이 둘러싼 악\n마들이 전두엽에 비밀을 속삭이고 있는 것이다 항\n우울제가 들지 않는 아침이면 나는 이러한 생각 속\n에 파묻혀 다시금 몇 가지의 씻을 수 없는 낙인의 표를\n이마에 지고 중죄를 제조하고 있는 것\n이다.", "label": "592"}, {"id": "592-2", "text": "-약을 늘려야 되겠네요?\n(약을.)\n-다른 증상들은 없었나요?\n(늘리면 되는구나.)", "label": "592-2"}, {"id": "605", "text": "인간 -모든 잊혀진 것들의 담지자.", "label": "605"}, {"id": "615Alter", "text": "인내심을 노래하는 사람들은 하나둘씩 조급했던 옛날 일을 비밀 속에 묻어두고, 관대해질 자신에게 마음속을 빼앗겨서 가차없이 정처없이 떠돌고만 있네요.", "label": "615Alter"}, {"id": "631", "text": "고독스러운 심정, 그러나 이곳이 나의 집. 사랑이 사람을 불러온단 말은 자랑에 가려진 너의 짓. 이상은 현실을 넘어서려 하지만 현실은 결국엔 되풀이된다. 우리 둘 사이의 싸움도 나눔도 모두 그랬지. 각자가 각자의 찬란한, 초라한 삶 속으로 되돌아갔고, 결국에는 아무 일도 일어나지 않았다. 몇몇 덧대인 흉터와 두꺼워진 피부만이 몸 안에 숨어들었을 뿐이야. 또다시 착란이 눈알을 감싸쥐니 서로의 오만을 지켜준 채 너무 깊숙이는 들어가지 말자, 우리. 너와 내가 지닌 착각 속에서 살아가는 거야.", "label": "631"}, {"id": "637", "text": "앞에 없는 사람 말에,\n눈물 흘릴 때.\n\n밤중의 곰팡이 가득한 공기 속,\n나를 때릴 때.\n\n열기가 올라온 머리가 쉴틈없이,\n생각 해댈 때.\n\n초라한 마음조차 못 따르는 몸을,\n애써 재울 때.\n\n너를 짓누를 말들을 찾았다가,\n이내 놓칠 때.\n\n너의 비웃음에,\n나를 비울 때,\n\n나를 비울 때,\n\n나를 비울 때.\n\n너의 비웃음에,\n나를 비울 때,\n\n나를 비울 때,\n\n나를 비울 때.", "label": "637"}, {"id": "638", "text": "어렵도록 가자. 추한 내가 뱉어왔던 애정의 말들이 가치 없듯이. 괴물과 싸우려는 사람은 언젠가 자신 또한 괴물이 된다고 하니, 나는 사람임을 지키기 위하여 괴물 또한 사람으로 돌려놔야 한다.", "label": "638"}, {"id": "639", "text": "상상에서 상상으로, 입에서 입으로. 너희들의 말과 귀는 세상을 떠돌며 또다시 누군가의 귓속으로 들어가고, 눈으로 나오고. 콧속으로 들어간 후, 혀를 타고 나온다. 그것은 작은 현실을 질식시키는 한 가지 거대하고 슬픈 사실이다.", "label": "639"}, {"id": "642", "text": "'이곳이 나의 집이다.'\n\n그렇게 결정했다.\n\n나의 집이 초라해보이면,\n\n나는 들판에 있는 것이다.", "label": "642"}, {"id": "643", "text": "그날 밤에\n나의 눈이\n\n달의 반을 갉아먹었다.", "label": "643"}, {"id": "645", "text": "순간을 제외하면,\n계획은 의미가 없습니다.\n나는 실로 이어진 퍼펫입니다.\n\n실이란 관계의 실.\n당신의 실과 엉켜서,\n팔과 입이 움직입니다.\n\n언젠가 당신을 끌어안을 날이\n왔으면 좋겠습니다.\n\n악수할 날이,\n\n이별할 날이\n\n오기를 소망합니다.\n왜냐하면 엉키고 엉키다가,\n끊어질 때까지 엉킬 것이 아니라면.\n\n끊어진 한 쪽이 다른 쪽의\n짐이 되는 관계가 아니라면,\n\n무섭기 때문입니다.\n\n무의미함이", "label": "645"}, {"id": "649", "text": "속에서 흰 안개가 피어올라서, 입밖으로 뱉어내었다 흰 안개는 뱉어내도 뱉어내도 멈추지 않고 생성되어 어느덧 주위를 가득 메웠다 그것은 당신의 관능적인 모습을 안고 있었다 안개 밖으로 벗어나려 하면 할수록 헉헉대는 입 안에서 더 큰 연기들이 헤엄쳐 나왔다 그것은 응결하여 벽이나 옷 등에 물을 적셔 세균을 번식시켰다 냄새나게 된 주변에서 일순간 나는 숨 참는 법을 알게 되었고, 안개는 하나둘씩 잦아들다가 어느덧 고요해졌다 다시 숨을 내뱉으면 곧바로 돌아올까봐 한동안 숨을 참으려 했다 한동안만 그러려 했는데, 점점 더 이것은 나를 옭아매는 집착이 되어 숨을 참지 않으면 못 사는 사람으로 되어버렸다 얼굴이 새빨개지고, 파래질 때까지 숨을 참다가, 눈에 혈류가 빠져서 온 세상이 아지랑이로 보일 때가 되어서야 헉- 하고 깊고 짧은 숨을 들이쉰 후 뱉었다 더 이상 입에서 연기는 나오지 않았고 아지랑이는 비가 그친 지렁이처럼 하나둘씩 숨어들었다 집 가는 길에 나는 오늘이 나의 기일이라 다행이라고 생각했다", "label": "649"}, {"id": "650", "text": "깎깎깎깎깎인 오비탈. 신체는 오그라져 유리구슬 안에 짓눌린 살결. 그것은 섹시하기보다는 기괴했다. 우리의 만남은 그렇게 의무로써 행해졌고, 마음 안에는 반가움보다 긴장이 서려있었다. 곤두서버린 모공의 털들은 빳빳이 서 가시가 되었다. 내 고슴도치는 네 눈에는 미완의 진화체처럼 보였을테다. 그렇게 너는 떠났다. 어째서 떠나는지 자신도 모르는 채로. 불쾌감은 전염이 된다는데 아무래도 내 꺾인 몸의 고통이 너에게도 어렴풋이 느껴졌나보다. 안녕.", "label": "650"}, {"id": "658", "text": "세상의 정답도 알 수 없고,\n정답이 있는지도 알 수 없고,\n정답이 없다면\n어떻게 살아야 하는지도 알 수가 없다.", "label": "658"}, {"id": "661", "text": "말하는 게 더는 죄가 아니게 된 세상, 24년.\n가혹한 현실을 가지게 된 사람들은, 그 현실을 받아들이기만 하면\n순탄한 삶을 부여받은 사람보다 더 멋진 구석을 갖게 된다.\n\n시간이 어디로 데려갈지 모르겠다. 빨리 죽었으면 좋겠는데\n아직도 늙었는데 젊다.\n나의 세상을 채울만한 것이 무엇이 있나? 좋아하는 것들은 다 싹이 잘리고\n혐오스러운 것들이 스멀스멀 기어온다.\n\n혐오스러운 것은 권력, 혐오감을 받는 것은 고문.\n언젠가 내가 권력을 지녔던 때,\n고문 또한 함께 받았다.\n거울을 부술 수 있었다면 얼마나 좋았을까?\n\n차도하는 어디로 갔을까?\n다른 이들은?\n\n유령처럼, 유령처럼. 떠다니는 글들은\n세계를 잠시 스쳤다가 사라진다.\n\n안개는 사람들의 입 안에서 나온다.", "title": "안개", "label": "661"}, {"id": "663", "text": "예술은 객관으로 주관성을 감싸놓는 것이 아니라,\n주관으로 객관성을 뚫어내는 것이다.", "label": "663"}, {"id": "664", "text": "병든 나를 뱉어낸 혓바닥, 병든 나는 바닥에 떨어져서\n누군가에게 밟히고, 새로 고인 내가 입 안을 맴돌다가\n몸 속을 떠다닌다. 몸 속에서는 적혈구를 만나고, 더 작아져서 세포들을 만나고, 더 작아져서 DNA를 만나고. 그 허구적인 물질을 혀로 한 번 핥아본다.\n시큼한 맛, 나의 형이상학적 토대는 시큼한 맛이다.\n그러나 관념에는 맛이 없다. 나는 관념이고 싶다 과학이 얼마나 세상을 망쳐왔는지는 과학자들만 모르지 진실의 독선 사실의 협소함 실상이라는 것은 사람이 정하는 것이다 접두사를 빼놓는 오만.\n새롭게 피어나는 혈액들, 척추를 타고. 척추는 손상되기 쉽지. 언젠가 파손되어 액체를 흘려보내겠지. 그때는 그 액체가 내가 표현하는 마지막 작품이 될 것이다 땅속으로 스며드는 행위예술.", "label": "664"}, {"id": "665", "text": "다른 시대, 다른 세상. 종교는 억압된 이성의 표상. 잃어버린 시간들을 내가 잃어버렸던가? 아니 잃어버린 적은 없다. 적응의 시기, 적응이 필요한 당신의 차가운 수영장. 팔부터 천천히, 묻히지 않으면 심장마비가 온다는데 정말인가? 그런 사람은 본 적이 없다. 교육을 잘 시켰기 때문인가? 교육은 제때 이루어지지 않았다. 0.1%의 확률, 10-99조차도 우주에겐 크다. 사람에게 작을 뿐 -작기에 클 뿐이다. 가혹해진 운명은 가혹해질 필요가 없었다. 너를 기다리지만 않았으면 되었어. 꼭 일을 벌이지만 않았어도. 일을 벌이지 않는 것도 가혹해질 수 있잖아? 아이가 되길 바라는 마음은 추구가 아니라 두려움이다. 착각들이 세상을 넘쳐흐르는 운동이다. 또다시 삶 -삶과 내 얼굴 -내 얼굴과 내 신체만이 남았을 때, 숨쉬는 것 말고는 아무것도 할 수 없을 때, 그럴 때도 괜찮을 수 있나? 괜찮지 않아도 괜찮을 수 있나? 혹은 숨쉬는 것조차도 할 수 없게 될 때 -그런 때는 괜찮을 수밖에 없다. 혹은 괜찮지 않을 수가 있나? 종교에겐 그렇고, 과학에게는 그렇지 않고…. 종교도 아니고 과학도 아닌 것에 이르러서야 비로소 정말로 그렇지 않게 된다.", "label": "665"}, {"id": "666", "text": "우리에게 희망이 있나 -있었던가.\n무언가를 안고 태어났나\n뺏겼나\n되찾았나\n놓쳤나\n잊었나.\n생이었던가\n이승으로의.\n생이별이었나\n저승이었나\n내가 정신을\n차린 적이 있던가\n안 차린 적은.\n언제나 차려져 있었지\n상이\n원했나\n원하지 않았나\n돌아보니.\n돌아보니 많이\n많은 것이\n많은 것들이\n옹기종기\n아아\n떠날 때가 되었나\n잊었나\n잊으려 하나\n잊어버릴까\n얼굴도 잊고\n이름도 잊을까\n사랑이 있던가\n호기심만.\n꿈이 있던가\n지하로의\n간다\n간다\n어지러워 간다\n지켜줄 이 없으니\n벌거벗고 간다.", "label": "666"}, {"id": "667", "text": "A는 a를 썼다. 다음 순간에 A는 B가 되었다. B는 a를 b로 만들었다. 시간이 흘러 B는 A'이 되었다. A'은 a'을 썼다. 다음 순간에 A'은 B'이 되었다. B'은 a'을 b'으로 만들었다. 시간이 흘러 B'은 A''이 되었다. A''은 a''을 썼다. 다음 순간에 A''은 B''이 되었다. B''은 a''을 b''으로 만들었다. 시간이 흘러 B''은 A'''이 되었다. A'''은 a'''을 썼다. 다음 순간에 A'''은 B'''이 되었다. B'''은 a'''을 b'''으로 만들었다. 시간이 흘러 B'''은 A''''이 되었다. A''''은 a''''을 썼다. 다음 순간에 A''''은 B''''이 되었다. B''''은 a''''을 b''''으로 만들었다. 시간이 흘러 B''''은 A'''''이 되었다. A'''''은 a'''''을 썼다. 다음 순간에 A'''''은 B'''''이 되었다. B'''''은 a'''''을 b'''''으로 만들었다. 시간이 흘러 B'''''은 A''''''이 되었다. A''''''은 a''''''을 썼다. 다음 순간에 A''''''은 B''''''이 되었다. B''''''은 a''''''을 b''''''으로 만들었다. 시간이 흘러 B''''''은 A'''''''이 되었다. A'''''''은 a'''''''을 썼다. 다음 순간에 A'''''''은 B'''''''이 되었다. B'''''''은 a'''''''을 b'''''''으로 만들었다. 시간이 흘러 B'''''''은 A''''''''이 되었다. A''''''''은 a''''''''을 썼다. 다음 순간에 A''''''''은 B''''''''이 되었다. B''''''''은 a''''''''을 b''''''''으로 만들었다. 시간이 흘러 B''''''''은 A'''''''''이 되었다. A'''''''''은 a'''''''''을 썼다. 다음 순간에 A'''''''''은 B'''''''''이 되었다. B'''''''''은 a'''''''''을 b'''''''''으로 만들었다. 시간이 흘러 B'''''''''은 A''''''''''이 되었다. A''''''''''은 a''''''''''을 썼다. 다음 순간에 A''''''''''은 B''''''''''이 되었다. B''''''''''은 a''''''''''을 b''''''''''으로 만들었다. 시간이 흘러 B''''''''''은 A'''''''''''이 되었다. A'''''''''''은 a'''''''''''을 썼다. 다음 순간에 A'''''''''''은 B'''''''''''이 되었다. B'''''''''''은 a'''''''''''을 b'''''''''''으로 만들었다. 시간이 흘러 B'''''''''''은 A''''''''''''이 되었다. A''''''''''''은 a''''''''''''을 썼다. 다음 순간에 A''''''''''''은 B''''''''''''이 되었다. B''''''''''''은 a''''''''''''을 b''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''은 A'''''''''''''이 되었다. A'''''''''''''은 a'''''''''''''을 썼다. 다음 순간에 A'''''''''''''은 B'''''''''''''이 되었다. B'''''''''''''은 a'''''''''''''을 b'''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''은 A''''''''''''''이 되었다. A''''''''''''''은 a''''''''''''''을 썼다. 다음 순간에 A''''''''''''''은 B''''''''''''''이 되었다. B''''''''''''''은 a''''''''''''''을 b''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''은 A'''''''''''''''이 되었다. A'''''''''''''''은 a'''''''''''''''을 썼다. 다음 순간에 A'''''''''''''''은 B'''''''''''''''이 되었다. B'''''''''''''''은 a'''''''''''''''을 b'''''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''''은 A''''''''''''''''이 되었다. A''''''''''''''''은 a''''''''''''''''을 썼다. 다음 순간에 A''''''''''''''''은 B''''''''''''''''이 되었다. B''''''''''''''''은 a''''''''''''''''을 b''''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''''은 A'''''''''''''''''이 되었다. A'''''''''''''''''은 a'''''''''''''''''을 썼다. 다음 순간에 A'''''''''''''''''은 B'''''''''''''''''이 되었다. B'''''''''''''''''은 a'''''''''''''''''을 b'''''''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''''''은 A''''''''''''''''''이 되었다. A''''''''''''''''''은 a''''''''''''''''''을 썼다. 다음 순간에 A''''''''''''''''''은 B''''''''''''''''''이 되었다. B''''''''''''''''''은 a''''''''''''''''''을 b''''''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''''''은 A'''''''''''''''''''이 되었다. A'''''''''''''''''''은 a'''''''''''''''''''을 썼다. 다음 순간에 A'''''''''''''''''''은 B'''''''''''''''''''이 되었다. B'''''''''''''''''''은 a'''''''''''''''''''을 b'''''''''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''''''''은 A''''''''''''''''''''이 되었다. A''''''''''''''''''''은 a''''''''''''''''''''을 썼다. 다음 순간에 A''''''''''''''''''''은 B''''''''''''''''''''이 되었다. B''''''''''''''''''''은 a''''''''''''''''''''을 b''''''''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''''''''은 A'''''''''''''''''''''이 되었다. A'''''''''''''''''''''은 a'''''''''''''''''''''을 썼다. 다음 순간에 A'''''''''''''''''''''은 B'''''''''''''''''''''이 되었다. B'''''''''''''''''''''은 a'''''''''''''''''''''을 b'''''''''''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''''''''''은 A''''''''''''''''''''''이 되었다. A''''''''''''''''''''''은 a''''''''''''''''''''''을 썼다. 다음 순간에 A''''''''''''''''''''''은 B''''''''''''''''''''''이 되었다. B''''''''''''''''''''''은 a''''''''''''''''''''''을 b''''''''''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''''''''''은 A'''''''''''''''''''''''이 되었다. A'''''''''''''''''''''''은 a'''''''''''''''''''''''을 썼다. 다음 순간에 A'''''''''''''''''''''''은 B'''''''''''''''''''''''이 되었다. B'''''''''''''''''''''''은 a'''''''''''''''''''''''을 b'''''''''''''''''''''''으로 만들었다. 시간이 흘러 B'''''''''''''''''''''''은 A''''''''''''''''''''''''이 되었다. A''''''''''''''''''''''''은 a''''''''''''''''''''''''을 썼다. 다음 순간에 A''''''''''''''''''''''''은 B''''''''''''''''''''''''이 되었다. B''''''''''''''''''''''''은 a''''''''''''''''''''''''을 b''''''''''''''''''''''''으로 만들었다. 시간이 흘러 B''''''''''''''''''''''''은 A'''''''''''''''''''''''''이 되었다. A'''''''''''''''''''''''''은 마지막 글 a'''''''''''''''''''''''''을 썼으나 그가 B'''''''''''''''''''''''''가 되는 일은 없었다. 시간이 흘러 C는 a'''''''''''''''''''''''''를 c로 만들었다.", "title": "종륜", "label": "667"}, {"id": "668", "text": "내가 세상에 필요한 존재인지 모르겠다 -필요할 리가 없지. 죽으면 장례식에 몇 명이나 올까. 겉핥기식으로 세상을 사는 데에 너무 깊이 들어갔다. 두려움은 유전자에 없는 유전, 해괴망측한 정신 문화. 손해보는 사람들은 단지 불운했을 뿐이다. 그들의 불행이 또다른 불운함을 낳는다. 여타의 재능으로는 쉽게 닿을 수 없는 것에 닿더라도 일단 닿아버리게 된다면 닿은 자들의 세상 속 밑바닥이다. 어느 곳을 올라가도 똑같다. …중첩된 상태…. 이렇게 고치면 어땠을까 -그 긴장이 유지되는 순간에 살아있다. 고쳐버리면 죽는다.", "label": "668"}, {"id": "670", "text": "비밀이라는 것을 없앤 사람들은 침묵하거나 고요히 침잠하는 방법을 잊고 연결고리 속에서만, 연결된 소상함 속에서만 판단하게 된다. 그런데 생이라는 것은 어떻게 태어날 지도 모르는 것이고 어떻게 반복될 지도 모르는 것이고 어떻게 살아가는 지도 사랑하는 지도 아무 것도 알지 못하는데 해법을 말하는 이들은 많고 해법을 찾을 곳은 없고 이야기를 나누어도 모두 겉핥기일 뿐이니 친분 속에서 웃는 내가 우습기만 하다. 바깥은 춥다. 추운데도 눈 한 푼 내리지 않아 나가기 전까지는 추운 것을 모른다. 더울 때도 습도가 몇 도인지 체감기온은 몇인지 뉴스에서 숫자로 알려주기 전까지는 추정만 할 뿐이다. 추정이 옳을 필요가 있나 느껴야 하나 집 안의 온도를 마음대로 조작하다가도 몸이 마음대로가 아니라 일순간 더워지고 추워지고 어릴 때는 이러지 않았던 것 같은데 이랬어도 그냥 잘 살았던 것 같은데 호흡이 노화를 이끈다면 기꺼이 호흡해야 할까. 바퀴벌레를 잡는다 재빠른 바퀴벌레를. 재빠르게 튀어 빨랫바구니 뒤로 돌어간 벌레에게 살충제를 뿌린다 소복이 뿌린다 눈처럼. 하늘에서 갑자기 눈이 떨어진다 폭설이 덩어리째 떨어진다 바퀴벌레는 숨을 쉰다 뱉을 수 없는 숨을 쉰다. 들이쉬었다가 내쉬고 내쉬고 내쉬고 내쉬려다가 더는 들이쉬지도 내쉬지도 못하게 된다 너는 참 빠르게 늙었구나 살려고 하지도 않았는데 시도만으로 시도만으로 이렇게 되었어 어쩌다 이리 되었을까 그건 너만 알겠지 세계에 알려지지 않을 거야 세계에 남은 것은 눈이 소복이 쌓인 벌레의 사체뿐이다 불태워지고 먼지가 되어 누군가의 공기 중을 떠다닐 분위기.", "label": "670"}, {"id": "671", "text": "내게 있는 나를 당신에게 보여줄 방법은 없습니다 내게 있는 나를 보여줄 수는 없습니다 손쉬운 모양으로 사람을 판가름하기란 불가능한 일입니다 내게 있는 나에게는 불가한 일입니다 내게 있는 나라는 것이 무엇인지 그것을 어째서 언급하는지도 말해줄 수 없습니다 그것은 불가피합니다 내게 있는 내가 몇 명인지 그 중 한 명이 당신을 얼마나 사랑하고 미워하는지 목소리 몇 개가 겹쳐 당신을 바라보는지도 일러줄 수 없습니다 나에게도 그렇습니다. 연이 닿으면 만나고 닿지 못하면 헤어지는 세상 속에 하나의 연일 뿐임을 줄에 돌가루를 발라둔 이들이 두려워 비행해본 적이 없음을 외양 말고는 알려줄 길이 없습니다 말과 시간에게 서운합니다. 당신에게 조금은 서운합니다 당신이 나에게 서운해하는 만큼 서운합니다.", "label": "671"}, {"id": "untitled", "text": "낭떠러지구나.\n\n-네 각막 위에 서있다.", "label": "번호 없음"}, {"id": "675-3", "text": "한 걸음, 두 마음. 세상 안을 네 몸 대신 오색빛의 장벽으로 채우자. 물을 채워 수압을 높이자, 더 물을 채워 수압을 높이자. 뚫어내려 장벽에 균열이라도 가하게. 뒤도 앞도 침수되어 아무것도 기억하지 못하게 더 물을 흘리자 또 물을 채우자. 물을 흘리자 또 물을 들이키자.", "label": "675-3"}, {"id": "676", "text": "우리들은\n무작위한\n시대의 손을 타고난 자식들.\n얼마 안 가 빙글빙글 돌다가\n엎어질 아이들.\n경합한다 경쟁한다 줄다리기를 하다가\n줄은 끊어져버리고\n우리는 하나를 더 배우겠지.\n지저분히 잘려버린 끈이라는 것이 삶의\n트리거가 되는가?\n동시에 죽음의 트리거다.\n머리에 권총을 대고 틱- 틱- 쏘다가\n언젠가 굉음이 울려퍼질\n위험한 놀이.", "label": "676"}, {"id": "676-2", "text": "생은 어차피 불확실성을 견뎌내는 게임이다.\n못 견디면 밑에 깔려 바스라진다.", "label": "676-2"}, {"id": "677", "text": "소금 기둥과 모래 기둥 중에 하나만 무너져내리면 우리의 친분은 끝이 나겠지. 모든 생각들도 그럴 거야. 어쩌면 러시안룰렛일 수도 있어. 미래를 걸고 매 발화마다 던져내는.", "label": "677"}, {"id": "678", "text": "넌 네가 잃어버린 것들이,\n모두 기억나니?\n난\n기억이 나는 것만 같아.\n펜 끝에서 잉크가 새어나오듯이,\n발 끝으로\n네 향기가\n따라오는 것만 같아.", "label": "678"}, {"id": "679", "text": "언제쯤 집에 도착할까요?\n괜찮아요. 모든 게\n무뚝뚝한 세상 앞에 과도한 사람,\n쉽게 우는 세상 앞에 무표정한 사람.\n있잖아, 중간이 있잖아요 더는\n혼나지 않고 혼나지도 못하는 세상.\n얼마나 많은 것을 포기해야 할까?\n어쩌면 너도.\n이제는 영원히 보지 못할 추억들을\n많이 잠가두어야 할 거에요.\n화가 많이 나더라도\n죽이지는 마세요.\n더 큰 실수 속에 빠질 테니까.", "label": "679"}, {"id": "680", "text": "마음을 몇 번 태워야\n재가 되어 날릴 수 있나\n\n왜 내가 불운했던 건가요\n누구의 잘못인지\n\n불운을 인정받을 수도 없고\n부모를 탓할 수도\n주위사람들도 나는\n누구의 곁에서 살아가고 있는지.\n\n귀신은 차가운 국을 먹어야 따뜻하다고 느낄까?\n\n날아다니는 먼지 한 톨도\n불로 지지진 말아주세요\n\n소각장에서 곤충들이 동사하고 있어요.", "label": "680"}, {"id": "682", "text": "불을 끄고\n캄캄한 안대를 끼면\n세상 모든 것이 거대해보여.", "label": "682"}, {"id": "683", "text": "내삶\n에가\n장필\n요했\n던것\n이약\n이라\n는걸\n부정\n할수\n없겠\n어요\n.", "label": "683"}, {"id": "684", "text": "심근이 불수의근이라 죽일 수가 없었다.", "label": "684"}, {"id": "685", "text": "죽는 것이 아니라 사라지는 것입니다, 사람들은.\n어머니도 아버지도\n작은 누나도 큰누나도 가족으로 만나지 않았다면\n나를 거들떠도 보지 않았겠지요.\n우리집 강아지는 나를 보고 짖었겠지요.\n사람은 그런 것입니다.\n\n맛과 소리, 냄새 모양\n그런 것일 뿐인데\n왜 나를 이름으로 부르십니까?\n\n먼지가 뭉쳤다고 이름을 붙입니까?\n눈가루는 뭉쳐서 눈사람을 만들고,\n민들레는 후 불어서 하늘 위로 날리고,\n먼지더미는 쓸어서 쓰레기통에 버립니다.\n\n아무 것도 아닙니다.", "label": "685"}, {"id": "686", "text": "사람은 상처와 밴드로 만들어진다.", "label": "686"}, {"id": "687", "text": "살아내야할 시간들은 많은데\n꿈이 어디로 갔나.", "label": "687"}, {"id": "689", "text": "시한폭탄 앞에서, 도망갈 곳이 없는 마음은, 먼저 터져버린다.\n터져버린, 마음은 커다랬던 꿈의 흔적을 보이고, 그러나 이미 망가져서, 그러나 아직도 보이지 않아서, 살기도 죽기도 애매한, 살아있는 시체 상태에 머무르고 있다. 시체를 또 시체로 만드는 것은, 언어의 공격. 가장 쉬운 말은 칭찬하거나 지적하는 말, 가장 어려운 말은 짖는 말이다.\n안보다는 조금이나마 더 화려한 외형이, 가득 채워진 안을 기대하게 만들까? 그래서 사람들은 다가왔을까? 그래서 사람들은 멀어졌을까? 언젠가서부터 마음의 가난, 추한 외모가 아니라 마음의 가난이라는 것이 나를 설명하는 가장 적절한 말임을 깨달았다.\n가난한 마음이 글로 쓰여서, 다음 문장을 기다리는 채로, 혹은 닫힌 채로 남는다. 닫혀있더라도, 언제나 무언가를 기다리고 있다. 수정되기를 기다리고 있고, 당신을 기다리고 있다, 내 당신을.\n침수되어 웅덩이에 당신이 고여있다. 마음은 물풍선이었다. 막연히 증발하기만을 기다리고 있다. 비가 되어 내리기를, 이곳에 있지 말고 하늘 위로 올라가서, 눈이 되어 내리기를, 나의 폭설이 되어, 온몸을 뒤덮어 더는 알려질 필요도 칭찬받을 필요도, 혼날 필요도 조급할 필요도 없는 겨울을 내리기를, 이미 앙상한 나무가 되어 기다리고 있다.\n이것이 나에게 유전된 바이다.", "label": "689"}, {"id": "690", "text": "언젠가 밤마다 떠오르던 것이 있었는데 -아주 떠오르던 것이 있었는데 -그것은 아버지의 모습이었다 -그 사람은 죽었나? -풀리지 않은 숙제였다 -가족들은 풀었나? -숨이 잘 쉬어지지 않았다, 언젠가서부터 -수술로 코를 다시 맞췄는데도 -아마도 폐가 상했나? -화가 날 때면 집 안에서 담배를 피우곤 했다 -지금은 뭐지? 나는 누구고 가족들은 누구지? 친구들은 -나에게 친구가 있던가? 네가 내 친구였던가? 그렇게 말하고 싶었다. 물론 말할 수는 없었다 -언젠가부터 시는 시가 되었다. 변호해야할 기준이 되었다. 변호하고 싶지 않았다. 변호할 수밖에 없었다. 4살 어린 동생에게도 물어봤는데 -변호하고 싶었댔다. 변호하기 싫었다 -내가 내 삶을 인정하게 된 것은 아마도 올해 초부터였다. 얼마 되지 않았다. 너에게 내 삶을 인정받지 못한 것은 평생토록이었다. 조금도 지나지 않았다 -아마도 너에게는 사건이었던 것 같다. 나에게는 인생이었는데, 이 불균형은 무엇으로. 경찰들은 누나들을 데리고 나갔다. 나는 집 안에 남았다 -욕설이 들렸다. 다음날에 사과를 했다. 사과를 했는데 -머릿속은 바뀌지를 않았다. 우리 가족들을 나는 따라갈 수 없었다. 군대를 전역한 직후즈음부터 나에게는 가족이 없었다 -가족들은 풀었나보다 -풀리지 않은 숙제였다. 어릴적의 시한폭탄이었다. 터지면 칼날이 뿜어져 나왔다. 기관지로 들어와 갈아놓았다 -그것이 지금 내가 숨을 못 쉬는 이유이다. 흔한 일이었다 -누구에게나 있는. 그러나 나는 집을 벗어날 수가 없었다 -왠일인지 집밖에는 아마도 칼을 든 아저씨가 (누구였지 그 사람이) 있을 수밖에 없었다. 문 바로 뒤에 -걱정이 두려움이 되고, 두려움이 불안이 되고, 불안이 우울이 되고, 우울은 이제 무감각이— 네가 아무리 피드백을 해도 무엇이 좋은 글인지 이해할 수가 없다 나는. 재밌는 것이 없어서 -약을 먹다보면 점점 나아져가겠지? 가족들은 나를 따라올 수 없었다 -아무 일도 없는 채로, 지나치게 많은 일들이 -100을 얘기하느니 0을 얘기하겠다. 칭찬과 지적이 가장 쉬운 말이다. 나는 쉬운 곳으로는 죽어도 가지 않는다 -쉽게 얻은 것은 쉽게 사라지고, 쉽게 살아가는 사람은 쉽게 죽어가기 때문이다 -모든 곳이 어려워서 어려운 곳이 남지 않았다. 모든 곳이 처음이라 두 번째인 곳이 없었다. 세상이 얼마 남지 않았다. 세상을 접어버리려 했고 -그것은 더 넓은 세상으로 옮기기 위한 극단적인 조치였다. 도망쳐온 곳에는 아무것도 없었다 -아무것도 없어서 모든 것이 있었다.", "label": "690"}, {"id": "692", "text": "이미 눈을 감으면 언제나 죽은 나를 상상했다. 고등학교 2학년쯤이었나. 붙잡아주는 것은 휴대폰뿐이었다. 게임이 하나도 재미있지 않았는데 게임밖에 단순한 것이 없었다. 아버지는 비싼 컴퓨터를 사줬더니 게임만 한다고 한탄했다. 성적이 나쁘지는 않았는데 -상황이 마음에 안 들면 이런저런 말씀을 하곤 하셨다. ‘쟤는 이제 포기하자’는 말이 뇌리에 꽂혔다. 24살이 될 때까지 '포기'라는 말을 들으면 심장이 덜컹했다. 그 즈음에는 모든 것이 뇌리에 꽂혔다. 친구의 은근히 견제하는 말들, 내가 던졌던 모진 말들…. 과거를 생각하면 못된 내가 있는 것 같았고, 지금을 생각하면 못난 내가 있는 것 같았다. 그 죄책감의 연원은 가정일 것이다. 화가 난 것이 나의 잘못 같았다 -어른이 되어서도 꽤 많은 것이, 어쩌면 잘못된 일들의 전부가 -나의 잘못 같았다. 사람들 앞에서 내 주장을 할 때면 온몸이 굳어서 거친 호흡을 해야했다. 아마 그것이 바보같아 보였을 것이다 -내 말에도 글에도 떳떳하지 못해서 곁눈질했다. 엇나간 모습들이 싫었는데. 교정하지도, 솔직하지도 못해서 -어느 하나라도 해야했다. 나아가야 했다. 삶이 없어서, 아무런 인연도 사건도 없어서….", "label": "692"}, {"id": "694", "text": "시선은\n물에 젖었는데,\n\n종이 위 잉크는\n기름이라\n\n떠다니기만 하고\n읽히지를 않네.\n\n한 방울 손에 훔쳐\n물로 된 시를 써볼까.", "label": "694"}, {"id": "696", "text": "아름다운 것을 보면 눈물이 나온다.\n혼자 남아있을 때에도 눈물이 나온다.\n내 얘기를 할 때에도 눈물이 나온다. 슬퍼서 나오는 게 아니라\n그냥 나온다. 내가 알아차리지 못하는 우울감이 나를\n침울해보이게 만들고 내가\n글을 쓰게 만들고 안절부절 못하게 언제나\n과열되게 무언가를 하게끔 만든다 그게 남들에겐 얼마나 추해보일지\n조급한 모습. 노래하지 못하고 연설처럼 뻣뻣하게\n혹은 아주 실력없는 랩처럼 빠르기만 하게\n뱉어내는 모습. 미안 네 시간낭비만 시킨 것 같아 너는 네 숨소리에 맞춰서 가슴을 잘만 부풀리고 고개를 잘만 끄덕이는데 왜 나는\n그런 네 숨소리에 못 맞춰서 안달일까 나도 내 숨이 있는데 그래서 살지를 못하나봐 내가\n사회성이 좋은 사람도 아닌데 잘 맞춰주는 사람도 아닌데 멍청한 호의 내 인생이나 살아야지.\n\n\n\n멍\n청\n한\n\n호\n의\n\n내\n\n인\n생\n이\n나\n\n살\n아\n야\n지\n.", "label": "696"}, {"id": "SJB-1", "text": "이곳의 지는 꽃이,\n지구 반대편의 피는 꽃을 증명하듯이.\n\n나의 눈물은 세상 어딘가,\n그 어느 누군가의 웃음으로 피어난다.", "label": "SJB-1"}, {"id": "nabi", "text": "나는 과민반응하는 심상의 틀에 얽매여 고쳐메는 가방끈을 꽉 눌러메었다. 스쳐가는 기억이 팔꿈치를 바늘처럼 쿡- 찌르면 몸은 경기를 일으키고 심장이 수축하여 두뇌에 과도한 혈류가 공급되었다. 결과적으로 세계는 새하얀색이나 혹은 빨간색으로 가득 차게 되었으며 나는 보이는 모든 시야에 스스로가 비쳐보여 어느 곳으로도 날지 못하는 박제나비의 허접한 신세를 면할 수가 없었다. 나비는 억지로 억지로 날갯짓을 휘날리며 언젠가 되돌아올 숨과 생명을 염원하여 고정된 시간 속에서 회색으로 흐르고 또 호흡하고 있다.", "title": "나비", "label": "나비"}];
+const CUR = {"title": "잘린 정신의 조각들", "author": "류정환", "modes": {"263": "diptych", "398": "dialogue", "592": "shape", "592-2": "whisper", "637": "fade", "649": "breath", "667": "loop", "683": "capsule", "nabi": "pinned", "665": "sup"}, "rooms": [{"key": "lobby", "r": 2, "c": 1, "num": "입구", "name": "입구", "floor": "#e8e4da", "place": [{"ids": ["220"], "type": "plinth", "x": 7, "y": 3}, {"ids": ["243"], "type": "wall", "side": "W", "at": 1}, {"ids": ["222"], "type": "wall", "side": "N", "at": 3}, {"ids": ["234"], "type": "wall", "side": "N", "at": 11}, {"ids": ["257"], "type": "wall", "side": "S", "at": 11, "last": true}], "auto": [], "walls": "NESW"}, {"key": "glass", "r": 2, "c": 0, "num": "제1실", "name": "유리창", "floor": "#dfe6ea", "place": [{"ids": ["214-7"], "type": "plinth", "x": 6, "y": 6}], "auto": [["258"], ["261"], ["538"], ["643"], ["295"], ["untitled"], ["397Alter"], ["383"]], "walls": "NE"}, {"key": "room", "r": 1, "c": 0, "num": "제2실", "name": "불 꺼진 방", "floor": "#2b2933", "place": [{"ids": ["291"], "type": "plinth", "x": 4, "y": 5}], "auto": [["291-2"], ["290"], ["306"], ["312"], ["373"], ["642"], ["631"], ["679"], ["682"], ["223"], ["637"]], "walls": "NESW"}, {"key": "thread", "r": 0, "c": 0, "num": "제3실", "name": "실", "floor": "#ece2db", "place": [{"ids": ["263", "263-2"], "type": "plinth", "x": 6, "y": 4, "w": 2}], "auto": [["245"], ["246-2"], ["292"], ["333"], ["350"], ["398"], ["482Alter"], ["539"], ["553"], ["645"], ["650"], ["678"]], "walls": "NESW"}, {"key": "fog", "r": 0, "c": 1, "num": "제4실", "name": "안개", "floor": "#d8dbdb", "place": [{"ids": ["649"], "type": "plinth", "x": 7, "y": 4}], "auto": [["661"], ["302"], ["639"], ["670"], ["675-3"], ["694"], ["386"], ["557"], ["664"]], "walls": "NESW"}, {"key": "heart", "r": 0, "c": 2, "num": "제5실", "name": "불수의근", "floor": "#ecdfdf", "place": [{"ids": ["684"], "type": "plinth", "x": 7, "y": 5}], "auto": [["308"], ["241"], ["285"], ["525"], ["592", "592-2"], ["683"], ["487"], ["696"], ["321"], ["301"]], "walls": "NESW"}, {"key": "inherit", "r": 1, "c": 2, "num": "제6실", "name": "유전된 바", "floor": "#e6dfd2", "place": [{"ids": ["689"], "type": "plinth", "x": 9, "y": 5}], "auto": [["690"], ["692"], ["685"], ["488"], ["680"], ["668"], ["686"], ["687"]], "walls": "NESW"}, {"key": "game", "r": 2, "c": 2, "num": "제7실", "name": "게임오버는 없다", "floor": "#dcc394", "place": [{"ids": ["676", "676-2"], "type": "plinth", "x": 8, "y": 4}, {"ids": ["SJB-1"], "type": "wall", "side": "S", "at": 7, "last": true}, {"ids": ["nabi"], "type": "wall", "side": "S", "at": 4, "last": true}], "auto": [["677"], ["324"], ["666"], ["481"], ["658"]], "walls": "NE"}, {"key": "ring", "r": 1, "c": 1, "num": "중정", "name": "종륜", "floor": "#e7e4ee", "place": [{"ids": ["667"], "type": "round", "x": 7, "y": 5}], "auto": [["540"], ["310-2"], ["327"], ["478"], ["503"], ["558"], ["605"], ["615Alter"], ["638"], ["663"], ["665"], ["671"]], "walls": "NESW"}]};
+const WK = {}; WORKS.forEach(w => WK[w.id] = w);
+const MODES = CUR.modes;
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= world ================= */
+const T = 40, RW = 15, RH = 11, COLS = 49, ROWS = 37;
+const grid = Array.from({length: ROWS}, () => new Uint8Array(COLS).fill(1)); // 0 floor, 1 wall, 2 object
+const ROOMS = CUR.rooms.map((r, i) => Object.assign({}, r, {idx: i, x0: 1 + r.c * 16, y0: 1 + r.r * 12, exhibits: []}));
+const RK = {}; ROOMS.forEach(r => RK[r.key] = r);
+for (const r of ROOMS) for (let y = r.y0; y < r.y0 + RH; y++) for (let x = r.x0; x < r.x0 + RW; x++) grid[y][x] = 0;
+const DOORS = new Set();
+function doorV(x, yc) { for (let y = yc - 1; y <= yc + 1; y++) { grid[y][x] = 0; DOORS.add(y * COLS + x); } }
+function doorH(y, xc) { for (let x = xc - 1; x <= xc + 1; x++) { grid[y][x] = 0; DOORS.add(y * COLS + x); } }
+// the ring
+doorV(16, 30); doorH(24, 8); doorH(12, 8); doorV(16, 6); doorV(32, 6); doorH(12, 40); doorH(24, 40); doorV(32, 30);
+// spokes to the centre
+doorH(24, 24); doorH(12, 24); doorV(16, 18); doorV(32, 18);
+// exit (= entrance)
+const EXIT = {y: 36, x0: 23, x1: 25};
+for (let x = EXIT.x0; x <= EXIT.x1; x++) grid[EXIT.y][x] = 0;
+const GLASS = [{x: 0, y: 36, w: 17, h: 1}, {x: 0, y: 24, w: 1, h: 13}];
+const WINDOW = [{x: 0, y: 16, w: 1, h: 5}];
+const SPAWN = {x: 24.5 * T, y: 34.3 * T};
+
+function roomAtTile(tx, ty) {
+  for (const r of ROOMS) if (tx >= r.x0 && tx < r.x0 + RW && ty >= r.y0 && ty < r.y0 + RH) return r;
+  return null;
+}
+const walkable = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && grid[y][x] === 0;
+const isWall = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && grid[y][x] === 1;
+
+/* ---------- exhibits ---------- */
+const EXH = [];
+const usedSlots = new Set();
+function labelOf(ids) { return ids.map(id => WK[id].label).join(' / '); }
+function addExhibit(room, ids, o) {
+  const ex = Object.assign({key: ids.join('+'), ids, room, label: labelOf(ids)}, o);
+  room.exhibits.push(ex); EXH.push(ex); return ex;
+}
+function placeWall(room, ids, side, at) {
+  let tx, ty;
+  if (side === 'N') { tx = room.x0 + at; ty = room.y0; }
+  if (side === 'S') { tx = room.x0 + at; ty = room.y0 + RH - 1; }
+  if (side === 'W') { tx = room.x0; ty = room.y0 + at; }
+  if (side === 'E') { tx = room.x0 + RW - 1; ty = room.y0 + at; }
+  usedSlots.add(ty * COLS + tx);
+  const len = ids.reduce((s, id) => s + WK[id].text.length, 0);
+  const fw = Math.round(Math.min(34, 14 + Math.sqrt(len) * 1.1));
+  const cx = (tx + .5) * T, cy = (ty + .5) * T;
+  let rect;
+  if (side === 'N') rect = {x: cx - fw / 2, y: ty * T - 4, w: fw, h: 8};
+  if (side === 'S') rect = {x: cx - fw / 2, y: (ty + 1) * T - 4, w: fw, h: 8};
+  if (side === 'W') rect = {x: tx * T - 4, y: cy - fw / 2, w: 8, h: fw};
+  if (side === 'E') rect = {x: (tx + 1) * T - 4, y: cy - fw / 2, w: 8, h: fw};
+  return addExhibit(room, ids, {type: 'wall', side, tx, ty, rect, fx: cx, fy: cy, targets: [[tx, ty]]});
+}
+function placeObject(room, ids, type, x, y, w, h) {
+  const tx = room.x0 + x, ty = room.y0 + y;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) grid[ty + yy][tx + xx] = 2;
+  let rect;
+  if (type === 'round') rect = {x: tx * T + 5, y: ty * T + 5, w: T - 10, h: T - 10};
+  else if (type === 'desk') rect = {x: tx * T + 4, y: ty * T + 8, w: w * T - 8, h: h * T - 16};
+  else rect = {x: tx * T + 7, y: ty * T + 7, w: w * T - 14, h: h * T - 14};
+  const targets = [];
+  for (let yy = -1; yy <= h; yy++) for (let xx = -1; xx <= w; xx++) {
+    const edgeX = xx === -1 || xx === w, edgeY = yy === -1 || yy === h;
+    if (edgeX === edgeY) continue; // 4-neighbours only, no corners, not inside
+    targets.push([tx + xx, ty + yy]);
+  }
+  return addExhibit(room, ids, {type, tx, ty, w, h, rect, fx: rect.x + rect.w / 2, fy: rect.y + rect.h / 2, targets});
+}
+function wallSlots(room) {
+  const s = [], x0 = room.x0, y0 = room.y0, ok = room.walls;
+  const win = (y) => room.key === 'room' && y >= 15 && y <= 21;
+  if (ok.includes('N')) for (let rx = 0; rx < RW; rx++) { const x = x0 + rx, y = y0 - 1; if (isWall(x, y) && isWall(x - 1, y) && isWall(x + 1, y)) s.push(['N', rx]); }
+  if (ok.includes('E')) for (let ry = 1; ry < RH - 1; ry++) { const x = x0 + RW, y = y0 + ry; if (isWall(x, y) && isWall(x, y - 1) && isWall(x, y + 1)) s.push(['E', ry]); }
+  if (ok.includes('S')) for (let rx = RW - 1; rx >= 0; rx--) { const x = x0 + rx, y = y0 + RH; if (isWall(x, y) && isWall(x - 1, y) && isWall(x + 1, y)) s.push(['S', rx]); }
+  if (ok.includes('W')) for (let ry = RH - 2; ry >= 1; ry--) { const x = x0 - 1, y = y0 + ry; if (isWall(x, y) && isWall(x, y - 1) && isWall(x, y + 1) && !win(y)) s.push(['W', ry]); }
+  return s.filter(([side, at]) => {
+    const tx = side === 'E' ? x0 + RW - 1 : side === 'W' ? x0 : x0 + at;
+    const ty = side === 'N' ? y0 : side === 'S' ? y0 + RH - 1 : y0 + at;
+    return grid[ty][tx] === 0 && !usedSlots.has(ty * COLS + tx);
+  });
+}
+for (const room of ROOMS) {
+  for (const p of room.place) {
+    if (p.type === 'wall') placeWall(room, p.ids, p.side, p.at);
+    else placeObject(room, p.ids, p.type, p.x, p.y, p.w || 1, p.h || 1);
+  }
+  const slots = wallSlots(room), n = room.auto.length;
+  for (let i = 0; i < n; i++) {
+    let k = Math.floor((i + .5) * slots.length / n);
+    const [side, at] = slots[k];
+    placeWall(room, room.auto[i], side, at);
+  }
+  // pieces flagged "last" (the manuscript's closing sequence, the farewell) come last in reading order
+  const lastKeys = room.place.filter(p => p.last).map(p => p.ids.join('+'));
+  room.exhibits.sort((a, b) => lastKeys.indexOf(a.key) - lastKeys.indexOf(b.key));
+}
+const TOTAL = WORKS.length;
+$('#cAll').textContent = TOTAL;
+
+/* precomputed wall geometry */
+const wallPath = new Path2D();
+for (let y = 0; y < ROWS; y++) {
+  let x = 0;
+  while (x < COLS) {
+    if (grid[y][x] === 1) { const xs = x; while (x < COLS && grid[y][x] === 1) x++; wallPath.rect(xs * T, y * T, (x - xs) * T, T); }
+    else x++;
+  }
+}
+for (const r of ROOMS) { // entry tile for teleporting
+  const cx = r.x0 + 7, cy = r.y0 + 5;
+  let best = null, bd = 1e9;
+  for (let y = r.y0; y < r.y0 + RH; y++) for (let x = r.x0; x < r.x0 + RW; x++) {
+    if (grid[y][x] !== 0) continue; const d = Math.hypot(x - cx, y - cy + 1.5);
+    if (d < bd && !EXH.some(e => e.type !== 'wall' && Math.abs(e.tx - x) <= 1 && Math.abs(e.ty - y) <= 1)) { bd = d; best = [x, y]; }
+  }
+  r.entry = best;
+}
+
+/* ================= state & persistence ================= */
+const LS = {read: 'rjh-ex-read', steps: 'rjh-ex-steps', visits: 'rjh-ex-visits'};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const readSet = new Set(store.get(LS.read, []).filter(id => WK[id]));
+const pastSteps = (store.get(LS.steps, []) || []).map(a => ({x: a[0], y: a[1], a: a[2]}));
+const steps = [];
+const P = {x: SPAWN.x, y: SPAWN.y, r: 10, dir: -Math.PI / 2};
+const cam = {x: P.x, y: P.y - 60};
+let curRoom = RK.lobby, started = false, paused = true, path = null, pendingOpen = null, stuckT = 0;
+let nearEx = null, exitArmed = true, stepAcc = 0, stepSide = 1, walked = 0;
+const keys = new Set();
+const seenBanner = new Set();
+const stones = []; const stoneAt = new Set(); let stoneTurn = 0, lastTileKey = -1;
+let clickMark = null;
+
+function isRead(ex) { return ex.ids.every(id => readSet.has(id)); }
+function markRead(ex) { ex.ids.forEach(id => readSet.add(id)); store.set(LS.read, [...readSet]); updateCount(); }
+function updateCount() { $('#cRead').textContent = readSet.size; }
+function saveSteps() { if (steps.length > 30) store.set(LS.steps, steps.slice(-380).map(s => [Math.round(s.x), Math.round(s.y), +s.a.toFixed(2)])); }
+setInterval(saveSteps, 8000);
+addEventListener('pagehide', saveSteps);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveSteps(); });
+
+/* ================= movement ================= */
+function solidAt(px, py) {
+  const tx = Math.floor(px / T), ty = Math.floor(py / T);
+  if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return true;
+  return grid[ty][tx] !== 0;
+}
+function hits(x, y) { const r = P.r; return solidAt(x - r, y - r) || solidAt(x + r, y - r) || solidAt(x - r, y + r) || solidAt(x + r, y + r); }
+function clearLine(ax, ay, bx, by) {
+  const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 7);
+  for (let i = 1; i <= n; i++) if (hits(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false;
+  return true;
+}
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function findPath(sx, sy, targets) {
+  const N = COLS * ROWS, prev = new Int32Array(N).fill(-2), q = new Int32Array(N);
+  const tset = new Set(targets.filter(([x, y]) => walkable(x, y)).map(([x, y]) => y * COLS + x));
+  if (!tset.size) return null;
+  let h = 0, t = 0; const s = sy * COLS + sx; prev[s] = -1; q[t++] = s;
+  while (h < t) {
+    const c = q[h++];
+    if (tset.has(c)) { const out = []; let k = c; while (k !== -1) { out.push(k); k = prev[k]; } return out.reverse().map(k => ({x: (k % COLS + .5) * T, y: (((k / COLS) | 0) + .5) * T})); }
+    const cx = c % COLS, cy = (c / COLS) | 0;
+    for (const [dx, dy] of DIRS) {
+      const nx = cx + dx, ny = cy + dy;
+      if (!walkable(nx, ny)) continue;
+      if (dx && dy && (!walkable(cx + dx, cy) || !walkable(cx, cy + dy))) continue;
+      const n = ny * COLS + nx; if (prev[n] !== -2) continue; prev[n] = c; q[t++] = n;
+    }
+  }
+  return null;
+}
+function walkTo(targets, finalPoint, openEx) {
+  const sx = Math.floor(P.x / T), sy = Math.floor(P.y / T);
+  const p = findPath(sx, sy, targets);
+  if (!p) return false;
+  p.shift();
+  if (finalPoint && !hits(finalPoint.x, finalPoint.y)) { if (p.length) p[p.length - 1] = finalPoint; else p.push(finalPoint); }
+  if (!p.length && openEx) { openExhibit(openEx); return true; }
+  path = p; pendingOpen = openEx || null; stuckT = 0; return true;
+}
+function mv(dx, dy) {
+  let moved = false;
+  if (dx && !hits(P.x + dx, P.y)) { P.x += dx; moved = true; }
+  if (dy && !hits(P.x, P.y + dy)) { P.y += dy; moved = true; }
+  if (moved) { P.dir = Math.atan2(dy, dx); onStep(Math.hypot(dx, dy)); }
+  return moved;
+}
+function onStep(d) {
+  walked += d; stepAcc += d;
+  if (stepAcc > 17) {
+    stepAcc = 0; stepSide *= -1;
+    const a = P.dir, o = a + Math.PI / 2;
+    steps.push({x: P.x + Math.cos(o) * 4 * stepSide, y: P.y + Math.sin(o) * 4 * stepSide, a, t: performance.now() / 1000});
+    if (steps.length > 700) steps.shift();
+  }
+  const tx = Math.floor(P.x / T), ty = Math.floor(P.y / T), key = ty * COLS + tx;
+  if (key !== lastTileKey) {
+    lastTileKey = key;
+    if (curRoom && curRoom.key === 'game' && roomAtTile(tx, ty) === curRoom && !stoneAt.has(key)) {
+      stones.push({x: (tx + .5) * T, y: (ty + .5) * T, c: stoneTurn, k: key, t: performance.now() / 1000});
+      stoneAt.add(key); stoneTurn ^= 1; audio.stone();
+      if (stones.length > 90) { const s = stones.shift(); stoneAt.delete(s.k); }
+    }
+  }
+}
+const SPEED = 150;
+function update(dt) {
+  let ix = 0, iy = 0;
+  if (keys.has('ArrowLeft') || keys.has('KeyA')) ix -= 1;
+  if (keys.has('ArrowRight') || keys.has('KeyD')) ix += 1;
+  if (keys.has('ArrowUp') || keys.has('KeyW')) iy -= 1;
+  if (keys.has('ArrowDown') || keys.has('KeyS')) iy += 1;
+  if (ix || iy) {
+    path = null; pendingOpen = null;
+    const l = Math.hypot(ix, iy); mv(ix / l * SPEED * dt, iy / l * SPEED * dt);
+  } else if (path && path.length) {
+    while (path.length > 1 && clearLine(P.x, P.y, path[1].x, path[1].y)) path.shift();
+    const tg = path[0], dx = tg.x - P.x, dy = tg.y - P.y, d = Math.hypot(dx, dy);
+    if (d < 3) {
+      path.shift();
+      if (!path.length) { path = null; if (pendingOpen) { const e = pendingOpen; pendingOpen = null; openExhibit(e); } }
+    } else {
+      const st = Math.min(d, SPEED * dt);
+      if (mv(dx / d * st, dy / d * st)) stuckT = 0;
+      else if ((stuckT += dt) > .5) { path = null; pendingOpen = null; stuckT = 0; }
+    }
+  }
+  const tx = Math.floor(P.x / T), ty = Math.floor(P.y / T);
+  const r = roomAtTile(tx, ty);
+  if (r && r !== curRoom) enterRoom(r);
+  if (ty <= 34) exitArmed = true;
+  if (ty === EXIT.y && exitArmed) { exitArmed = false; showEnding(); }
+  // nearest exhibit
+  let best = null, bd = 31;
+  for (const ex of EXH) {
+    const r2 = ex.rect, qx = clamp(P.x, r2.x, r2.x + r2.w), qy = clamp(P.y, r2.y, r2.y + r2.h);
+    const d = Math.hypot(P.x - qx, P.y - qy);
+    if (d < bd) { bd = d; best = ex; }
+  }
+  if (best !== nearEx) { nearEx = best; renderPrompt(); }
+}
+
+/* ================= rendering ================= */
+const cv = $('#world'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1, S = 1;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  // landscape: fit one room; portrait (phones): fit ~9.5 tiles across so labels stay legible
+  S = clamp(Math.max(Math.min(VW / (15 * T), VH / (11 * T)), Math.min(VW / (9.5 * T), VH / (16 * T))), .62, 1.7);
+}
+addEventListener('resize', resize); resize();
+
+const rnd = (() => { let s = 20021; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const STARS = Array.from({length: 700}, () => ({x: (rnd() * 110 - 30) * T, y: (rnd() * 95 - 28) * T, r: rnd() * 1.3 + .3, p: rnd() * 6.28}));
+const RAIN = Array.from({length: 90}, () => ({x: -rnd() * 7 * T, y: (11 + rnd() * 14) * T, v: 260 + rnd() * 160, l: 8 + rnd() * 10}));
+
+function makeField(room, cell) {
+  const w = Math.ceil(RW * T / cell), h = Math.ceil(RH * T / cell), c = document.createElement('canvas');
+  c.width = w; c.height = h; const g = c.getContext('2d');
+  return {room, cell, w, h, c, g, img: g.createImageData(w, h), a: new Float32Array(w * h).fill(.85)};
+}
+const fogF = makeField(RK.fog, 10), darkF = makeField(RK.room, 10);
+function paintField(F, rgb) {
+  const d = F.img.data, a = F.a;
+  for (let i = 0; i < a.length; i++) { const j = i * 4; d[j] = rgb[0]; d[j + 1] = rgb[1]; d[j + 2] = rgb[2]; d[j + 3] = a[i] * 255; }
+  F.g.putImageData(F.img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(F.c, F.room.x0 * T, F.room.y0 * T, RW * T, RH * T);
+}
+const fall = x => x >= 1 ? 0 : (1 - x * x) * (1 - x * x);
+function updateFog(dt, t) {
+  const F = fogF, r = F.room, R = 2.3 * T;
+  for (let j = 0; j < F.h; j++) for (let i = 0; i < F.w; i++) {
+    const k = j * F.w + i, wx = r.x0 * T + (i + .5) * F.cell, wy = r.y0 * T + (j + .5) * F.cell;
+    const target = .8 + .12 * Math.sin(i * .33 + t * .5) * Math.cos(j * .29 - t * .37);
+    F.a[k] += (target - F.a[k]) * Math.min(1, dt * .09);
+    const d = Math.hypot(wx - P.x, wy - P.y);
+    if (d < R) F.a[k] = Math.min(F.a[k], (d / R) * (d / R) * target);
+  }
+}
+function updateDark() {
+  const F = darkF, r = F.room, ex = r.exhibits;
+  for (let j = 0; j < F.h; j++) for (let i = 0; i < F.w; i++) {
+    const wx = r.x0 * T + (i + .5) * F.cell, wy = r.y0 * T + (j + .5) * F.cell;
+    let L = fall(Math.hypot(wx - P.x, wy - P.y) / (2.9 * T));
+    const dxw = wx - r.x0 * T;
+    if (dxw < 3 * T && wy > 16 * T && wy < 21 * T) L = Math.max(L, .3 * (1 - dxw / (3 * T)));
+    for (const e of ex) { const d = Math.hypot(wx - e.fx, wy - e.fy); if (d < .8 * T) L = Math.max(L, .42 * (1 - d / (.8 * T))); }
+    F.a[j * F.w + i] = .95 * (1 - clamp(L, 0, 1));
+  }
+}
+
+let carpet = null;
+function buildCarpet() {
+  const r = RK.inherit, text = WK['690'].text.replace(/\n/g, ' ');
+  const font = '11.5px ' + getComputedStyle(document.body).getPropertyValue('--serif');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = font;
+  const maxW = RW * T - 30, lines = []; let cur = '';
+  for (const ch of text) { if (ctx.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch; }
+  if (cur) lines.push(cur);
+  const lh = Math.min(18, (RH * T - 22) / lines.length);
+  const out = [];
+  lines.forEach((ln, li) => {
+    const chars = [...ln];
+    for (let c = 0; c < chars.length; c += 5) {
+      const s = chars.slice(c, c + 5).join('');
+      const x = r.x0 * T + 15 + ctx.measureText(chars.slice(0, c).join('')).width;
+      out.push({s, x, y: r.y0 * T + 16 + li * lh, w: ctx.measureText(s).width});
+    }
+  });
+  ctx.restore();
+  carpet = {font, chunks: out};
+}
+if (document.fonts) document.fonts.ready.then(() => { carpet = null; });
+
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const SERIF = () => getComputedStyle(document.body).getPropertyValue('--serif');
+const SANS = () => getComputedStyle(document.body).getPropertyValue('--sans');
+let FS = null, FN = null;
+
+function drawVoid(t, vx0, vy0, vx1, vy1) {
+  for (const s of STARS) {
+    if (s.x < vx0 || s.x > vx1 || s.y < vy0 || s.y > vy1) continue;
+    ctx.fillStyle = `rgba(230,232,255,${.25 + .35 * Math.sin(t * 1.3 + s.p) ** 2})`;
+    ctx.fillRect(s.x, s.y, s.r, s.r);
+  }
+  // half-gnawed moon west of the glass room
+  const mx = -4.2 * T, my = 27.5 * T, mr = 1.15 * T;
+  if (mx + 3 * T > vx0) {
+    const g = ctx.createRadialGradient(mx, my, 0, mx, my, mr * 3);
+    g.addColorStop(0, 'rgba(255,240,200,.16)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = g; ctx.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);
+    ctx.fillStyle = '#efe6c8'; ctx.beginPath(); ctx.moveTo(mx, my - mr);
+    ctx.arc(mx, my, mr, -Math.PI / 2, Math.PI / 2, true);
+    for (let i = 0; i <= 10; i++) ctx.lineTo(mx + (i % 2 ? -5 : 2), my + mr - i * mr / 5);
+    ctx.closePath(); ctx.fill();
+  }
+  // rain beyond the window of the dark room
+  if (vx0 < 0) {
+    ctx.strokeStyle = 'rgba(170,190,220,.35)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (const d of RAIN) {
+      const y = 11 * T + ((d.y - 11 * T + t * d.v) % (14 * T));
+      const x = d.x - (y - 11 * T) * .12;
+      ctx.moveTo(x, y); ctx.lineTo(x - d.l * .2, y + d.l);
+    }
+    ctx.stroke();
+  }
+  // the dead bird, outside the glass
+  const bx = 5.2 * T, by = 38.1 * T;
+  if (by < vy1 + 40 && bx < vx1) {
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(.25);
+    ctx.fillStyle = 'rgba(235,235,240,.75)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(-13, -9); ctx.lineTo(1, -3); ctx.fill();
+    ctx.beginPath(); ctx.arc(9, -1, 3.5, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, -3); ctx.lineTo(11, 0); ctx.moveTo(11, -3); ctx.lineTo(8, 0); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawRoomUnder(r, t) {
+  const X = r.x0 * T, Y = r.y0 * T, W = RW * T, H = RH * T;
+  ctx.fillStyle = r.floor; ctx.fillRect(X, Y, W, H);
+  if (r.key === 'lobby') {
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(40,34,30,.16)';
+    ctx.font = `800 27px ${FS}`; ctx.fillText(CUR.title, X + W / 2, Y + 6.9 * T);
+    ctx.font = `500 11px ${FN}`; ctx.fillStyle = 'rgba(40,34,30,.3)'; ctx.fillText('류정환 글 전시', X + W / 2, Y + 6.9 * T + 24);
+  } else if (r.key === 'game') {
+    ctx.strokeStyle = 'rgba(70,45,20,.42)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < RW; i++) { ctx.moveTo(X + (i + .5) * T, Y + T / 2); ctx.lineTo(X + (i + .5) * T, Y + H - T / 2); }
+    for (let j = 0; j < RH; j++) { ctx.moveTo(X + T / 2, Y + (j + .5) * T); ctx.lineTo(X + W - T / 2, Y + (j + .5) * T); }
+    ctx.stroke(); ctx.fillStyle = 'rgba(70,45,20,.6)';
+    for (const [i, j] of [[3, 2], [11, 2], [7, 5], [3, 8], [11, 8]]) { ctx.beginPath(); ctx.arc(X + (i + .5) * T, Y + (j + .5) * T, 3, 0, 6.29); ctx.fill(); }
+    for (const s of stones) {
+      const age = t - s.t, a = Math.min(1, age * 6);
+      const g = ctx.createRadialGradient(s.x - 4, s.y - 5, 1, s.x, s.y, 15);
+      if (s.c) { g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, `rgba(200,196,186,${a})`); }
+      else { g.addColorStop(0, `rgba(90,90,96,${a})`); g.addColorStop(1, `rgba(12,12,14,${a})`); }
+      ctx.fillStyle = `rgba(0,0,0,${.2 * a})`; ctx.beginPath(); ctx.arc(s.x + 2, s.y + 3, 14, 0, 6.29); ctx.fill();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 14 * (.6 + .4 * a), 0, 6.29); ctx.fill();
+    }
+  } else if (r.key === 'ring') {
+    const cx = (r.x0 + 7.5) * T, cy = (r.y0 + 5.5) * T, src = WK['667'].text;
+    ctx.font = `12px ${FS}`; ctx.textAlign = 'center';
+    [1.75, 2.85, 3.95].forEach((rr, k) => {
+      const R = rr * T, n = Math.floor(2 * Math.PI * R / 13), dir = k % 2 ? -1 : 1, rot = t * .045 * dir;
+      ctx.strokeStyle = 'rgba(80,70,120,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, 6.29); ctx.stroke();
+      ctx.fillStyle = 'rgba(70,60,115,.33)';
+      const chars = [...src.slice(k * 211, k * 211 + n)];
+      for (let i = 0; i < chars.length; i++) {
+        const a = rot + i * 2 * Math.PI / n;
+        ctx.save(); ctx.translate(cx + Math.sin(a) * R, cy - Math.cos(a) * R); ctx.rotate(a); ctx.fillText(chars[i], 0, 4); ctx.restore();
+      }
+    });
+  } else if (r.key === 'inherit') {
+    if (!carpet) buildCarpet();
+    ctx.font = carpet.font; ctx.textAlign = 'left';
+    for (const c of carpet.chunks) {
+      const d = Math.hypot(c.x + c.w / 2 - P.x, c.y - 4 - P.y);
+      ctx.fillStyle = `rgba(70,48,28,${.08 + .6 * fall(d / (2.3 * T))})`;
+      ctx.fillText(c.s, c.x, c.y);
+    }
+  } else if (r.key === 'heart') {
+    const bt = (t % 1.05) / 1.05, pulse = Math.exp(-((bt / .05) ** 2)) + .7 * Math.exp(-(((bt - .22) / .05) ** 2));
+    ctx.fillStyle = `rgba(200,40,60,${.08 * pulse})`; ctx.fillRect(X, Y, W, H);
+  }
+}
+function drawRoomOver(r, t) {
+  if (r.key === 'thread') {
+    const ws = r.exhibits.filter(e => e.type === 'wall');
+    const pt = e => ({x: e.rect.x + e.rect.w / 2 + (e.side === 'W' ? 8 : e.side === 'E' ? -8 : 0), y: e.rect.y + e.rect.h / 2 + (e.side === 'N' ? 8 : e.side === 'S' ? -8 : 0)});
+    ctx.strokeStyle = 'rgba(163,38,30,.5)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < ws.length; i++) {
+      const a = pt(ws[i]), b = pt(ws[(i + 1) % ws.length]);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 16 + 5 * Math.sin(t * .8 + i);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.stroke();
+    }
+    if (curRoom === r) {
+      let best = null, bd = 6 * T;
+      for (const e of r.exhibits) { const d = Math.hypot(e.fx - P.x, e.fy - P.y); if (d < bd) { bd = d; best = e; } }
+      if (best) {
+        const a = best.type === 'wall' ? pt(best) : {x: best.fx, y: best.fy};
+        ctx.strokeStyle = 'rgba(163,38,30,.75)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(P.x, P.y);
+        ctx.quadraticCurveTo((P.x + a.x) / 2, (P.y + a.y) / 2 + 12 + 4 * Math.sin(t * 2), a.x, a.y); ctx.stroke();
+      }
+    }
+  } else if (r.key === 'heart') {
+    const e = r.exhibits[0], bt = (t % 1.05) / 1.05;
+    for (const k of [0, .22]) {
+      const l = bt - k; if (l <= 0) continue;
+      ctx.strokeStyle = `rgba(170,30,45,${.3 * (1 - l)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.fx, e.fy, 12 + l * 280, 0, 6.29); ctx.stroke();
+    }
+  }
+}
+function drawExhibit(ex, t) {
+  const r = ex.rect, near = ex === nearEx, dark = ex.room.key === 'room', read = isRead(ex);
+  ctx.save();
+  if (near) { ctx.shadowColor = 'rgba(163,38,30,.9)'; ctx.shadowBlur = 16; }
+  if (ex.type === 'wall') {
+    ctx.fillStyle = dark ? '#d8d1c2' : '#232228'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = dark ? '#8d877b' : '#efe9dd';
+    if (ex.side === 'N' || ex.side === 'S') ctx.fillRect(r.x + 3, r.y + 3, r.w - 6, 2); else ctx.fillRect(r.x + 3, r.y + 3, 2, r.h - 6);
+  } else if (ex.type === 'round') {
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.arc(ex.fx + 3, ex.fy + 5, r.w / 2 + 2, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#fbfaf7'; ctx.beginPath(); ctx.arc(ex.fx, ex.fy, r.w / 2 + 2, 0, 6.29); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(60,50,100,.35)'; ctx.stroke();
+    ctx.fillStyle = '#2a2738'; ctx.beginPath(); ctx.arc(ex.fx, ex.fy, 5, 0, 6.29); ctx.fill();
+  } else if (ex.type === 'desk') {
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(r.x + 3, r.y + 5, r.w, r.h);
+    ctx.fillStyle = '#7d5b3c'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.shadowBlur = 0; ctx.save(); ctx.translate(ex.fx, ex.fy); ctx.rotate(-.12);
+    ctx.fillStyle = '#f7f4ec'; ctx.fillRect(-9, -7, 18, 14);
+    ctx.strokeStyle = 'rgba(60,80,140,.5)'; ctx.lineWidth = .8; ctx.beginPath();
+    for (let i = -3; i <= 4; i += 3) { ctx.moveTo(-7, i); ctx.lineTo(7, i); } ctx.stroke(); ctx.restore();
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(r.x + 3, r.y + 5, r.w, r.h);
+    ctx.fillStyle = dark ? '#3a3742' : '#fbfaf6'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.shadowBlur = 0; ctx.strokeStyle = dark ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.22)'; ctx.lineWidth = 1; ctx.strokeRect(r.x + .5, r.y + .5, r.w - 1, r.h - 1);
+    ctx.fillStyle = dark ? '#d9d2c3' : '#2a2930';
+    const n = ex.ids.length;
+    for (let i = 0; i < n; i++) ctx.fillRect(r.x + r.w * (i + .5) / n - 5, r.y + r.h / 2 - 6, 10, 12);
+  }
+  ctx.restore();
+  // label on the floor
+  ctx.font = `600 10px ${FN}`;
+  const col = dark ? 'rgba(235,228,215,.75)' : 'rgba(30,28,34,.55)';
+  let lx = ex.fx, ly = ex.fy, al = 'center';
+  if (ex.type === 'wall') {
+    if (ex.side === 'N') ly = r.y + r.h + 13;
+    if (ex.side === 'S') ly = r.y - 7;
+    if (ex.side === 'W') { lx = r.x + r.w + 5; ly = ex.fy + 3; al = 'left'; }
+    if (ex.side === 'E') { lx = r.x - 5; ly = ex.fy + 3; al = 'right'; }
+  } else ly = r.y + r.h + 13;
+  ctx.textAlign = al; ctx.fillStyle = near ? '#a3261e' : col; ctx.fillText(ex.label, lx, ly);
+  if (read) {
+    const w = ctx.measureText(ex.label).width, dx = al === 'center' ? -w / 2 - 6 : al === 'left' ? -5 : -w - 6;
+    ctx.fillStyle = '#a3261e'; ctx.beginPath(); ctx.arc(lx + dx, ly - 3.5, 1.8, 0, 6.29); ctx.fill();
+  }
+}
+function drawSteps(t) {
+  const draw = (s, c) => { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.4, 0, 0, 6.29); ctx.fill(); ctx.restore(); };
+  for (const s of pastSteps) draw(s, 'rgba(70,100,170,.2)');
+  for (const s of steps) { const age = t - s.t; draw(s, `rgba(25,25,32,${Math.max(.07, .3 - age * .004)})`); }
+}
+function drawPlayer(x, y, alpha, mirrorX, mirrorY) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 10, 7, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fbf8f1'; ctx.strokeStyle = '#1d1c21'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.29); ctx.fill(); ctx.stroke();
+  let a = P.dir; if (mirrorX) a = Math.PI - a; if (mirrorY) a = -a;
+  ctx.fillStyle = '#1d1c21'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 4.5, y + Math.sin(a) * 4.5, 2.2, 0, 6.29); ctx.fill();
+  ctx.restore();
+}
+function draw(t) {
+  FS = SERIF(); FN = SANS();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, VW, VH);
+  ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * (VW / 2 - cam.x * S), DPR * (VH / 2 - cam.y * S));
+  const vx0 = cam.x - VW / 2 / S, vy0 = cam.y - VH / 2 / S, vx1 = cam.x + VW / 2 / S, vy1 = cam.y + VH / 2 / S;
+  const inView = r => r.x0 * T < vx1 && (r.x0 + RW) * T > vx0 && r.y0 * T < vy1 && (r.y0 + RH) * T > vy0;
+  drawVoid(t, vx0, vy0, vx1, vy1);
+  const vis = ROOMS.filter(inView);
+  for (const r of vis) drawRoomUnder(r, t);
+  ctx.fillStyle = '#d3cdc1';
+  for (const k of DOORS) ctx.fillRect((k % COLS) * T, ((k / COLS) | 0) * T, T, T);
+  // exit
+  const ex0 = EXIT.x0 * T, ey = EXIT.y * T, g = ctx.createLinearGradient(0, ey, 0, ey + T);
+  g.addColorStop(0, '#cfc9bd'); g.addColorStop(1, '#14151a'); ctx.fillStyle = g; ctx.fillRect(ex0, ey, 3 * T, T);
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `500 10px ${FN}`; ctx.textAlign = 'center'; ctx.fillText('출구', ex0 + 1.5 * T, ey + T - 9);
+  drawSteps(t);
+  for (const e of EXH) if (vis.includes(e.room)) drawExhibit(e, t);
+  for (const r of vis) drawRoomOver(r, t);
+  if (clickMark) {
+    const a = 1 - (t - clickMark.t) / .6;
+    if (a > 0) { ctx.strokeStyle = `rgba(163,38,30,${a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(clickMark.x, clickMark.y, 6 + (1 - a) * 12, 0, 6.29); ctx.stroke(); } else clickMark = null;
+  }
+  // reflections in the glass room
+  if (curRoom === RK.glass) {
+    drawPlayer(P.x, 73 * T - P.y, .32, false, true);
+    drawPlayer(T - P.x, P.y, .32, true, false);
+  }
+  drawPlayer(P.x, P.y, 1);
+  // walls
+  ctx.save(); ctx.translate(3, 5); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fill(wallPath); ctx.restore();
+  ctx.fillStyle = '#f2efe8'; ctx.fill(wallPath);
+  for (const gl of GLASS.concat(WINDOW)) {
+    ctx.fillStyle = '#0b0d12'; ctx.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T);
+    ctx.fillStyle = 'rgba(170,205,230,.32)'; ctx.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T);
+    ctx.strokeStyle = 'rgba(220,240,255,.65)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    if (gl.h === 1) { ctx.moveTo(gl.x * T, gl.y * T + 3); ctx.lineTo((gl.x + gl.w) * T, gl.y * T + 3); }
+    else { ctx.moveTo(gl.x * T + T - 3, gl.y * T); ctx.lineTo(gl.x * T + T - 3, (gl.y + gl.h) * T); }
+    ctx.stroke();
+  }
+  if (vis.includes(RK.room)) { updateDark(); paintField(darkF, [9, 9, 14]); }
+  if (vis.includes(RK.fog)) paintField(fogF, [228, 230, 232]);
+}
+
+/* ================= rooms, prompt, banner ================= */
+let bannerTimer = 0;
+function showBanner(r) {
+  const b = $('#banner');
+  b.querySelector('.n').textContent = r.num;
+  b.querySelector('.t').textContent = r.name;
+  b.classList.add('on'); clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove('on'), 9000);
+}
+$('#banner').addEventListener('click', () => $('#banner').classList.remove('on'));
+function enterRoom(r) {
+  curRoom = r;
+  $('#roomtag .n').textContent = r.num === r.name ? '' : r.num;
+  $('#roomtag .t').textContent = r.name;
+  if (!seenBanner.has(r.key)) { seenBanner.add(r.key); showBanner(r); }
+  else $('#banner').classList.remove('on');
+  audio.room(r.key);
+}
+$('#roomtag').addEventListener('click', () => curRoom && showBanner(curRoom));
+function renderPrompt() {
+  const p = $('#prompt');
+  if (nearEx && !paused) { p.querySelector('.no').textContent = nearEx.label; p.classList.add('on'); }
+  else p.classList.remove('on');
+}
+$('#prompt').addEventListener('click', () => nearEx && openExhibit(nearEx));
+
+/* ================= reader ================= */
+let curEx = null, breathS = null, loopS = null;
+function pieceHead(w) {
+  const h = el('div', 'pc-head');
+  if (w.id === 'nabi' || w.id === '') h.appendChild(el('h2', 'pc-title', w.title));
+  else {
+    h.appendChild(el('div', 'pc-no', w.id === 'untitled' ? '번호 없음' : 'No. ' + w.label));
+    if (w.title) h.appendChild(el('h2', 'pc-title', w.title));
+  }
+  return h;
+}
+function textBox(w, cls) { const d = el('div', 'pc-text ' + (cls || '')); d.dataset.id = w.id; return d; }
+function lineBox(w, cls, fn) {
+  const d = textBox(w, cls);
+  w.text.split('\n').forEach((ln, i, all) => { const e = el('div', 'ln', ln); if (fn) fn(e, ln, i, all); d.appendChild(e); });
+  return d;
+}
+const isProse = t => t.split('\n').some(l => l.length > 80);
+function renderPiece(w, mode) {
+  const sec = el('section', 'piece mode-' + (mode || 'plain'));
+  if (mode === 'pinned') sec.classList.add('pinned');
+  if (mode === 'diary') { const wrap = el('div', 'diary-wrap'); wrap.appendChild(el('h2', 'pc-title', w.title)); const d = textBox(w); d.textContent = w.text; wrap.appendChild(d); sec.appendChild(wrap); return sec; }
+  if (mode === 'pinned') sec.insertAdjacentHTML('beforeend', BUTTERFLY);
+  sec.appendChild(pieceHead(w));
+  let d;
+  switch (mode) {
+    case 'dialogue': d = lineBox(w, 'dialogue', (e, ln, i) => { e.classList.add(ln.startsWith('-') ? 'b' : 'a'); e.classList.add('dl'); e.style.animationDelay = (i * .32) + 's'; }); break;
+    case 'whisper': d = lineBox(w, 'whisper', (e, ln) => { if (/^\(.*\)$/.test(ln.trim())) e.classList.add('inner'); }); break;
+    case 'shape': d = lineBox(w, 'shape', e => { e.style.animationDelay = (Math.random() * 3).toFixed(2) + 's'; }); break;
+    case 'capsule': d = lineBox(w, 'capsule', (e, ln, i) => { e.style.animationDelay = (i * .09) + 's'; }); break;
+    case 'fade': {
+      let after = false, k = 0;
+      d = lineBox(w, 'fade', (e, ln) => {
+        if (!after && ln.startsWith('너의 비웃음에')) { after = true; return; }
+        if (after && ln.trim()) { k++; e.style.opacity = Math.max(.32, 1 - k * .095).toFixed(2); }
+      });
+      break;
+    }
+    case 'sup': d = textBox(w, isProse(w.text) ? 'prose' : ''); d.innerHTML = esc(w.text).replace('10-99', '10<sup>-99</sup>'); break;
+    case 'breath': {
+      const wrap = el('div', 'breath'); d = textBox(w, 'prose'); d.textContent = w.text;
+      const veil = el('div', 'veil'); wrap.append(d, veil);
+      const ctl = el('div', 'breath-ctl'), hold = el('button', 'hold', '길게 눌러 숨 참기 · Space'), meter = el('span', 'meter', '안개가 글을 덮고 있습니다'), skip = el('button', 'link', '그냥 읽기');
+      ctl.append(hold, meter, skip); sec.append(ctl, wrap);
+      breathS = {veil, meter, hold, held: false, held_t: 0, op: .97, skip: false};
+      const on = e => { e.preventDefault(); breathS.held = true; hold.classList.add('on'); };
+      const off = () => { if (!breathS) return; breathS.held = false; hold.classList.remove('on'); };
+      hold.addEventListener('pointerdown', on); hold.addEventListener('pointerup', off); hold.addEventListener('pointerleave', off); hold.addEventListener('pointercancel', off);
+      skip.addEventListener('click', () => { breathS.skip = true; veil.style.display = 'none'; ctl.remove(); setCardTint(null); });
+      return sec;
+    }
+    case 'loop': {
+      const parts = w.text.match(/[^.]*\.\s*/g) || [];
+      const rest = w.text.slice(parts.join('').length); if (rest) parts.push(rest);
+      d = textBox(w, 'prose');
+      if (parts.join('') !== w.text) { d.textContent = w.text; break; }
+      sec.appendChild(d);
+      const ctl = el('div', 'loop-ctl'), all = el('button', '', '끝까지 보기'), cnt = el('span', 'cnt', '');
+      ctl.append(all, cnt); sec.appendChild(ctl);
+      loopS = {d, parts, n: 0, next: 0, delay: 520, cnt, ctl, cycles: 0};
+      all.addEventListener('click', () => revealLoop());
+      return sec;
+    }
+    default: d = textBox(w, isProse(w.text) ? 'prose' : ''); d.textContent = w.text;
+  }
+  sec.appendChild(d);
+  return sec;
+}
+function revealLoop() { if (!loopS) return; while (loopS.n < loopS.parts.length) stepLoop(); }
+function stepLoop() {
+  const s = loopS, p = s.parts[s.n++]; s.d.append(p);
+  if (p.includes('다음 순간에')) s.cycles++;
+  s.cnt.textContent = s.n < s.parts.length ? `A → B · ${s.cycles}` : '';
+  if (s.n >= s.parts.length) s.ctl.remove();
+}
+function renderDiptych(ws) {
+  const sec = el('section', 'piece'), grid2 = el('div', 'diptych');
+  const cols = ws.map(w => {
+    const c = el('div', 'col'); c.appendChild(el('div', 'pc-no', 'No. ' + w.label));
+    const d = lineBox(w, ''); c.appendChild(d); grid2.appendChild(c); return d;
+  });
+  cols.forEach(d => [...d.children].forEach((ln, i) => {
+    ln.addEventListener('mouseenter', () => cols.forEach(c => c.children[i] && c.children[i].classList.add('hl')));
+    ln.addEventListener('mouseleave', () => cols.forEach(c => c.children[i] && c.children[i].classList.remove('hl')));
+  }));
+  sec.appendChild(grid2); return sec;
+}
+const BUTTERFLY = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".8"><path d="M60 30 C40 2 6 6 10 30 C13 48 40 46 58 40"/><path d="M60 30 C80 2 114 6 110 30 C107 48 80 46 62 40"/><path d="M58 42 C40 50 26 72 40 78 C50 82 56 62 59 46"/><path d="M62 42 C80 50 94 72 80 78 C70 82 64 62 61 46"/><path d="M60 28 L60 66"/><path d="M60 28 C56 18 50 14 46 12 M60 28 C64 18 70 14 74 12"/></g><line x1="60" y1="0" x2="60" y2="36" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="2.5" r="2.5" fill="#a3261e"/></svg>';
+
+function roomList(r) { return r.exhibits; }
+function openExhibit(ex) {
+  curEx = ex; breathS = null; loopS = null; setCardTint(null);
+  markRead(ex);
+  const body = $('#rdBody'); body.innerHTML = '';
+  $('#reader').dataset.room = ex.room.key;
+  if (MODES[ex.ids[0]] === 'diptych') body.appendChild(renderDiptych(ex.ids.map(id => WK[id])));
+  else ex.ids.forEach(id => body.appendChild(renderPiece(WK[id], MODES[id])));
+  const list = roomList(ex.room), i = list.indexOf(ex);
+  $('#rdRoom').textContent = (ex.room.num === ex.room.name ? '' : ex.room.num + ' · ') + ex.room.name;
+  $('#rdPos').textContent = `${i + 1} / ${list.length}`;
+  $('#reader').classList.remove('hidden'); paused = true; path = null; pendingOpen = null; keys.clear(); renderPrompt();
+  $('#rdScroll').scrollTop = 0;
+  requestAnimationFrame(() => document.querySelectorAll('#rdBody .shape').forEach(fitShape));
+  audio.duck(true);
+}
+function fitShape(d) { let fs = 18; d.style.fontSize = fs + 'px'; while (d.scrollWidth > d.clientWidth + 1 && fs > 12) { fs -= .5; d.style.fontSize = fs + 'px'; } }
+function closeReader() {
+  $('#reader').classList.add('hidden'); curEx = null; breathS = null; loopS = null; setCardTint(null);
+  paused = false; renderPrompt(); audio.duck(false); cv.focus();
+}
+function navReader(dir) {
+  if (!curEx) return; const list = roomList(curEx.room), i = list.indexOf(curEx);
+  openExhibit(list[(i + dir + list.length) % list.length]);
+}
+$('#rdClose').addEventListener('click', closeReader);
+$('#rdPrev').addEventListener('click', () => navReader(-1));
+$('#rdNext').addEventListener('click', () => navReader(1));
+$('#reader').addEventListener('pointerdown', e => { if (e.target.id === 'reader') closeReader(); });
+addEventListener('resize', () => document.querySelectorAll('#rdBody .shape').forEach(fitShape));
+function setCardTint(c) { $('#reader .card').style.backgroundColor = c || ''; }
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+function updateReader(dt, now) {
+  if (breathS && !breathS.skip) {
+    const b = breathS;
+    if (b.held) { b.held_t += dt; b.op = Math.max(0, b.op - dt * .3); }
+    else { b.held_t = Math.max(0, b.held_t - dt * 3); b.op = Math.min(.97, b.op + dt * .07); }
+    b.veil.style.opacity = b.op.toFixed(3);
+    const base = [233, 235, 236], red = [240, 196, 190], blue = [196, 208, 238];
+    const h = b.held_t, c = h < 6 ? mix(base, red, h / 6) : mix(red, blue, Math.min(1, (h - 6) / 5));
+    setCardTint(h > .05 ? `rgb(${c})` : null);
+    b.meter.textContent = b.held ? `숨 참는 중 · ${b.held_t.toFixed(1)}초` : (b.op < .9 ? '숨을 쉬면 안개가 돌아옵니다' : '안개가 글을 덮고 있습니다');
+  }
+  if (loopS && loopS.n < loopS.parts.length && now >= loopS.next) {
+    stepLoop(); loopS.delay = Math.max(28, loopS.delay * .95); loopS.next = now + loopS.delay;
+    const sc = $('#rdScroll'); if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140) sc.scrollTop = sc.scrollHeight;
+  }
+}
+
+/* ================= map & list ================= */
+const mapcv = $('#mapcv'), mctx = mapcv.getContext('2d');
+let MS = 1;
+function drawMap() {
+  const w = Math.min(mapcv.parentElement.clientWidth || 520, mapcv.getBoundingClientRect().width || 520), dpr = Math.min(2, devicePixelRatio || 1);
+  MS = w / (COLS * T); const h = ROWS * T * MS;
+  mapcv.width = w * dpr; mapcv.height = h * dpr; mapcv.style.height = h + 'px';
+  const m = mctx; m.setTransform(dpr * MS, 0, 0, dpr * MS, 0, 0);
+  m.fillStyle = '#0f1117'; m.fillRect(0, 0, COLS * T, ROWS * T);
+  for (const r of ROOMS) {
+    m.fillStyle = r.floor; m.fillRect(r.x0 * T, r.y0 * T, RW * T, RH * T);
+    if (r === curRoom) { m.fillStyle = 'rgba(163,38,30,.12)'; m.fillRect(r.x0 * T, r.y0 * T, RW * T, RH * T); }
+  }
+  m.fillStyle = '#d3cdc1'; for (const k of DOORS) m.fillRect((k % COLS) * T, ((k / COLS) | 0) * T, T, T);
+  m.fillStyle = '#f2efe8'; m.fill(wallPath);
+  for (const gl of GLASS.concat(WINDOW)) { m.fillStyle = '#7fa6c4'; m.fillRect(gl.x * T, gl.y * T, gl.w * T, gl.h * T); }
+  for (const e of EXH) {
+    m.fillStyle = isRead(e) ? '#a3261e' : 'rgba(0,0,0,0)'; m.strokeStyle = e.room.key === 'room' ? '#ddd' : '#333'; m.lineWidth = 2 / MS * .8;
+    m.beginPath(); m.arc(e.fx, e.fy, 5 / MS * .55, 0, 6.29); m.fill(); m.stroke();
+  }
+  for (const r of ROOMS) {
+    const cx = (r.x0 + RW / 2) * T, cy = (r.y0 + RH / 2) * T, dark = r.key === 'room';
+    m.textAlign = 'center'; m.fillStyle = dark ? 'rgba(240,235,225,.6)' : 'rgba(30,28,34,.5)';
+    m.font = `500 ${11 / MS * .9}px ${SANS()}`; m.fillText(r.num === r.name ? '' : r.num, cx, cy - 10 / MS);
+    m.fillStyle = dark ? '#f1ece2' : '#1d1c21'; m.font = `800 ${15 / MS * .9}px ${SERIF()}`; m.fillText(r.name, cx, cy + 9 / MS);
+  }
+  m.fillStyle = '#a3261e'; m.beginPath(); m.arc(P.x, P.y, 7 / MS * .7, 0, 6.29); m.fill();
+  m.strokeStyle = '#fff'; m.lineWidth = 2 / MS * .6; m.stroke();
+}
+mapcv.addEventListener('click', e => {
+  const b = mapcv.getBoundingClientRect(), wx = (e.clientX - b.left) / MS, wy = (e.clientY - b.top) / MS;
+  const r = roomAtTile(Math.floor(wx / T), Math.floor(wy / T)); if (!r) return;
+  teleport(r);
+});
+function teleport(r) {
+  P.x = (r.entry[0] + .5) * T; P.y = (r.entry[1] + .5) * T; cam.x = P.x; cam.y = P.y; path = null;
+  closeMap(); enterRoom(r);
+}
+function buildList() {
+  const L = $('#mapList'); L.innerHTML = '';
+  const order = ['lobby', 'glass', 'room', 'thread', 'fog', 'heart', 'inherit', 'game', 'ring'];
+  for (const key of order) {
+    const r = RK[key], sec = el('section'), h = el('h3');
+    h.append(el('small', '', r.num === r.name ? '' : r.num), el('span', '', r.name));
+    h.title = '이 방으로 이동'; h.addEventListener('click', () => teleport(r));
+    sec.append(h);
+    const ul = el('ul');
+    for (const ex of r.exhibits) {
+      const li = el('li', isRead(ex) ? 'read' : ''), b = el('button');
+      const first = (WK[ex.ids[0]].title ? WK[ex.ids[0]].title + ' — ' : '') + WK[ex.ids[0]].text.split('\n').find(l => l.trim());
+      b.append(el('span', 'no', ex.label), el('span', 'ft', first));
+      b.addEventListener('click', () => { closeMap(); openExhibit(ex); });
+      li.appendChild(b); ul.appendChild(li);
+    }
+    sec.appendChild(ul); L.appendChild(sec);
+  }
+}
+function openMap() { $('#mapov').classList.remove('hidden'); paused = true; keys.clear(); renderPrompt(); buildList(); requestAnimationFrame(drawMap); }
+function closeMap() { $('#mapov').classList.add('hidden'); if ($('#reader').classList.contains('hidden') && $('#ending').classList.contains('hidden')) paused = false; renderPrompt(); cv.focus(); }
+$('#bMap').addEventListener('click', () => $('#mapov').classList.contains('hidden') ? openMap() : closeMap());
+$('#mapClose').addEventListener('click', closeMap);
+$('#mapov').addEventListener('pointerdown', e => { if (e.target.id === 'mapov') closeMap(); });
+addEventListener('resize', () => { if (!$('#mapov').classList.contains('hidden')) drawMap(); });
+
+/* ================= ending ================= */
+function showEnding() {
+  const w = WK['257']; ['257'].forEach(id => readSet.add(id)); store.set(LS.read, [...readSet]); updateCount();
+  $('#endQ').textContent = w.text;
+  const m = Math.round(walked / T);
+  $('#endStat').textContent = `읽은 글 ${readSet.size} / ${TOTAL} · 걸은 거리 ${m}걸음`;
+  $('#endStat').style.whiteSpace = 'pre-line';
+  $('#ending').classList.remove('hidden'); paused = true; path = null; keys.clear(); renderPrompt(); saveSteps();
+}
+$('#endAgain').addEventListener('click', () => {
+  P.x = SPAWN.x; P.y = SPAWN.y - 20; P.dir = -Math.PI / 2; cam.x = P.x; cam.y = P.y;
+  $('#ending').classList.add('hidden'); paused = false; exitArmed = false; enterRoom(RK.lobby); cv.focus();
+});
+$('#endMap').addEventListener('click', () => { $('#ending').classList.add('hidden'); P.y = SPAWN.y - 20; exitArmed = false; openMap(); });
+
+/* ================= input ================= */
+const MOVE_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'];
+addEventListener('keydown', e => {
+  if (!started) { if (e.code === 'Enter') enter(false); return; }
+  const rOpen = !$('#reader').classList.contains('hidden'), mOpen = !$('#mapov').classList.contains('hidden'), eOpen = !$('#ending').classList.contains('hidden');
+  if (rOpen) {
+    if (e.code === 'Escape') closeReader();
+    else if (e.code === 'ArrowLeft') navReader(-1);
+    else if (e.code === 'ArrowRight') navReader(1);
+    else if (e.code === 'Space' && breathS && !breathS.skip) { e.preventDefault(); breathS.held = true; breathS.hold.classList.add('on'); }
+    return;
+  }
+  if (mOpen) { if (e.code === 'Escape' || e.code === 'KeyM') closeMap(); return; }
+  if (eOpen) { if (e.code === 'Enter' || e.code === 'Escape') $('#endAgain').click(); return; }
+  if (MOVE_KEYS.includes(e.code)) { e.preventDefault(); keys.add(e.code); }
+  else if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') && nearEx) { e.preventDefault(); openExhibit(nearEx); }
+  else if (e.code === 'KeyM') openMap();
+  else if (e.code === 'Escape') $('#banner').classList.remove('on');
+});
+addEventListener('keyup', e => {
+  keys.delete(e.code);
+  if (e.code === 'Space' && breathS) { breathS.held = false; breathS.hold.classList.remove('on'); }
+});
+addEventListener('blur', () => keys.clear());
+cv.addEventListener('pointerdown', e => {
+  if (!started || paused) return;
+  cv.focus();
+  const wx = cam.x + (e.clientX - VW / 2) / S, wy = cam.y + (e.clientY - VH / 2) / S;
+  clickMark = {x: wx, y: wy, t: performance.now() / 1000};
+  let hit = null, hd = 1e9;
+  for (const ex of EXH) {
+    const r = ex.rect, pad = ex.type === 'wall' ? 16 : 8;
+    if (wx >= r.x - pad && wx <= r.x + r.w + pad && wy >= r.y - pad && wy <= r.y + r.h + pad) { const d = Math.hypot(wx - ex.fx, wy - ex.fy); if (d < hd) { hd = d; hit = ex; } }
+  }
+  if (hit) {
+    if (hit === nearEx) { openExhibit(hit); return; }
+    walkTo(hit.targets, hit.type === 'wall' ? {x: hit.fx, y: hit.fy} : null, hit); return;
+  }
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  if (walkable(tx, ty)) walkTo([[tx, ty]], {x: wx, y: wy}, null);
+});
+
+/* ================= audio ================= */
+const audio = (() => {
+  let A = null, master, layers = {}, on = false, room = 'lobby', duckK = 1, nextBell = 0, lastBt = 0;
+  function init() {
+    A = new (window.AudioContext || window.webkitAudioContext)();
+    master = A.createGain(); master.gain.value = 0; master.connect(A.destination);
+    const nb = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), ch = nb.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const noise = () => { const s = A.createBufferSource(); s.buffer = nb; s.loop = true; s.start(); return s; };
+    const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const dg = A.createGain(); dg.gain.value = 0;
+    [[110, 1], [164.81, .7], [220.4, .25]].forEach(([f, v]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g).connect(lp); o.start(); });
+    lp.connect(dg).connect(master);
+    const rbp = A.createBiquadFilter(); rbp.type = 'bandpass'; rbp.frequency.value = 1700; rbp.Q.value = .5;
+    const rg = A.createGain(); rg.gain.value = 0; noise().connect(rbp).connect(rg).connect(master);
+    const wlp = A.createBiquadFilter(); wlp.type = 'lowpass'; wlp.frequency.value = 380;
+    const wg = A.createGain(); wg.gain.value = 0; const wmod = A.createGain(); wmod.gain.value = 0;
+    const lfo = A.createOscillator(), lg = A.createGain(); lfo.frequency.value = .17; lg.gain.value = .5; lfo.connect(lg).connect(wmod.gain); lfo.start();
+    noise().connect(wlp).connect(wmod).connect(wg).connect(master);
+    wmod.gain.value = .5;
+    layers = {drone: dg, rain: rg, wind: wg};
+  }
+  function level(name) {
+    const tab = {drone: room === 'room' ? .012 : .028, rain: room === 'room' ? .11 : 0, wind: room === 'fog' ? .16 : 0};
+    return (tab[name] || 0) * duckK;
+  }
+  function apply() { if (!A) return; for (const k in layers) layers[k].gain.setTargetAtTime(on ? level(k) : 0, A.currentTime, .7); }
+  function blip(f0, f1, dur, vol, type) {
+    if (!A || !on) return; const o = A.createOscillator(), g = A.createGain(), t = A.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * duckK, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  return {
+    get on() { return on; },
+    toggle(v) {
+      on = v === undefined ? !on : v;
+      if (on && !A) init();
+      if (A) { if (on) A.resume(); master.gain.setTargetAtTime(on ? .9 : 0, A.currentTime, .3); }
+      apply(); $('#bSound').textContent = on ? '소리 끄기' : '소리 켜기';
+    },
+    room(k) { room = k; apply(); },
+    duck(d) { duckK = d ? .35 : 1; apply(); },
+    stone() { blip(2400, 1800, .05, .12, 'triangle'); },
+    tick(t) {
+      if (!A || !on) return;
+      if (room === 'heart') {
+        const bt = (t % 1.05) / 1.05;
+        if (lastBt > bt || (lastBt < .22 && bt >= .22)) blip(lastBt > bt ? 78 : 64, 40, .2, lastBt > bt ? .5 : .32);
+        lastBt = bt;
+      }
+      if (room === 'ring' && t > nextBell) { nextBell = t + 7 + Math.random() * 3; blip(528, 524, 4, .05); blip(792, 788, 3, .025); }
+    }
+  };
+})();
+$('#bSound').addEventListener('click', () => audio.toggle());
+// a mouse/touch click must not leave focus on a button, or the next Space/Enter would press it again
+document.addEventListener('pointerup', e => {
+  const b = e.target.closest && e.target.closest('button');
+  if (b && !b.closest('.breath-ctl')) setTimeout(() => { b.blur(); if (paused === false) cv.focus(); }, 0);
+});
+
+/* ================= start ================= */
+$('#sTitle').textContent = CUR.title;
+function enter(sound) {
+  if (started) return;
+  started = true; paused = false;
+  $('#start').classList.add('hidden');
+  store.set(LS.visits, store.get(LS.visits, 0) + 1);
+  if (sound) audio.toggle(true);
+  enterRoom(RK.lobby); updateCount(); cv.focus();
+}
+$('#enterSound').addEventListener('click', () => enter(true));
+$('#enterQuiet').addEventListener('click', () => enter(false));
+
+/* ================= loop ================= */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+  if (started && !paused) update(dt);
+  const k = 1 - Math.exp(-dt * 7); cam.x += (P.x - cam.x) * k; cam.y += (P.y - cam.y) * k;
+  updateFog(dt, t);
+  updateReader(dt, now);
+  audio.tick(t);
+  const hv = $('#heartvig');
+  if (curRoom === RK.heart && started) { const bt = (t % 1.05) / 1.05; hv.style.opacity = (.35 + .5 * (Math.exp(-((bt / .05) ** 2)) + .7 * Math.exp(-(((bt - .22) / .05) ** 2)))).toFixed(3); }
+  else if (hv.style.opacity !== '0') hv.style.opacity = '0';
+  draw(t);
+  requestAnimationFrame(frame);
+}
+updateCount();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

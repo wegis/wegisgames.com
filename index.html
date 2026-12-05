@@ -1,50 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wegis's Infinite War Simulator</title>
-<meta name="description" content="A war strategy game by WEGIS. Lead one faction across a continent of up to 800 territories while your troops fight in real time.">
+<title>페이지: 웨기스</title>
+<meta name="description" content="웨기스(WEGIS)의 게임과 글. 전쟁 전략 게임 Wegis's Infinite War Simulator, 그리고 류정환 글 전시 「잘린 정신의 조각들」.">
+<meta property="og:title" content="페이지: 웨기스">
+<meta property="og:description" content="웨기스(WEGIS)의 게임과 글.">
+<meta property="og:image" content="https://wegisgames.com/hero.jpg">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;800&display=swap">
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<header class="top">
+<header class="mast">
   <div class="wrap">
-    <img src="logo.png" alt="WIWS logo">
-    <span class="name">Wegis's Infinite War Simulator</span>
-    <nav><a href="privacy.html">Privacy Policy</a><a href="#ko">한국어</a></nav>
+    <a class="mark" href="./"><img src="logo.png" alt="" width="26" height="26">WEGIS</a>
+    <nav aria-label="차례"><a href="#games">게임</a><a href="#writing">글</a></nav>
   </div>
 </header>
-<main class="wrap">
-  <img class="hero" src="hero.jpg" width="1280" height="720" alt="A battle in Wegis's Infinite War Simulator: armored beasts and glowing spheres clash with tanks and infantry">
 
-  <section lang="en">
-    <h1>Wegis's Infinite War Simulator</h1>
-    <p class="tagline">A war that never ends.</p>
-    <p>Wegis's Infinite War Simulator is a war fought on two scales. On the Operations Map you lead one faction through a turn-based campaign across a continent. On the battlefield your troops fight in real time. You choose who goes to the front and how much food stands behind them. They do the fighting.</p>
-    <p>Continents range from 128 territories to 800, and the largest is shared by more than thirty factions. Human armies and monster swarms play by the same rules as you. Each turn every faction picks its targets in secret, then all attacks are revealed at once.</p>
-    <p>Fight a battle yourself, hand it to a commander and watch, or let it run as a simulation. Commanders rise through seven ranks and tell you what they think of your next attack.</p>
-    <p>Coming to the Epic Games Store for Windows.</p>
-    <h2>Developer</h2>
-    <p>Made by <strong>WEGIS</strong>, an independent developer in the Republic of Korea.</p>
-    <p>Privacy: <a href="privacy.html">Privacy Policy</a> · Contact: <a href="mailto:najida369@gmail.com">najida369@gmail.com</a></p>
+<main class="wrap">
+  <section class="title" aria-labelledby="t">
+    <p class="kicker" lang="en">Page: Wegis</p>
+    <h1 id="t">페이지<span class="colon">:</span> 웨기스</h1>
+    <p class="lede">게임과 글을 한 장씩 넣어 두는 곳.</p>
+    <ol class="toc">
+      <li><a href="#games"><span class="pg">1</span><span class="what">게임</span><span class="dots" aria-hidden="true"></span><span class="name" lang="en">Wegis's Infinite War Simulator</span></a></li>
+      <li><a href="#writing"><span class="pg">2</span><span class="what">글</span><span class="dots" aria-hidden="true"></span><span class="name">잘린 정신의 조각들</span></a></li>
+    </ol>
   </section>
 
-  <section class="lang" id="ko" lang="ko">
-    <h1>Wegis's Infinite War Simulator</h1>
-    <p class="tagline">끝나지 않는 전쟁.</p>
-    <p>두 개의 규모로 싸우는 전쟁 게임입니다. 작전지도에서는 한 세력을 이끌고 대륙을 무대로 턴제 캠페인을 치릅니다. 전장에서는 병력이 실시간으로 싸웁니다. 누구를 전선에 보내고 식량을 얼마나 댈지는 플레이어가 정하고, 싸움은 병력이 합니다.</p>
-    <p>대륙은 영토 128곳부터 800곳까지 있고, 가장 큰 대륙에서는 서른 개가 넘는 세력이 싸웁니다. 인간 군대와 괴물 무리도 플레이어와 같은 규칙으로 움직입니다. 매 턴 모든 세력이 몰래 공격할 곳을 고르고, 공격은 한꺼번에 공개됩니다.</p>
-    <p>전투는 직접 지휘하거나, 사령관에게 맡기고 지켜보거나, 시뮬레이션으로 돌릴 수 있습니다. 사령관은 일곱 계급을 오르고, 다음 공격을 어떻게 보는지 플레이어에게 말해 줍니다.</p>
-    <p>에픽게임즈 스토어에 Windows용으로 출시할 예정입니다.</p>
-    <h2>개발</h2>
-    <p>대한민국의 독립 개발자 <strong>WEGIS</strong>가 만들었습니다.</p>
-    <p><a href="privacy.html#ko">개인정보 처리방침</a> · 문의: <a href="mailto:najida369@gmail.com">najida369@gmail.com</a></p>
+  <section class="page" id="games" aria-labelledby="h-games">
+    <header class="page-head"><span class="folio" aria-hidden="true">1</span><h2 id="h-games">게임 <small lang="en">Games</small></h2></header>
+    <article class="card">
+      <a class="shot" href="wiws.html" tabindex="-1" aria-hidden="true"><img src="hero.jpg" width="1280" height="720" alt=""></a>
+      <div class="body">
+        <h3><a href="wiws.html" lang="en">Wegis's Infinite War Simulator</a></h3>
+        <p class="tag">끝나지 않는 전쟁. <span lang="en">A war that never ends.</span></p>
+        <p>작전지도에서는 한 세력을 이끌고 대륙을 무대로 턴제 캠페인을 치르고, 전장에서는 병력이 실시간으로 싸우는 전쟁 게임입니다.</p>
+        <p class="meta">에픽게임즈 스토어 · Windows · 출시 예정</p>
+        <p class="go"><a class="btn" href="wiws.html">게임 소개</a><a href="privacy.html">개인정보 처리방침</a></p>
+      </div>
+    </article>
+  </section>
+
+  <section class="page" id="writing" aria-labelledby="h-writing">
+    <header class="page-head"><span class="folio" aria-hidden="true">2</span><h2 id="h-writing">글 <small lang="en">Writing</small></h2></header>
+    <article class="card">
+      <a class="shot gallery" href="writing/" tabindex="-1" aria-hidden="true">
+        <span class="wall"><i class="pool q1"></i><i class="pool q2"></i><i class="pool q3"></i><i class="paper p1"></i><i class="paper p2"></i><i class="paper p3"></i></span>
+        <span class="floor"></span>
+      </a>
+      <div class="body">
+        <p class="kind">류정환 글 전시</p>
+        <h3><a href="writing/">잘린 정신의 조각들</a></h3>
+        <p>짧은 글 <span class="count">93</span>편을 아홉 개의 방 벽에 걸었습니다. 방을 직접 걸어 다니다가 마음이 가는 글 앞에 멈춰 읽는 1인칭 3D 전시입니다.</p>
+        <p class="meta">컴퓨터와 휴대폰 브라우저 · 걷지 않고 읽는 평면 전시도 있습니다</p>
+        <p class="go"><a class="btn" href="writing/">3D 전시로 걷기</a><a href="writing/2d.html">평면 전시로 보기</a></p>
+      </div>
+    </article>
   </section>
 </main>
-<footer>
-  <div class="wrap">© 2026 WEGIS</div>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p><strong>WEGIS</strong> · 대한민국의 독립 개발자 <span lang="en">· An independent developer in the Republic of Korea</span></p>
+    <p><a href="privacy.html">개인정보 처리방침 <span lang="en">· Privacy Policy</span></a> · 문의 <a href="mailto:najida369@gmail.com">najida369@gmail.com</a></p>
+    <p>© 2026 WEGIS</p>
+  </div>
 </footer>
 </body>
 </html>
