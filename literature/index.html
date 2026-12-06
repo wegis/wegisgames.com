@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문학 · 페이지: 웨기스</title>
+<meta name="description" content="브런치북 「잘린 정신의 조각들」 · 2026년 11월 29일 ~ 2027년 4월 초 · 매일 오후 2시 연재">
+<meta property="og:title" content="잘린 정신의 조각들">
+<meta property="og:description" content="브런치북 「잘린 정신의 조각들」 · 2026년 11월 29일 ~ 2027년 4월 초 · 매일 오후 2시 연재">
+<meta property="og:image" content="https://wegisgames.com/literature/slides/01.png">
+<meta name="theme-color" content="#f67066">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="literature.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../">← 페이지: 웨기스</a>
+  <nav aria-label="바깥 연결"><a href="https://brunch.co.kr/@456789kl">브런치스토리</a><a href="https://www.instagram.com/ryujeonghwan524/">인스타그램</a></nav>
+</header>
+
+<main>
+  <section class="cover" aria-labelledby="t">
+    <div class="post">
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label="잘린 정신의 조각들">
+        <div class="track" tabindex="0">
+          <img src="slides/01.png" width="1080" height="1080" alt="잘린 정신의 조각들 — 연재 중, by 웨기스">
+          <img src="slides/02.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.11.29." loading="lazy">
+          <img src="slides/03.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.12.01." loading="lazy">
+          <img src="slides/04.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.12.02." loading="lazy">
+          <img src="slides/05.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.12.03." loading="lazy">
+          <img src="slides/06.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.12.05." loading="lazy">
+          <img src="slides/07.png" width="1080" height="1080" alt="잘린 정신의 조각들, 2026.12.06." loading="lazy">
+          <img src="slides/08.png" width="1080" height="1080" alt="브런치에서 매일 연재 — brunch.co.kr/brunchbook/wegis" loading="lazy">
+        </div>
+        <div class="controls">
+          <button class="prev" type="button" aria-label="이전 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="dots" role="group" aria-label="장 고르기"></div>
+          <button class="next" type="button" aria-label="다음 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="where" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <h1 id="t">문학</h1>
+      <div class="caption">
+        <p>브런치북 「잘린 정신의 조각들」<br>2026년 11월 29일 ~ 2027년 4월 초<br>매일 오후 2시 연재</p>
+        <p class="url"><a href="https://brunch.co.kr/brunchbook/wegis">brunch.co.kr/brunchbook/wegis</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exhibit" aria-labelledby="h-ex">
+    <h2 id="h-ex">3D 전시</h2>
+    <div class="ex">
+      <a class="shot" href="../writing/" tabindex="-1" aria-hidden="true"><img src="../writing/card.jpg" width="1280" height="720" alt=""></a>
+      <div class="ex-body">
+        <h3><a href="../writing/">잘린 정신의 조각들</a></h3>
+        <p class="kind">류정환 글 전시 · <span class="count">93</span>편</p>
+        <p><a class="btn" href="../writing/">3D 전시로 걷기</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="back">
+  <dl class="where-else">
+    <div><dt>브런치스토리</dt><dd><a href="https://brunch.co.kr/@456789kl">@456789kl</a></dd></div>
+    <div><dt>인스타그램</dt><dd><a href="https://www.instagram.com/ryujeonghwan524/">@ryujeonghwan524</a></dd></div>
+  </dl>
+  <p class="fine"><a href="../">페이지: 웨기스</a> · © 2026 WEGIS</p>
+</footer>
+
+<script>
+(function () {
+  var c = document.querySelector('.carousel'), track = c.querySelector('.track'), slides = track.children;
+  var dots = c.querySelector('.dots'), where = c.querySelector('.where'), prev = c.querySelector('.prev'), next = c.querySelector('.next');
+  var n = slides.length, cur = 0;
+  var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (var i = 0; i < n; i++) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '장');
+    b.addEventListener('click', go.bind(null, i));
+    dots.appendChild(b);
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(n - 1, i));
+    track.scrollTo({left: i * track.clientWidth, behavior: smooth ? 'smooth' : 'auto'});
+  }
+  function show(i) {
+    cur = i;
+    for (var k = 0; k < n; k++) {
+      dots.children[k].classList.toggle('on', k === i);
+      dots.children[k].setAttribute('aria-current', k === i ? 'true' : 'false');
+      slides[k].setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    }
+    prev.disabled = i === 0; next.disabled = i === n - 1;
+    where.textContent = (i + 1) + ' / ' + n;
+  }
+  var raf = 0;
+  track.addEventListener('scroll', function () {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () {
+      var i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== cur) show(i);
+    });
+  });
+  prev.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur + 1); });
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+  });
+  addEventListener('resize', function () { track.scrollLeft = cur * track.clientWidth; });
+  show(0);
+})();
+</script>
+</body>
+</html>

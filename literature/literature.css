@@ -1,0 +1,102 @@
+/* 문학 — in the colours and type of the brunch book 「잘린 정신의 조각들」:
+   a coral cover, white pages, a coral back cover. */
+:root {
+  --coral: #f67066;
+  --coral-rule: #fbbeba;
+  --badge: #2f2524;
+  --ink: #2b2b2b;
+  --grey: #6d6d6d;
+  --hair: #ebebeb;
+  --serif: Batang, "바탕", "Nanum Myeongjo", "AppleMyungjo", "Noto Serif KR", serif;
+  --sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --pad: clamp(20px, 6vw, 96px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--coral); }
+body { margin: 0; color: #fff; background: var(--coral); font: 17px/1.75 var(--serif); word-break: keep-all; }
+a { color: inherit; }
+img { display: block; }
+a:focus-visible, button:focus-visible, .track:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* top */
+.top { display: flex; align-items: center; gap: 18px; max-width: 1280px; margin: 0 auto; padding: 22px var(--pad) 0; font: 400 14.5px var(--sans); }
+.top a { text-decoration: none; }
+.top a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.top nav { margin-left: auto; display: flex; gap: 20px; }
+
+/* cover: the post on the left, the title above and the caption below on the right */
+.cover {
+  display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); grid-template-rows: 1fr auto;
+  grid-template-areas: "post title" "post caption"; column-gap: clamp(36px, 6vw, 96px);
+  max-width: 1280px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--pad) clamp(56px, 8vw, 112px);
+}
+.side { display: contents; }
+.post { grid-area: post; }
+h1 { grid-area: title; align-self: start; margin: -.08em 0 0; font: 400 clamp(76px, 11vw, 168px)/1 var(--serif); letter-spacing: -.01em; }
+.caption { grid-area: caption; align-self: end; border-top: 1px solid var(--coral-rule); padding-top: 22px; }
+.caption p { margin: 0; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.85; }
+.caption .url { margin-top: 18px; font: 400 16.5px var(--sans); }
+.caption .url a { text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.caption .url a:hover { color: var(--badge); }
+
+/* carousel */
+.track {
+  display: flex; aspect-ratio: 1; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  border: 1px solid var(--coral-rule); background: #fff;
+}
+.track::-webkit-scrollbar { display: none; }
+.track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; user-select: none; -webkit-user-drag: none; }
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.dots { order: 0; display: flex; margin-right: auto; }
+.dots button { width: 22px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .45); transition: background .2s; }
+.dots button.on::before { background: #fff; }
+.dots button:hover::before { background: rgba(255, 255, 255, .8); }
+.where { order: 1; min-width: 3.6em; margin-right: 6px; text-align: right; font: 400 15px var(--serif); }
+.prev { order: 2; } .next { order: 3; }
+.prev, .next { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); background: none; color: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .2s, color .2s; }
+.prev svg, .next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.prev:hover:not(:disabled), .next:hover:not(:disabled) { background: #fff; color: var(--coral); }
+.prev:disabled, .next:disabled { opacity: .35; cursor: default; }
+
+/* pages: the 3D exhibition, set like the book's inner pages */
+.exhibit { background: #fff; color: var(--ink); }
+.exhibit > * { max-width: 1280px; margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
+.exhibit h2 { margin: 0 auto; padding-top: clamp(48px, 7vw, 96px); padding-bottom: 18px; font: 700 13px var(--sans); letter-spacing: .14em; color: var(--grey); }
+.ex { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: end; padding-bottom: clamp(56px, 8vw, 112px); }
+.shot { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #eee; }
+.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.shot:hover img { transform: scale(1.015); }
+.ex-body h3 { margin: 0 0 10px; font: 400 clamp(32px, 3.6vw, 46px)/1.25 var(--serif); }
+.ex-body h3 a { text-decoration: none; }
+.ex-body h3 a:hover { color: var(--coral); }
+.kind { margin: 0 0 26px; color: var(--grey); font-size: 16px; }
+.btn { display: inline-block; padding: 10px 22px; border-radius: 999px; background: var(--badge); color: #fff; text-decoration: none; font: 700 15px var(--sans); }
+.btn:hover { background: var(--coral); }
+.exhibit a:focus-visible { outline-color: var(--badge); }
+
+/* back cover */
+.back { max-width: 1280px; margin: 0 auto; padding: clamp(48px, 7vw, 96px) var(--pad) 40px; }
+.where-else { display: flex; flex-wrap: wrap; gap: 24px clamp(40px, 8vw, 120px); margin: 0; padding-top: 22px; border-top: 1px solid var(--coral-rule); }
+.where-else dt { font: 400 14px var(--sans); letter-spacing: .06em; color: rgba(255, 255, 255, .82); }
+.where-else dd { margin: 4px 0 0; font: 400 clamp(20px, 2.1vw, 25px) var(--sans); }
+.where-else a { text-decoration: none; }
+.where-else a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.fine { margin: clamp(48px, 7vw, 80px) 0 0; font: 400 13px var(--sans); color: rgba(255, 255, 255, .85); }
+.fine a { text-decoration: none; }
+.fine a:hover { text-decoration: underline; }
+
+@media (max-width: 820px) {
+  .cover { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "title" "post" "caption"; row-gap: 26px; }
+  h1 { margin: 0; }
+  .caption { margin-top: 10px; }
+  .ex { grid-template-columns: 1fr; align-items: start; }
+}
+@media (max-width: 420px) {
+  .top { font-size: 13.5px; gap: 12px; }
+  .top nav { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot img, .dots button::before, .prev, .next { transition: none; }
+}
