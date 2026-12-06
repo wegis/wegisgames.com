@@ -75,12 +75,6 @@ h2 small { font: 500 12px var(--sans); letter-spacing: .3em; text-transform: upp
 .go a:not(.btn) { color: var(--ink-2); text-underline-offset: 4px; }
 .go a:not(.btn):hover { color: var(--red); }
 
-/* the exhibition's card: the cover of the book it comes from, vermilion with one white cut */
-.bookcover { position: relative; background: linear-gradient(180deg, #e4412a 0%, #df3920 52%, #d02d18 100%); container-type: size; }
-.bookcover .cut { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bookcover .ttl { position: absolute; left: 56.6%; top: 12.6%; writing-mode: vertical-rl; white-space: nowrap; color: #1e0b07;
-  font: 400 10px/1 var(--serif); font-size: max(9px, 2.6cqh); letter-spacing: .5em; word-spacing: -.1em; }
-
 /* colophon */
 .colophon { margin-top: clamp(64px, 10vw, 120px); border-top: 1px solid var(--rule); padding: 26px 0 40px; font-size: 13.5px; color: var(--muted); }
 .colophon p { margin: 0 0 6px; }
