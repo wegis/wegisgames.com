@@ -478,9 +478,11 @@ function stage() {
   // 397Alter: a thread across its room, from the middle of the north wall to the middle of the south, broken by whoever
   // goes through it on the way to the words
   if (SP.R2) makeCutThread({sp: SP.R2, a: [6.85, 34.0 + DZ], b: [6.85, 43.0 + DZ], y: 1.15, id: '397Alter'});
-  // 679: on the floor, on the way from 686 to 666 (page 68), its lines across the way, each in its middle, set far apart
-  // along it (read slowly, a line at a step or two)
-  if (SP.G4b) floorText({id: '679', from: [39.9, 36.4 + DZ], dir: [-1, 0], lead: .38, centre: true, room: 'G4b'});
+  // 679: on the floor of the way from the drum's court into the next room (at the author's word: it lay on the way from 686
+  // to 666 before), in a straight line along it, its lines across the way, each in its middle, set far apart (read slowly,
+  // a line at a step or two), the last at the passage's far end. (So it is read before the room's own pages 63-66, the
+  // way into it: the checks read it as part of that room)
+  if (SP.C && SP.G4b) floorText({id: '679', end: [SP.G4b.r[0] - .05, 32.3 + DZ], dir: [1, 0], lead: .38, centre: true, room: 'C', readIn: 'G4b'});
   // 665: read standing between two tables: on the left the things of worship, on the right the things of science
   // (both pushed up against the wall it hangs on)
   if (SP.G4b) {
@@ -791,7 +793,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const MAXTEX = Math.min(4096, renderer.capabilities.maxTextureSize);
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 // texture detail, in pixels per metre of wall: far, middle distance, reading distance
-const LO_K = 64, MID_K = 230, HI_K = TOUCH ? 440 : 640, HI_MAX = TOUCH ? 6 : 12;
+const LO_K = 64, MID_K = 230, HI_K = TOUCH ? 440 : 640, HI_MAX = TOUCH ? 10 : 32;
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); });
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
@@ -1679,6 +1681,15 @@ const CAUSTIC = `
     float a = cells(w * 2.3, t * .8), b = cells(w * 3.1 + 7.3, -t * 1.05);
     return pow(a, 3.) * .55 + pow(b, 3.) * .35 + pow(a * b, 1.5) * .6;   // brightest where two webs cross
   }`;
+// what draws the room a second time (water, mirrors) is drawn only where it may be seen: in its own rooms, and from as
+// far off as it can be seen from the rooms round it, through their doorways (so that it is never seen to come on as one
+// comes in). n: a mirror's facing; it is seen only from before it. (Out of sight it is not drawn at all.)
+const SEEN_FROM = 16;
+function seenHere(on, pos, n) {
+  if (curSpace && on.includes(curSpace.key)) return true;
+  const dx = camera.position.x - pos.x, dz = camera.position.z - pos.z;
+  return dx * dx + dz * dz < SEEN_FROM * SEEN_FROM && (!n || dx * n.x + dz * n.z > 0);
+}
 function makeWater(o) {   // {box, y, tint, deep, drips: [[x, z, period, delay]], ceil} or, round, {x, z, r, ...}
   const [x0, z0, x1, z1] = o.box || [o.x - o.r, o.z - o.r, o.x + o.r, o.z + o.r], w = x1 - x0, d = z1 - z0;
   const drips = (o.drips || []).slice(0, 4); while (drips.length < 4) drips.push([0, 0, 1, -1]);
@@ -1756,7 +1767,7 @@ function makeWater(o) {   // {box, y, tint, deep, drips: [[x, z, period, delay]]
   mesh.rotation.x = -Math.PI / 2; mesh.position.set((x0 + x1) / 2, o.y, (z0 + z1) / 2);
   scene.add(mesh);
   // it draws the room a second time, so only while one is where it can be seen
-  if (o.on) FX.tick.push(() => { mesh.visible = !!curSpace && o.on.includes(curSpace.key); });
+  if (o.on) FX.tick.push(() => { mesh.visible = seenHere(o.on, mesh.position); });
   // the drops themselves: a bead falling from the ceiling, in time with its ring
   for (const [x, z, per, delay] of o.drips || []) {
     const bead = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), new THREE.MeshBasicMaterial({color: '#e9eef2', transparent: true, opacity: .85}));
@@ -2299,7 +2310,8 @@ function makeMirror(o) {   // {fi, a, y, w, h, off}
   // its edge: a thin pale frame
   const fr = new THREE.Mesh(new THREE.PlaneGeometry(o.w + .03, o.h + .03), new THREE.MeshBasicMaterial({color: '#b9b7b0'}));
   fr.position.copy(onFace(o.fi, o.a, o.y, (o.off || .012) - .004)); fr.rotation.y = m.rotation.y; scene.add(fr);
-  if (o.on) FX.tick.push(() => { m.visible = !!curSpace && o.on.includes(curSpace.key); });
+  const n = {x: o.fi.nx, z: o.fi.nz};
+  if (o.on) FX.tick.push(() => { m.visible = seenHere(o.on, m.position, n); });
   return m;
 }
 // a drawn line in the room, as thin as the book's (a line of points)
@@ -3495,14 +3507,16 @@ function makeCutThread(o) {   // {sp, a: [x, z], b: [x, z], y, id, colour}
         still = moved < .002 ? still + h * 2 : 0;
       }
     }
-    if (here || cut >= 0) ribbon();
+    // (kept turned to the eye and as thin as it should be from wherever one is, not only in its room: seen from the next
+    // room, through the doorway, it would otherwise stand as it was made, a broad band turned to where the visit began)
+    if (here || cut >= 0 || camera.position.distanceToSquared(cam) > 1e-6) ribbon();
   });
   ribbon();
 }
 
 // words laid on the floor, along a way one walks: the book's lines, each across the way, one after another along it, set
 // as wide apart as asked (the first nearest). Read walking over them.
-function floorText(o) {   // {id, from: [x, z] (the middle of the near edge), dir: [dx, dz] (the way one walks), lead (m), size?, centre?, room}
+function floorText(o) {   // {id, from: [x, z] (the middle of the near edge) or end: [x, z] (of the far edge), dir: [dx, dz] (the way one walks), lead (m), size?, centre?, room}
   const LL = [...LINES[o.id]].sort((a, b) => b[3] - a[3]), w = WK[o.id], size = o.size || LL[0][5] * S, bold = !!LL[0][7];
   const ink = typeof LL[0][6] === 'string' ? LL[0][6] : '#151515', xmin = Math.min(...LL.map(l => l[2]));
   const mg = document.createElement('canvas').getContext('2d'); mg.font = fnt(100, bold);
@@ -3515,13 +3529,14 @@ function floorText(o) {   // {id, from: [x, z] (the middle of the near edge), di
     lines.forEach((l, i) => g.fillText(l.t, (pad + l.x) * kpm, (H - pad - size * .3 - i * o.lead) * kpm));
   }});
   const d = new THREE.Vector3(o.dir[0], 0, o.dir[1]).normalize(), r = new THREE.Vector3(-d.z, 0, d.x);
+  if (o.end) o.from = [o.end[0] - d.x * H, o.end[1] - d.z * H];
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), surfMaterial(surf));
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, d, new THREE.Vector3(0, 1, 0)));
   const c = {x: o.from[0] + d.x * H / 2, z: o.from[1] + d.z * H / 2};
   mesh.position.set(c.x, .003, c.z); scene.add(mesh);
   surf.pos = c; surf.radius = Math.hypot(W, H) / 2; surf.mesh = mesh; surf.pieces = [{id: o.id, box: [0, 0, W / S, H / S]}];
   mesh.userData.surf = surf; PICK.push(mesh);
-  TARGETS.push({id: o.id, surf, x: o.from[0], z: o.from[1], nx: -d.x, nz: -d.z, y: 0, w: W, h: .3, page: LL[0][8], floor: true});
+  TARGETS.push({id: o.id, surf, x: o.from[0], z: o.from[1], nx: -d.x, nz: -d.z, y: 0, w: W, h: .3, page: LL[0][8], floor: true, readIn: o.readIn});
   return {surf, mesh, W, H};
 }
 
@@ -4097,7 +4112,8 @@ function makeBrokenMirror(o) {   // {fi, a, y, w, h, off, page, at: [bx, by] (th
   });
   const cracks = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({map: lines, transparent: true, depthWrite: false}));
   cracks.position.z = .0028; m.add(cracks);
-  if (o.on) FX.tick.push(() => { m.visible = !!curSpace && o.on.includes(curSpace.key); });
+  const n = {x: o.fi.nx, z: o.fi.nz};
+  if (o.on) FX.tick.push(() => { m.visible = seenHere(o.on, m.position, n); });
   if (o.egg) crackSight({mirror: m, on: o.on});
   return m;
 }
@@ -4704,8 +4720,9 @@ const MC = document.createElement('canvas').getContext('2d');
 
 /* ================= level of detail ================= */
 // every surface is drawn at the middle detail while the page loads (so nothing comes into sight as a blur and sharpens);
-// the nearer ones finest, before one is near enough to see the change: as far off as the screen shows a wall's words
-// finer than the middle detail holds them (further, on a sharper screen), and a margin; one drawing per frame
+// the nearer ones finest, before one is near enough to see the change: as far off as a wall's words can first be made
+// out at all (body type some 5 pixels high on the screen: further, on a sharper screen), and a margin, so that no words
+// are ever read at the middle detail and seen to sharpen; one drawing per frame, the nearest first
 function setLevel(s, lvl) {
   const tex = lvl === HI_K ? 'hi' : lvl === MID_K ? 'mid' : 'lo';
   if (!s[tex]) { s[tex] = bake(s, lvl); if (tex === 'hi') HI_N++; }
@@ -4713,7 +4730,7 @@ function setLevel(s, lvl) {
 }
 function dropLevel(s, tex) { if (!s[tex]) return; s[tex].dispose(); s[tex] = null; if (tex === 'hi') HI_N--; }
 const LOD_B = new THREE.Vector2();
-const hiNear = () => { renderer.getDrawingBufferSize(LOD_B); return clamp(LOD_B.y / (2 * Math.tan(VFOV / 2) * MID_K) * 1.35, 4, 9); };
+const hiNear = () => { renderer.getDrawingBufferSize(LOD_B); return clamp(LOD_B.y * .046 / (2 * Math.tan(VFOV / 2) * 5) * 1.25, TOUCH ? 5 : 8, TOUCH ? 9 : 16); };
 function updateLOD() {
   let best = null, bd = 1e9, bestLvl = 0;
   const near = hiNear(), letGo = near + 2.5;
@@ -5150,8 +5167,9 @@ function runChecks() {
   for (let h = 0; h < fq.length; h++) { const c = fq[h], i = c % GW, j = (c / GW) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (blocked(ni, nj)) continue; const n = nj * GW + ni; if (dist[n] >= 0 || !seen[n]) continue; dist[n] = dist[c] + 1; fq.push(n); }
     const wn = warpOf(c); if (wn >= 0 && dist[wn] < 0 && seen[wn]) { dist[wn] = dist[c] + 1; fq.push(wn); } }
   const roomOf = {}, roomAt = {};
-  // (a bay, entered from a room and left back into it, is read as part of that room)
-  for (const t of TARGETS) { const st = stanceFor(t); if (!st) continue; const [i, j] = gi(st.x, st.z), sp = spaceAt(st.x, st.z); if (!sp || dist[j * GW + i] < 0) continue; const rk = sp.bay || sp.key; roomOf[t.id] = rk; roomAt[rk] = Math.min(roomAt[rk] ?? 1e9, dist[j * GW + i]); }
+  // (a bay, entered from a room and left back into it, is read as part of that room; and a piece laid on the way into a
+  // room, at the author's word, as part of the room it leads into: t.readIn)
+  for (const t of TARGETS) { const st = stanceFor(t); if (!st) continue; const [i, j] = gi(st.x, st.z), sp = spaceAt(st.x, st.z); if (!sp || dist[j * GW + i] < 0) continue; const rk = t.readIn || sp.bay || sp.key; roomOf[t.id] = rk; roomAt[rk] = Math.min(roomAt[rk] ?? 1e9, dist[j * GW + i]); }
   // the rooms come in the book's order: no piece is read in a room one passed through before the room of the piece before it
   // (what hangs in a hidden room is read last, whatever its page: the diary, behind the back cover)
   const seq = [...WORKS].sort((a, b) => pageOf(a.id) - pageOf(b.id) || (LINES[a.id] && LINES[b.id] ? LINES[b.id][0][3] - LINES[a.id][0][3] : 0)).filter(w => roomOf[w.id] && !hiddenPiece(w.id));
