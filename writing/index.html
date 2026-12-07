@@ -480,9 +480,10 @@ function stage() {
   if (SP.R2) makeCutThread({sp: SP.R2, a: [6.85, 34.0 + DZ], b: [6.85, 43.0 + DZ], y: 1.15, id: '397Alter'});
   // 679: on the floor of the way from the drum's court into the next room (at the author's word: it lay on the way from 686
   // to 666 before), in a straight line along it, its lines across the way, each in its middle, set far apart (read slowly,
-  // a line at a step or two), the last at the passage's far end. (So it is read before the room's own pages 63-66, the
-  // way into it: the checks read it as part of that room)
-  if (SP.C && SP.G4b) floorText({id: '679', end: [SP.G4b.r[0] - .05, 32.3 + DZ], dir: [1, 0], lead: .38, centre: true, room: 'C', readIn: 'G4b'});
+  // a line at a step or two), its last line where its seventh lay (at the author's word: the seventh at the passage's
+  // mouth before, the text ending at its far end), so it ends at the mouth of the passage. (So it is read before the
+  // room's own pages 63-66, the way into it: the checks read it as part of that room)
+  if (SP.C && SP.G4b) floorText({id: '679', end: [SP.G4b.r[0] - .05 - 6 * .38, 32.3 + DZ], dir: [1, 0], lead: .38, centre: true, room: 'C', readIn: 'G4b'});
   // 665: read standing between two tables: on the left the things of worship, on the right the things of science
   // (both pushed up against the wall it hangs on)
   if (SP.G4b) {
@@ -602,8 +603,12 @@ function stage() {
   const ink = pageSpot(31, 46, 0, '678');
   if (ink) makeInkFollow({fi: ink.fi, a: ink.a, id: '678', colour: RED, lw: .75 * S * 1.35, seed: 678, near: 3.2, zone: 4.8, out: 3.75});
   // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now); a
-  // turn in 8 s (24 s before: three times as fast, at the author's word)
-  makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 8, page: 40});
+  // turn in 4 s (24 s at first, then 8 s: each time faster at the author's word)
+  makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 4, page: 40});
+  // 642 (at the author's word): read up close for 3 s (5 s at first), and turned round one stands in a wide field, a house of two floors
+  // alone before one; turned back, the wall is field too, and a hole where the words were; down it, one is back before
+  // the words. Once in a visit
+  if (SP.G2) makeHomeField({id: '642', sp: SP.G2, face: 'N', hold: 3, house: 36, far: 26, hole: 1.5});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
@@ -619,7 +624,8 @@ function stage() {
   const mr = pageSpot(65, 255.5, 430);
   if (mr) makeBrokenMirror({fi: mr.fi, a: mr.a, y: 1.8, w: .95, h: 1.15, off: .01, on: [mr.sp.in || mr.sp.key], page: 65, at: [255.5, 430], egg: true});
   // 675-3: its room stands full of water to the height of the book's line of water (the drawn lines gone), fed from an
-  // iron pipe in one far corner and going away down a drain in the floor of the other
+  // iron pipe in one far corner and going away down a drain in the floor of the other, turning round over it and down a
+  // funnel to the grate as a bath's water does (at the author's word)
   const own69 = pageArt(69).filter(a => a.d && a.stroke && artBox(a)[2] - artBox(a)[0] > 380).map(a => pointsOf(a.d)[0][1]);
   const ws69 = SP.WR && own69.length ? pageSpot(69, 0, Math.max(...own69)) : null;
   if (ws69) {
@@ -1239,6 +1245,7 @@ function buildWalk() {
   for (const o of OBST) if (o.box) openRect(...o.box, 0);
 }
 function blocked(i, j) { return i < 0 || j < 0 || i >= GW || j >= GH || !walk[j * GW + i]; }
+const hitsAtGrid = (x, z) => hitsAt(x, z);
 function hitsAt(x, z, r = PR) {
   const [i0, j0] = gi(x - r, z - r), [i1, j1] = gi(x + r, z + r);
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
@@ -2729,10 +2736,23 @@ function makeMotes(o) {   // {x, z, r, y0, y1, H, gy, rock: {x, y, z, size}}
 /* ----- a room that fills while one reads (386): water wells up from the floor while the eyes rest on the piece, up to
    the line the book draws over it, which is above the eyes; looked away from, it drains. Under it the room goes blue
    and close, light moves over the walls and floor, bubbles rise from the drains; the words stay legible ----- */
+// the water drawn down a drain, as a bath's is: it turns round the drain the faster the nearer it comes, and comes in
+// along three arms that wind in to it (a free vortex over a sink: the square of the distance falls at a steady rate,
+// WHIRL_Q m²/s, and the angle grows by WHIRL_K for each e-fold it comes in); pale streaks run in along the arms.
+// (As big as the stream falling in at the other end of the room, at the author's word: a funnel .3 m across)
+const WHIRL_Q = .015 * RATE, WHIRL_K = 1.8, WHIRL_R = .15, WHIRL_M = 200;
+const WHIRL = `
+float whirl(vec2 v, float t, float px) {   // v: from the drain; px: the size of a pixel there (m)
+  float d = max(length(v), 1e-3), th = atan(v.y, v.x);
+  float arm = .5 + .5 * sin(3. * (th + ${WHIRL_K.toFixed(2)} * log(d)));
+  float dash = .5 + .5 * sin(${WHIRL_M.toFixed(1)} * d * d + t * ${(WHIRL_M * WHIRL_Q).toFixed(4)});
+  float aa = 1. - smoothstep(.35, 1.2, px * ${(3 * Math.hypot(1, WHIRL_K)).toFixed(3)} / d);
+  return smoothstep(.62, .95, arm) * smoothstep(.3, .9, dash) * aa;
+}`;
 function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empty), wells: [[x, z]]}
   const sp = o.sp, [x0, z0, x1, z1] = sp.r, top = o.top, W = x1 - x0, Dp = z1 - z0;
   // (o.full: it stands at its height from the first, and does not rise or drain; o.pour: [x, z] where a stream falls into
-  // it, o.drain: [x, z] over a drain it turns round and goes down)
+  // it, o.drain: [x, z] over a drain it turns round and goes down, by a funnel to the grate)
   const st = {level: o.full ? top : 0, away: 99, under: false, force: o.full ? top : null};
   if (!o.full) FX.tide = st;
   const U = {uT: FX.t, uLevel: {value: 0}, uAmt: {value: 0}, uRise: {value: 0}};
@@ -2742,10 +2762,11 @@ function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empt
   // the surface: from above, the water seen into and the room given back where one looks low across it; from below,
   // a moving bright ceiling, and past the angle where it lets no light through, a silver mirror
   const surf = new THREE.Mesh(new THREE.PlaneGeometry(W, Dp), new THREE.ShaderMaterial({
-    uniforms: {...U, uWells: WELLS, uPour: {value: new THREE.Vector2(...pour)}, uDrain: {value: new THREE.Vector2(...drain)}, uDeep: {value: C('#2a6a83')}, uShal: {value: C('#7fb9c9')}, uSky: {value: C(sp.th.ceil)}, uLit: {value: C('#e3f6fb')}, uMirror: {value: C('#b7cdd2')}},
+    uniforms: {...U, uWells: WELLS, uPour: {value: new THREE.Vector2(...pour)}, uDrain: {value: new THREE.Vector2(...drain)}, uHole: {value: o.drain ? WHIRL_R : 0}, uDeep: {value: C('#2a6a83')}, uShal: {value: C('#7fb9c9')}, uSky: {value: C(sp.th.ceil)}, uLit: {value: C('#e3f6fb')}, uMirror: {value: C('#b7cdd2')}},
     vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uT, uRise; uniform vec2 uWells[2], uPour, uDrain; uniform vec3 uDeep, uShal, uSky, uLit, uMirror; varying vec3 vW;
+    fragmentShader: `uniform float uT, uRise, uHole; uniform vec2 uWells[2], uPour, uDrain; uniform vec3 uDeep, uShal, uSky, uLit, uMirror; varying vec3 vW;
       ${GLSL_HASH}
+      ${WHIRL}
       vec2 slope(vec2 p) {
         float t = uT; vec2 s = vec2(0.);
         s += vec2(.9, .4) * cos(dot(p, vec2(.9, .4)) * 7. + t * 1.3);
@@ -2756,23 +2777,30 @@ function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empt
         for (int i = 0; i < 2; i++) { vec2 v = p - uWells[i]; float d = length(v) + 1e-3; s += v / d * sin(d * 26. - t * 5.) * exp(-d * 3.5) * .05 * uRise; }
         // rings running out from where the stream falls in
         { vec2 v = p - uPour; float d = length(v) + 1e-3; s += v / d * sin(d * 34. - t * 9.) * exp(-d * 1.6) * .07; }
-        // over the drain the water turns, round a small hollow
-        { vec2 v = p - uDrain; float d = length(v) + 1e-3; vec2 tg = vec2(-v.y, v.x) / d;
-          s += (v / d * .06 / (d * 8. + .4) + tg * sin(d * 40. - t * 6. + atan(v.y, v.x) * 3.) * .03) * exp(-d * 2.4); }
+        // round the drain the water leans down into the funnel and is creased along the arms it winds in by
+        if (uHole > 0.) { vec2 v = p - uDrain; float d = length(v) + 1e-3; vec2 tg = vec2(-v.y, v.x) / d;
+          float env = exp(-max(d - uHole, 0.) * 6.);
+          s += v / d * .03 / (d * 14. + .3) * env;
+          s += (tg + ${WHIRL_K.toFixed(2)} * v / d) * (3. / max(d, .1)) * cos(3. * (atan(v.y, v.x) + ${WHIRL_K.toFixed(2)} * log(d)))
+             * (.5 + .5 * sin(${WHIRL_M.toFixed(1)} * d * d + t * ${(WHIRL_M * WHIRL_Q).toFixed(4)})) * .003 * env; }
         return s;
       }
       void main() {
+        // (the funnel over the drain stands in the hole left here)
+        vec2 vd = vW.xz - uDrain; float dd = length(vd);
+        float wh = uHole > 0. ? whirl(vd, uT, length(fwidth(vW.xz))) * exp(-max(dd - uHole, 0.) * 7.) : 0.;
+        if (dd < uHole) discard;
         vec2 sl = slope(vW.xz); vec3 n = normalize(vec3(-sl.x, 1., -sl.y)), V = normalize(cameraPosition - vW);
         vec4 c;
         if (cameraPosition.y >= vW.y) {
           float k = clamp(dot(n, V), 0., 1.), F = .03 + .97 * pow(1. - k, 5.);
           float spec = pow(max(dot(reflect(-V, n), normalize(vec3(.25, 1., .35))), 0.), 90.) * .4;
           c = vec4(mix(mix(uShal, uDeep, .4), uSky, F) + spec, mix(.38, .86, F));
-          // white water where the stream strikes, broken up and moving out; the hollow over the drain a little darker
+          // white water where the stream strikes, broken up and moving out; round the drain, pale streaks running in
           vec2 vp = vW.xz - uPour; float dp = length(vp), ap = atan(vp.y, vp.x);
           float froth = exp(-dp * 9.) * (.55 + .45 * sin(ap * 7. + uT * 5. + h11(floor(uT * 9.)) * 6.)) + exp(-dp * 4.) * .35 * smoothstep(.5, 1., sin(dp * 30. - uT * 9.));
           c.rgb = mix(c.rgb, vec3(.95, .98, 1.), clamp(froth, 0., .85)); c.a = max(c.a, clamp(froth, 0., .9));
-          float dd = length(vW.xz - uDrain); c.rgb *= 1. - .35 * exp(-dd * 9.);
+          c.rgb = mix(c.rgb, vec3(.93, .97, 1.), wh * .5); c.a = max(c.a, wh * .75);
         } else {
           // outside the bright window overhead it gives back the water and the pale walls under it, broken by the waves
           float k = clamp(dot(-n, V), 0., 1.), win = smoothstep(.62, .74, k);
@@ -2785,6 +2813,7 @@ function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empt
       }`,
     side: THREE.DoubleSide, transparent: true, depthWrite: false}));
   surf.rotation.x = -Math.PI / 2; surf.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); surf.visible = false; surf.renderOrder = 2; scene.add(surf);
+  const whirled = o.drain ? makeWhirl({x: drain[0], z: drain[1], top, U: surf.material.uniforms, box: sp.r}) : [];
   // light moving over the floor and the three walls without doors, under the water only
   const lightMat = new THREE.ShaderMaterial({
     uniforms: U,
@@ -2896,6 +2925,7 @@ function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empt
     const L = st.level, on = L > .004;
     U.uLevel.value = L; U.uAmt.value = sstep(0, .2, L); U.uRise.value = clamp((L - before) / Math.max(dt, 1e-3) / (top / 16) * 1.5, 0, 1) * (L < top - .01 ? 1 : 0);
     surf.visible = on && L < full; bub.visible = on; surf.position.y = L;   // (full to the ceiling, it has no surface left)
+    for (const m of whirled) m.visible = surf.visible;
     for (const m of lit) m.visible = on;
     for (const m of held) { const hd = Math.min(L, m.userData.h); m.visible = on; m.scale.y = Math.max(hd, .001); m.position.y = hd / 2; m.material.uniforms.uH.value = Math.max(hd, .01); }
     const under = here && L > EYE + .005, amt = here ? sstep(EYE - .004, EYE + .03, L) : 0;
@@ -2906,6 +2936,77 @@ function makeTide(o) {   // {sp, id, top (m), rise, fall (s, to fill and to empt
     } else if (st.under) { scene.fog.color.copy(ROOM.c); scene.fog.density = ROOM.d; }   // out of the water through a door: clear at once
     st.under = under;
   });
+}
+
+// the funnel the water goes down by over a drain: a hollow turning in the surface, narrowing to a thread just over the
+// grate, streaked pale as it turns; and flecks on the water, carried round and in by the same flow and down the funnel.
+// (Built for a water standing at its height: the funnel's depth is the water's)
+function makeWhirl(o) {   // {x, z (the drain), top (the water's height), U (the surface's uniforms), box: [x0, z0, x1, z1] (the room)}
+  const R = WHIRL_R, top = o.top, CORE = .035, CC = CORE * CORE;
+  const f = r => 1 / (1 + r * r / CC), FR = f(R), DK = (top - .03) / (1 - FR), yOf = r => top - DK * (f(r) - FR);
+  const g = v => v.toFixed(5);
+  // the shape: deep and narrow, as the water's own turning makes it (its fall goes as 1 / (1 + r²/core²))
+  const pts = []; for (let i = 0; i <= 80; i++) { const r = .004 + (R - .004) * (i / 80) ** 2.2; pts.push(new THREE.Vector2(r, yOf(r))); }
+  const SHAPE = `
+    const float TOP = ${g(top)}, CC = ${g(CC)}, DK = ${g(DK)}, FR = ${g(FR)}, R = ${g(R)};
+    // (the thread at the bottom sways a little, round and round)
+    vec2 sway(float y, float t) { float lo = 1. - y / TOP; return vec2(cos(t * ${g(1.7 * RATE)}), sin(t * ${g(1.3 * RATE)} + 1.)) * .012 * lo * lo; }`;
+  const funnel = new THREE.Mesh(new THREE.LatheGeometry(pts, 96), new THREE.ShaderMaterial({
+    uniforms: {uT: o.U.uT, uDeep: o.U.uDeep, uShal: o.U.uShal, uSky: o.U.uSky},
+    vertexShader: `uniform float uT; varying vec3 vW; varying vec2 vP; ${SHAPE}
+      void main() { vec3 p = position; vP = p.xz; p.xz += sway(p.y, uT); vec4 w = modelMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uT; uniform vec3 uDeep, uShal, uSky; varying vec3 vW; varying vec2 vP; ${SHAPE} ${WHIRL}
+      void main() {
+        float r = max(length(vP), 1e-3), ff = 1. / (1. + r * r / CC), dy = DK * 2. * r / CC * ff * ff;
+        vec3 n = normalize(vec3(-vP.x / r * dy, 1., -vP.y / r * dy)), V = normalize(cameraPosition - vW);
+        if (dot(n, V) < 0.) n = -n;
+        float k = clamp(dot(n, V), 0., 1.), F = .03 + .97 * pow(1. - k, 5.);
+        float spec = pow(max(dot(reflect(-V, n), normalize(vec3(.25, 1., .35))), 0.), 60.) * .35;
+        // the air it holds open gives back the light as silver, more the deeper and narrower it goes; its walls
+        // streaked pale as they turn
+        float deep = clamp(1. - vW.y / TOP, 0., 1.);
+        vec3 c = mix(mix(uShal, uDeep, .4), uSky, F) + spec;
+        c = mix(c, vec3(.82, .9, .93), .7 * smoothstep(0., .45, deep));   // (none at the rim, where it meets the water)
+        float wh = whirl(vP, uT, length(fwidth(vP)));
+        c = mix(c, vec3(.95, .98, 1.), wh * .6);
+        gl_FragColor = vec4(c, max(mix(.38, .86, F), wh * .8));
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide, transparent: true, depthWrite: false}));
+  funnel.position.set(o.x, 0, o.z); funnel.renderOrder = 2; funnel.visible = false; scene.add(funnel);
+  // the flecks: each on a path of the flow that stays inside the room from where it starts to the funnel
+  const [bx0, bz0, bx1, bz1] = o.box, inRoom = (r, th) => { const x = o.x + r * Math.cos(th), z = o.z + r * Math.sin(th); return x > bx0 + .06 && x < bx1 - .06 && z > bz0 + .06 && z < bz1 - .06; };
+  const N = 60, rnd = seeded(6753), seed = [];
+  for (let tries = 0; seed.length < N * 3 && tries < 20000; tries++) {
+    const r0 = .13 + .37 * rnd() ** 1.6, th0 = rnd() * 6.2832;
+    let ok = true; for (let r = r0; r > .1 && ok; r -= .01) ok = inRoom(r, th0 - WHIRL_K * Math.log(r / r0));
+    if (ok) seed.push(th0, r0, rnd());
+  }
+  const n = seed.length / 3, fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); fg.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 3));
+  const flecks = new THREE.Points(fg, new THREE.ShaderMaterial({
+    uniforms: {uT: o.U.uT, uScale: {value: innerHeight * .5}},
+    vertexShader: `uniform float uT, uScale; attribute vec3 seed; varying float vA; ${SHAPE}
+      void main() {
+        float r0 = seed.y, life = r0 * r0 / ${g(WHIRL_Q)} + .5;   // (in to the drain, and a moment gone under it)
+        float tau = mod(uT + seed.z * 37., life);
+        float r = sqrt(max(r0 * r0 - ${g(WHIRL_Q)} * tau, 1.6e-5)), th = seed.x - ${g(WHIRL_K)} * log(r / r0);
+        float ff = 1. / (1. + r * r / CC), y = r < R ? TOP - DK * (ff - FR) : TOP, dy = r < R ? DK * 2. * r / CC * ff * ff : 0.;
+        vec3 nn = normalize(vec3(-cos(th) * dy, 1., -sin(th) * dy));
+        vec3 p = vec3(cos(th) * r, y, sin(th) * r) + nn * .006; p.xz += sway(p.y, uT);
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        vA = smoothstep(0., .6, tau) * smoothstep(.006, .03, r);
+        gl_PointSize = (.008 + .006 * fract(seed.z * 7.)) * uScale / -mv.z; gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - .5);
+        gl_FragColor = vec4(vec3(.95, .98, 1.), smoothstep(.5, .3, d) * vA * .85);
+      }`,
+    transparent: true, depthWrite: false}));
+  flecks.position.set(o.x, 0, o.z); flecks.frustumCulled = false; flecks.renderOrder = 3; flecks.visible = false; scene.add(flecks);
+  addEventListener('resize', () => { flecks.material.uniforms.uScale.value = innerHeight * .5; });
+  return [funnel, flecks];
 }
 
 /* ----- things the pieces name, set by their words: a pen put down (220), a television laid on its face (488),
@@ -4394,6 +4495,622 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, from (the room it 
   return {surf, top};
 }
 
+/* ----- 642 (at the author's word): read up close for a while, and the building goes, unseen. Turned round, one stands in
+   a wide field, a house of two floors standing alone before one; turned back, where the words were is field too, and a
+   hole in the ground; down the hole, one is back where one stood, before the words. Once in a visit.
+   The field is a scene of its own, drawn in place of the building's (FX.render); while it is there one walks by its
+   ground (FX.walkIn), is in none of the building's rooms, and picks only what is in it (FX.pickPool). The building is
+   left as it is.
+   Each change is made only where it cannot be seen. At the first, what was in view stays: the building is still drawn
+   inside the view as it was at that moment (clipped to it), and only outside it is there field; so nothing on the screen
+   changes. Once that is all out of sight, the building is gone, and the hole is where the words were. Taken elsewhere
+   meanwhile (the plan, the list), the field ends there ----- */
+const VNOISE = `
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  float a = h11(dot(i, vec2(1., 157.))), b = h11(dot(i + vec2(1., 0.), vec2(1., 157.)));
+  float c = h11(dot(i + vec2(0., 1.), vec2(1., 157.))), d = h11(dot(i + vec2(1., 1.), vec2(1., 157.)));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }`;
+// the field's light: one sun, a pale sky. What the house keeps from it is worked out once, when the field is first needed:
+// a map of what the sun sees (for shade) and one from straight above (for what is roofed over), both read by the house,
+// the ground and the grass alike
+const FIELD_LIGHT = `
+precision highp sampler2DShadow; precision highp sampler2D;
+uniform sampler2DShadow uSunMap; uniform sampler2D uCover; uniform mat4 uSunM, uCoverM;
+uniform vec3 uSunDir, uSunCol, uSkyCol, uGndCol; uniform float uSunTx, uTopY, uCN, uCF, uLit;
+float sunVis(vec3 w, vec3 n) {   // (soft at its edges)
+  if (uLit < .5) return 1.;
+  vec3 c = (uSunM * vec4(w + n * .03, 1.)).xyz;
+  if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
+  float r = c.z - .0003, s = 0.;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(uSunMap, vec3(c.xy + vec2(float(i), float(j)) * uSunTx * 1.5, r));
+  return s / 9.;
+}
+float sunVis1(vec3 w) {
+  if (uLit < .5) return 1.;
+  vec3 c = (uSunM * vec4(w, 1.)).xyz;
+  if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
+  return texture(uSunMap, vec3(c.xy, c.z - .0006));
+}
+float skyVis(vec3 w, vec3 n) {   // how much of the sky a point sees, by what is over it near by (eaves, the porch roof)
+  if (uLit < .5) return 1.;
+  vec2 p = w.xz + n.xz * .2; float occ = 0.;
+  for (int i = 0; i < 9; i++) {
+    float a = float(i) * 2.39996, r = i == 0 ? .12 : (i < 5 ? .55 : 1.25);
+    vec4 s = uCoverM * vec4(p.x + cos(a) * r, 0., p.y + sin(a) * r, 1.);
+    if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) continue;
+    float dh = uTopY - (uCN + texture(uCover, s.xy).r * (uCF - uCN)) - w.y;
+    if (dh > .05) occ += dh / sqrt(dh * dh + r * r);
+  }
+  return 1. - .8 * occ / 9.;
+}
+vec3 shadeK() { return uSkyCol / (uSunCol * max(uSunDir.y, .2) + uSkyCol); }   // (what shade leaves of the light on open ground)`;
+
+/* the house in the field (642), after the photograph the author gave: a cabin of hewn logs laid in courses with pale
+   chinking between, their ends crossing at the corners; gables of boards and battens with a loft window, the second
+   floor; a roof of rusted corrugated iron that breaks to a gentler slope over a porch the length of the house, on posts
+   with knee braces, the rafters showing; a green plank door and small windows, a lamp lit inside; a chair, a barrel,
+   split wood by the porch. One mesh, its surfaces drawn on the graphics card (no pictures loaded), lit by the field's sun.
+   Local: x along the ridge, z out through the porch, y up from the ground */
+function makeCabin(U) {
+  const pos = [], nor = [], kin = [], col = [], uvs = [], sed = [], tc = new THREE.Color(), rnd = seeded(6421);
+  let fr = {x: 0, y: 0, z: 0, c: 1, s: 0};   // the frame things are put in: turned about y, then moved
+  const frame = (x, y, z, r, fn) => { const k = fr; fr = {x, y, z, c: Math.cos(r), s: Math.sin(r)}; fn(); fr = k; };
+  const put = p => [fr.x + p[0] * fr.c + p[2] * fr.s, fr.y + p[1], fr.z - p[0] * fr.s + p[2] * fr.c];
+  const turn = n => [n[0] * fr.c + n[2] * fr.s, n[1], -n[0] * fr.s + n[2] * fr.c];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  // a triangle (its corners' normals and uv), wound to face the way its normals do
+  const tri = (p, n, uv, k, c, s) => {
+    const o = dot(cross(sub(p[1], p[0]), sub(p[2], p[0])), add3(add3(n[0], n[1]), n[2])) < 0 ? [0, 2, 1] : [0, 1, 2];
+    tc.set(c);
+    for (const i of o) { pos.push(...put(p[i])); nor.push(...turn(n[i])); uvs.push(uv[i][0], uv[i][1]); kin.push(k); col.push(tc.r, tc.g, tc.b); sed.push(s); }
+  };
+  const poly = (p, n, uvf, k, c, s) => { for (let i = 1; i < p.length - 1; i++) tri([p[0], p[i], p[i + 1]], [n, n, n], [uvf(p[0]), uvf(p[i]), uvf(p[i + 1])], k, c, s); };
+  // a length of something: its section (points round, in the plane of e2, e3) carried from o along e1; its ends capped
+  const prism = (o, e1, e2, e3, len, sec, smooth, k, c, s, capK = k, capC = c, ends = 3) => {
+    const at = (t, a, b) => [o[0] + e1[0] * t + e2[0] * a + e3[0] * b, o[1] + e1[1] * t + e2[1] * a + e3[1] * b, o[2] + e1[2] * t + e2[2] * a + e3[2] * b];
+    const W = q => [e2[0] * q[0] + e3[0] * q[1], e2[1] * q[0] + e3[1] * q[1], e2[2] * q[0] + e3[2] * q[1]];
+    const m = sec.length, sn = [], cn = [];
+    for (let i = 0; i < m; i++) {
+      const [a0, b0] = sec[i], [a1, b1] = sec[(i + 1) % m]; let q = [b1 - b0, a0 - a1]; const l = Math.hypot(q[0], q[1]) || 1; q = [q[0] / l, q[1] / l];
+      if (q[0] * (a0 + a1) + q[1] * (b0 + b1) < 0) q = [-q[0], -q[1]];
+      sn.push(q);
+    }
+    for (let i = 0; i < m; i++) { const p = sn[(i + m - 1) % m], q = sn[i], l = Math.hypot(p[0] + q[0], p[1] + q[1]) || 1; cn.push([(p[0] + q[0]) / l, (p[1] + q[1]) / l]); }
+    const u0 = (s * 7.31) % 3; let per = 0;
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, el = Math.hypot(sec[j][0] - sec[i][0], sec[j][1] - sec[i][1]);
+      const n0 = W(smooth ? cn[i] : sn[i]), n1 = W(smooth ? cn[j] : sn[i]);
+      const A = at(0, ...sec[i]), B = at(0, ...sec[j]), Cc = at(len, ...sec[j]), D = at(len, ...sec[i]);
+      tri([A, D, Cc], [n0, n0, n1], [[u0, per], [u0 + len, per], [u0 + len, per + el]], k, c, s);
+      tri([A, Cc, B], [n0, n1, n1], [[u0, per], [u0 + len, per + el], [u0, per + el]], k, c, s);
+      per += el;
+    }
+    for (const [t, sg, bit] of [[0, -1, 1], [len, 1, 2]]) if (ends & bit) {
+      const ne = [e1[0] * sg, e1[1] * sg, e1[2] * sg];
+      for (let i = 1; i < m - 1; i++) tri([at(t, ...sec[0]), at(t, ...sec[i]), at(t, ...sec[i + 1])], [ne, ne, ne], [sec[0], sec[i], sec[i + 1]], capK, capC, s);
+    }
+  };
+  const rect = (w, h) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+  const WOOD = k => k === 1 || k === 10;
+  const box = (x0, x1, y0, y1, z0, z1, k, c, s = rnd(), along, capC) => {
+    const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+    const ax = along || (sx >= sy && sx >= sz ? 'x' : sy >= sz ? 'y' : 'z'), ck = WOOD(k) ? 2 : k, cc = capC || c;
+    if (ax === 'x') prism([x0, cy, cz], [1, 0, 0], [0, 0, 1], [0, 1, 0], sx, rect(sz, sy), false, k, c, s, ck, cc);
+    else if (ax === 'y') prism([cx, y0, cz], [0, 1, 0], [1, 0, 0], [0, 0, 1], sy, rect(sx, sz), false, k, c, s, ck, cc);
+    else prism([cx, cy, z0], [0, 0, 1], [1, 0, 0], [0, 1, 0], sz, rect(sx, sy), false, k, c, s, ck, cc);
+  };
+  const beam = (a, b, w, h, up, k, c, s = rnd()) => {
+    const d = sub(b, a), e1 = unit(d), e2 = unit(cross(up, e1)), e3 = cross(e1, e2);
+    prism(a, e1, e2, e3, Math.hypot(d[0], d[1], d[2]), rect(w, h), false, k, c, s, WOOD(k) ? 2 : k, c);
+  };
+  // a sheet with a thickness: its top corners (a, b along the upper edge, then c, d), the top of one kind, beneath another
+  const slab = (a, b, c, d, th, kT, cT, kB, cB, kE, cE, s = rnd()) => {
+    let n = unit(cross(sub(b, a), sub(d, a))); if (n[1] < 0) n = n.map(v => -v);
+    const e = unit(sub(b, a)), sd = unit(sub(d, a)), uvf = p => [dot(sub(p, a), e), dot(sub(p, a), sd)];
+    const top = [a, b, c, d], bot = top.map(p => [p[0] - n[0] * th, p[1] - n[1] * th, p[2] - n[2] * th]);
+    const mid = [0, 1, 2].map(i => (a[i] + b[i] + c[i] + d[i]) / 4);
+    poly(top, n, uvf, kT, cT, s); poly(bot, n.map(v => -v), uvf, kB, cB, s);
+    for (let i = 0; i < 4; i++) {
+      const p = top[i], q = top[(i + 1) % 4], t = unit(sub(q, p)); let en = unit(cross(t, n));
+      if (dot(en, sub(p, mid)) < 0) en = en.map(v => -v);
+      poly([p, q, bot[(i + 1) % 4], bot[i]], en, x => [dot(sub(x, p), t), dot(sub(x, p), n)], kE, cE, s);
+    }
+  };
+  // a stone: a ball, knocked about
+  const ico = new THREE.IcosahedronGeometry(1, 2).attributes.position;
+  const rock = (cx, cy, cz, sx, sy, sz, c = '#8f8c86') => {
+    const sd = rnd() * 100, f = v => { const h = Math.sin(Math.round(v[0] * 97) * 12.99 + Math.round(v[1] * 97) * 78.23 + Math.round(v[2] * 97) * 37.72 + sd) * 43758.5; return 1 + .16 * (h - Math.floor(h) - .5); };
+    for (let i = 0; i < ico.count; i += 3) {
+      const v3 = [0, 1, 2].map(t => [ico.getX(i + t), ico.getY(i + t), ico.getZ(i + t)]);
+      const p = v3.map(v => { const k = f(v); return [cx + v[0] * sx * k, cy + v[1] * sy * k, cz + v[2] * sz * k]; });
+      tri(p, v3.map(v => unit([v[0] / sx, v[1] / sy, v[2] / sz])), [[0, 0], [1, 0], [0, 1]], 8, c, sd);   // (rounded, as worn stone is)
+    }
+  };
+  // round, turned about the upright: a profile of [r, y] from the bottom up
+  const lathe = (cx, cy, cz, prof, segs, k, c, s, vk = 1) => {
+    for (let i = 0; i < segs; i++) {
+      const a0 = i / segs * 6.2832, a1 = (i + 1) / segs * 6.2832;
+      for (let j = 0; j < prof.length - 1; j++) {
+        const [r0, y0] = prof[j], [r1, y1] = prof[j + 1], l = Math.hypot(r1 - r0, y1 - y0), nr = (y1 - y0) / l, ny = -(r1 - r0) / l;
+        const P = (a, r, y) => [cx + Math.cos(a) * r, cy + y, cz + Math.sin(a) * r], Nn = a => [Math.cos(a) * nr, ny, Math.sin(a) * nr];
+        tri([P(a0, r0, y0), P(a1, r0, y0), P(a1, r1, y1)], [Nn(a0), Nn(a1), Nn(a1)], [[y0, a0 * vk], [y0, a1 * vk], [y1, a1 * vk]], k, c, s);
+        tri([P(a0, r0, y0), P(a1, r1, y1), P(a0, r1, y1)], [Nn(a0), Nn(a1), Nn(a0)], [[y0, a0 * vk], [y1, a1 * vk], [y1, a0 * vk]], k, c, s);
+      }
+    }
+  };
+
+  // its measures: the log walls, the roof's slopes, the porch
+  const HX = 4, HZ = 2.8, WT = .24, SY = .38, CH = .27, LH = .225, NC = 12, EY = SY + NC * CH, EXT = .2;
+  const PITCH = .9, RT = 3.86, RIDGE = RT + HZ * PITCH, PP = .2493, OV = .45, BACK = .45, PZ = 5.55;
+  const roofAt = z => z <= HZ ? RIDGE - Math.abs(z) * PITCH : RT - (z - HZ) * PP;   // the top of the roof over a point
+  const LOGS = ['#94785c', '#8a6f55', '#9e8366', '#86694f', '#a08a70', '#7f6750'], CHINK = '#d2cab8', ENDS = '#7d6650';
+  const BOARD = '#8f8579', BATTEN = '#857b6f', TIMBER = '#8c7d6a', DECK = '#83776a', RUST = '#8f4f35', UNDER = '#6a5f52';
+  const GREEN = '#5d8a77', SASH = '#3e3a33', STONE = '#8f8c86', IRON = '#2b2927';
+
+  // the four log walls, each in a frame of its own: along it a (local x), out of the house local z; the openings in it
+  const W4 = [
+    {r: 0, at: HZ - WT / 2, half: HX, xw: true, holes: [{a0: -.55, a1: .45, y0: SY + CH, y1: SY + 9 * CH, door: true}, {a0: -2.75, a1: -1.85, y0: SY + 4 * CH, y1: SY + 8 * CH}, {a0: 1.35, a1: 2.25, y0: SY + 4 * CH, y1: SY + 8 * CH}]},
+    {r: Math.PI, at: HZ - WT / 2, half: HX, xw: true, holes: [{a0: .7, a1: 1.6, y0: SY + 4 * CH, y1: SY + 8 * CH}]},
+    {r: -Math.PI / 2, at: HX - WT / 2, half: HZ, xw: false, holes: []},
+    {r: Math.PI / 2, at: HX - WT / 2, half: HZ, xw: false, holes: [{a0: -.2, a1: .7, y0: SY + 4 * CH, y1: SY + 8 * CH}]},
+  ];
+  const cutAround = (s0, s1, y0, y1, holes) => {   // what of [s0, s1] is left between the openings that reach into [y0, y1]
+    let seg = [[s0, s1]];
+    for (const h of holes) if (h.y0 < y1 - .01 && h.y1 > y0 + .01) seg = seg.flatMap(([p, q]) => (h.a1 <= p || h.a0 >= q) ? [[p, q]] : [[p, h.a0], [h.a1, q]].filter(([u, v]) => v - u > .04));
+    return seg;
+  };
+  for (const w of W4) frame(0, 0, 0, w.r, () => {
+    for (let k = 0; k < NC; k++) {
+      const y0 = SY + k * CH, ext = w.xw === (k % 2 === 0) ? EXT : 0, hh = LH / 2;
+      for (const [p, q] of cutAround(-w.half - ext, w.half + ext, y0, y0 + LH, w.holes)) {
+        const j = () => (rnd() - .5) * .022, d = WT / 2 + j(), top = j() * .3;   // (hewn: flattish faces, rounded edges)
+        const sec = Array.from({length: 12}, (_, i) => { const a = (i + .5) / 12 * 6.2832, ca = Math.cos(a), sa = Math.sin(a); return [d * Math.sign(ca) * Math.abs(ca) ** .55, hh * Math.sign(sa) * Math.abs(sa) ** .55 + (sa > 0 ? top : 0)]; });
+        prism([p, y0 + hh, w.at], [1, 0, 0], [0, 0, 1], [0, 1, 0], q - p, sec, true, 1, LOGS[Math.floor(rnd() * LOGS.length)], rnd(), 2, ENDS);
+      }
+      if (k < NC - 1) for (const [p, q] of cutAround(-w.half + .02, w.half - .02, y0 + LH, y0 + CH, w.holes))
+        box(p, q, y0 + LH - .012, y0 + CH + .012, w.at - WT / 2 + .045, w.at + WT / 2 - .045, 3, CHINK, rnd(), 'x');
+    }
+    box(-w.half + .02, w.half - .02, -.06, SY, w.at - WT / 2 + .03, w.at + WT / 2 - .03, 8, STONE, rnd(), 'x');   // stones under the sill
+    // round each opening: boards on the face; in it a door of planks, or a window
+    const oz = w.at + WT / 2, mid = w.at;
+    for (const h of w.holes) {
+      const {a0, a1, y0, y1} = h;
+      for (const [p, q] of [[a0 - .12, a0], [a1, a1 + .12]]) box(p, q, y0 - (h.door ? 0 : .07), y1 + .02, oz - .01, oz + .035, 10, TIMBER, rnd(), 'y');
+      box(a0 - .14, a1 + .14, y1, y1 + .15, oz - .01, oz + .04, 10, TIMBER, rnd(), 'x');
+      if (h.door) {
+        const pw = (a1 - a0) / 6;
+        for (let i = 0; i < 6; i++) box(a0 + i * pw + .004, a0 + (i + 1) * pw - .004, y0 + .01, y1 - .01, mid - .02, mid + .035, 9, GREEN, rnd(), 'y');
+        box(a0, a1, y0 - .04, y0 + .01, mid - .1, oz + .02, 10, DECK, rnd(), 'x');                 // the threshold
+        box(a1 - .2, a1 - .16, 1.5, 1.64, mid + .035, mid + .06, 11, IRON, 0, 'y');                 // the latch
+        box(a1 - .3, a1 - .12, 1.6, 1.62, mid + .035, mid + .05, 11, IRON, 0, 'x');
+      } else {
+        box(a0 - .16, a1 + .16, y0 - .07, y0, oz - .1, oz + .07, 10, TIMBER, rnd(), 'x');          // the sill
+        const gz = mid + .03, fw = .055, am = (a0 + a1) / 2;
+        box(a0, a1, y0, y0 + fw, gz - .03, gz + .02, 0, SASH, 0, 'x'); box(a0, a1, y1 - fw, y1, gz - .03, gz + .02, 0, SASH, 0, 'x');
+        box(a0, a0 + fw, y0, y1, gz - .03, gz + .02, 0, SASH, 0, 'y'); box(a1 - fw, a1, y0, y1, gz - .03, gz + .02, 0, SASH, 0, 'y');
+        box(am - .016, am + .016, y0, y1, gz - .014, gz + .012, 0, SASH, 0, 'y');
+        for (const f of [1 / 3, 2 / 3]) { const yy = y0 + (y1 - y0) * f; box(a0, a1, yy - .016, yy + .016, gz - .014, gz + .012, 0, SASH, 0, 'x'); }
+        poly([[a0, y0, gz], [a1, y0, gz], [a1, y1, gz], [a0, y1, gz]], [0, 0, 1], p => [(p[0] - am) / (a1 - a0) * 2, (p[1] - (y0 + y1) / 2) / (y1 - y0) * 2], 6, '#000000', rnd());
+      }
+    }
+  });
+  // the gables: boards and battens above the logs, up under the roof; a loft window high in each
+  const under = a => RIDGE - .16 - Math.abs(a) * PITCH;
+  for (const r of [-Math.PI / 2, Math.PI / 2]) frame(0, 0, 0, r, () => {
+    const gz = HX - .03, wa0 = -.42, wa1 = .42, wy0 = 4.3, wy1 = 5.22;
+    poly([[-HZ, EY - .02, gz], [HZ, EY - .02, gz], [HZ, under(HZ), gz], [0, under(0), gz], [-HZ, under(-HZ), gz]], [0, 0, 1], p => [p[1], p[0]], 4, BOARD, rnd());
+    for (let a = -2.66; a <= 2.67; a += .296) {
+      const top = under(a) - .03; if (top < EY + .1) continue;
+      const spans = a > wa0 - .17 && a < wa1 + .17 ? [[EY, wy0 - .08], [wy1 + .16, top]] : [[EY, top]];
+      for (const [y0, y1] of spans) if (y1 - y0 > .08) box(a - .032, a + .032, y0, y1, gz, gz + .028, 10, BATTEN, rnd(), 'y');
+    }
+    const oz = gz + .028;
+    for (const [p, q] of [[wa0 - .12, wa0], [wa1, wa1 + .12]]) box(p, q, wy0 - .02, wy1 + .02, gz, oz + .02, 10, TIMBER, rnd(), 'y');
+    box(wa0 - .14, wa1 + .14, wy1, wy1 + .14, gz, oz + .025, 10, TIMBER, rnd(), 'x');
+    box(wa0 - .15, wa1 + .15, wy0 - .07, wy0, gz, oz + .06, 10, TIMBER, rnd(), 'x');
+    const g2 = gz + .016, am = (wa0 + wa1) / 2, ym = (wy0 + wy1) / 2;
+    for (const [x0, x1, y0, y1] of [[wa0, wa1, wy0, wy0 + .05], [wa0, wa1, wy1 - .05, wy1], [wa0, wa0 + .05, wy0, wy1], [wa1 - .05, wa1, wy0, wy1], [am - .016, am + .016, wy0, wy1], [wa0, wa1, ym - .016, ym + .016]])
+      box(x0, x1, y0, y1, g2 - .006, g2 + .03, 0, SASH, 0);
+    poly([[wa0, wy0, g2], [wa1, wy0, g2], [wa1, wy1, g2], [wa0, wy1, g2]], [0, 0, 1], p => [(p[0] - am) / (wa1 - wa0) * 2, (p[1] - ym) / (wy1 - wy0) * 2], 6, '#000000', rnd());
+  });
+  // the roof: iron on top, boards beneath; steep over the house, gentler over the porch; a cap along the ridge
+  const X = HX + OV, BZ0 = -HZ - BACK;
+  slab([-X, RIDGE, 0], [X, RIDGE, 0], [X, RT, HZ], [-X, RT, HZ], .12, 5, RUST, 4, UNDER, 5, '#5a3a2c');
+  slab([X, RIDGE, 0], [-X, RIDGE, 0], [-X, roofAt(BZ0), BZ0], [X, roofAt(BZ0), BZ0], .12, 5, RUST, 4, UNDER, 5, '#5a3a2c');
+  slab([-X, RT, HZ], [X, RT, HZ], [X, roofAt(PZ), PZ], [-X, roofAt(PZ), PZ], .05, 5, RUST, 4, UNDER, 5, '#5a3a2c');
+  for (const sg of [1, -1]) slab([-X - .02, RIDGE + .035, 0], [X + .02, RIDGE + .035, 0], [X + .02, RIDGE + .035 - .18, .2 * sg], [-X - .02, RIDGE + .035 - .18, .2 * sg], .02, 5, '#6c4434', 5, '#5a3a2c', 5, '#5a3a2c');
+  // boards along the rakes, under the iron's edge, and along the porch's front
+  for (const sx of [-1, 1]) {
+    const x = sx * (X - .025);
+    for (const [z0, z1] of [[BZ0, 0], [0, HZ], [HZ, PZ]]) beam([x, roofAt(z0) - .13, z0], [x, roofAt(z1) - .13, z1], .2, .045, [1, 0, 0], 10, TIMBER);
+  }
+  box(-X, X, roofAt(PZ) - .23, roofAt(PZ) - .04, PZ - .05, PZ - .005, 10, TIMBER, rnd(), 'x');
+  // the porch: a deck of planks on a heavy rim and stones; posts, a beam, braces; the rafters under its roof
+  const DY = .58, PD1 = 5.3, PX = HX + .05, PU = z => roofAt(z) - .05 / Math.cos(Math.atan(PP));
+  for (let z = HZ + .005; z < PD1 - .05; z += .145) box(-PX + (rnd() - .5) * .05, PX + (rnd() - .5) * .05, DY - .045, DY, z, Math.min(PD1 - .01, z + .135), 10, DECK, rnd(), 'x');
+  box(-PX - .05, PX + .05, .24, DY - .045, PD1 - .24, PD1, 10, TIMBER, rnd(), 'x');
+  for (const sx of [-1, 1]) box(sx * PX - .1, sx * PX + .1, .28, DY - .045, HZ, PD1 - .24, 10, TIMBER, rnd(), 'z');
+  const BZ = 5, BT = PU(BZ) - .15, BB = BT - .25;
+  for (const x of [-3.85, 0, 3.85]) box(x - .115, x + .115, DY, BB, BZ - .115, BZ + .115, 10, TIMBER, rnd(), 'y');
+  box(-HX - .3, HX + .3, BB, BT, BZ - .13, BZ + .13, 10, TIMBER, rnd(), 'x');
+  for (const [x, sg] of [[-3.85, 1], [0, -1], [0, 1], [3.85, -1]]) beam([x + sg * .1, BB - .62, BZ], [x + sg * .72, BB + .02, BZ], .11, .11, [0, 0, 1], 10, TIMBER);
+  for (let x = -HX - .3; x <= HX + .31; x += .6) beam([x, PU(HZ) - .075, HZ - .05], [x, PU(PZ - .05) - .075, PZ - .05], .15, .075, [1, 0, 0], 10, '#7d7060');
+  for (const x of [-3.9, -1.3, 1.3, 3.9]) rock(x, .1, PD1 - .12, .3, .2, .28);
+  for (const [x, z] of [[-HX, -HZ], [HX, -HZ], [-HX, HZ], [HX, HZ], [0, -HZ], [-HX, 0], [HX, 0]]) rock(x - Math.sign(x) * .08, .1, z - Math.sign(z) * .08, .3, .22, .3);
+  rock(-.05, .05, PD1 + .34, .52, .17, .32);   // a flat stone for a step
+  // a chair by the right window, a barrel beside it, split wood stacked off the porch's end
+  frame(1.75, DY, 3.45, -.3, () => {
+    const c = '#9b8c78';
+    for (const [x, z] of [[-.2, -.18], [.2, -.18], [-.2, .2], [.2, .2]]) box(x - .022, x + .022, 0, .44, z - .022, z + .022, 10, c, rnd(), 'y');
+    box(-.24, .24, .44, .48, -.22, .24, 10, c, rnd(), 'x');
+    for (const x of [-.2, .2]) box(x - .022, x + .022, .48, 1, -.22, -.175, 10, c, rnd(), 'y');
+    for (const y of [.64, .78, .92]) box(-.2, .2, y - .03, y + .03, -.215, -.185, 10, c, rnd(), 'x');
+  });
+  lathe(2.65, DY, 3.3, [[.25, 0], [.28, .14], [.3, .41], [.28, .68], [.25, .82]], 22, 4, '#7c6a55', rnd(), .56);
+  for (const [y0, y1, r] of [[.12, .17, .286], [.385, .435, .306], [.65, .7, .286]]) lathe(2.65, DY, 3.3, [[r, y0], [r, y1]], 22, 11, IRON, 0);
+  poly(Array.from({length: 22}, (_, i) => [2.65 + Math.cos(i / 22 * 6.2832) * .25, DY + .82, 3.3 + Math.sin(i / 22 * 6.2832) * .25]), [0, 1, 0], p => [p[0], p[2]], 10, '#7c6a55', rnd());
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 5 - row; i++) {
+    const r = .075 + rnd() * .02, sec = Array.from({length: 9}, (_, q) => { const a = q / 9 * 6.2832, rr = r * (1 + (rnd() - .5) * .14); return [Math.cos(a) * rr, Math.sin(a) * rr]; });
+    prism([4.42 + (i + row * .5) * .19, .085 + row * .155, 4.3 + (rnd() - .5) * .08], [0, 0, 1], [1, 0, 0], [0, 1, 0], .5 + (rnd() - .5) * .08, sec, true, 1, '#6a5b4b', rnd(), 2, '#b59a74');
+  }
+
+  const g = new THREE.BufferGeometry(), A = (nm, a, d) => g.setAttribute(nm, new THREE.Float32BufferAttribute(a, d));
+  A('position', pos, 3); A('normal', nor, 3); A('aK', kin, 1); A('aC', col, 3); A('aUV', uvs, 2); A('aS', sed, 1);
+  g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({uniforms: U, side: THREE.DoubleSide,
+    vertexShader: `attribute float aK, aS; attribute vec3 aC; attribute vec2 aUV; varying float vK, vS; varying vec3 vC, vW, vN; varying vec2 vUV;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+        vK = aK; vS = aS; vC = aC; vUV = aUV; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uFogD; uniform vec3 uFog, uHz, uTop; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE}
+      varying float vK, vS; varying vec3 vC, vW, vN; varying vec2 vUV;
+      float fade(float f) { return 1. - smoothstep(.3, .9, f); }   // (fine detail let go where it would shimmer)
+      float grain(vec2 uv, float s) { return (vn(vec2(uv.x * .4, uv.y * 7.) + s * 17.) - .5) * .6 + (vn(vec2(uv.x * 2.5, uv.y * 55.) + s * 31.) - .5) * .45 * fade(fwidth(uv.y) * 55.); }
+      vec3 skyAt(vec3 r) { return r.y < 0. ? uGndCol * 1.4 : mix(uHz, uTop, pow(smoothstep(0., .6, r.y), .8)); }
+      void main() {
+        float k = floor(vK + .5), s = vS, shine = 0.; vec2 uv = vUV; vec3 c = vC;
+        vec3 N = normalize(vN) * (gl_FrontFacing ? 1. : -1.), V = normalize(vW - cameraPosition);
+        if (k == 1. || k == 10.) {         // hewn wood: grain along it, greyed by weather in places, a check here and there
+          c *= 1. + grain(uv, s) * .55;
+          c = mix(c, c.ggg * vec3(.98, 1., 1.04) * 1.08, smoothstep(.35, .85, vn(uv * vec2(.5, 6.) + s * 5.)) * .5);
+          float cv = .1 + .5 * h11(s * 13.1) + .012 * sin(uv.x * 2.3 + s * 9.);
+          c *= 1. - .7 * smoothstep(.006, 0., abs(uv.y - cv)) * step(.45, vn(vec2(uv.x * .7, s * 7.))) * fade(fwidth(uv.y) * 110.);
+        } else if (k == 2.) {              // end grain: rings, darker to the rim
+          float r = length(uv);
+          c *= .8 + .26 * (.5 + .5 * sin(r * 170. + vn(uv * 16. + s * 9.) * 5.)) * fade(fwidth(r) * 27.);
+          c *= mix(1.05, .6, smoothstep(.04, .14, r));
+        } else if (k == 3.) {              // chinking
+          c *= .86 + .28 * vn(uv * vec2(14., 40.) + s * 3.);
+        } else if (k == 4.) {              // boards side by side, each its own tone, dark between; weather running down
+          float b = floor(uv.y / .22), f = fract(uv.y / .22);
+          c *= (.84 + .3 * h11(b * 3.7 + s * 11.)) * (1. + grain(uv, s + b) * .5);
+          c *= mix(1., smoothstep(0., .04, f) * smoothstep(1., .96, f) * .65 + .35, fade(fwidth(uv.y / .22) * 14.));
+          c *= 1. - .22 * smoothstep(.5, .9, vn(vec2(uv.y * 9., uv.x * .5) + s));
+        } else if (k == 5.) {              // corrugated iron, rusted: ridges across, rust running down, bare grey in places
+          float ph = uv.x / .076, aa = fade(fwidth(ph) * 1.3);
+          vec3 dpx = dFdx(vW), dpy = dFdy(vW); vec2 dux = dFdx(uv), duy = dFdy(uv);
+          vec3 T = (dpx * duy.y - dpy * dux.y) * sign(dux.x * duy.y - dux.y * duy.x);
+          T -= N * dot(N, T); T *= inversesqrt(max(dot(T, T), 1e-12));
+          N = normalize(N - T * .6 * cos(ph * 6.2832) * aa);
+          c = mix(c * .6, c * 1.3, vn(vec2(uv.x * 4.5, uv.y * .55) + s * 3.));
+          c = mix(c, vec3(.17, .165, .17), smoothstep(.55, .85, vn(uv * vec2(.7, .3) + 7.)) * .5);
+          c *= .9 + .2 * h11(floor(uv.x / .84) * 5.1 + s);
+          shine = .5;
+        } else if (k == 8.) {              // stone, a little lichen
+          vec3 q = vW * 3.;
+          c *= .72 + .4 * vn(q.xz + q.y * 1.7) + .2 * vn(q.xz * 3.1 - q.y * 2.3);
+          c = mix(c, vec3(.16, .17, .09), smoothstep(.66, .8, vn(q.xz * 1.3 + q.y + 4.)) * .45);
+        } else if (k == 9.) {              // paint over planks, worn through in places
+          c *= .92 + .12 * h11(s * 9.);
+          c = mix(c, vec3(.2, .16, .12), smoothstep(.66, .74, vn(uv * vec2(7., 26.) + s * 9.) * .7 + vn(uv * vec2(1.5, 5.) + s * 3.) * .3) * .7);
+        } else if (k == 11.) shine = .25;
+        float sv = sunVis(vW, N), kv = skyVis(vW, N), nl = max(dot(N, uSunDir), 0.);
+        vec3 lit = uSunCol * nl * sv + uSkyCol * (.62 + .38 * N.y) * kv + uGndCol * (.5 - .5 * N.y) * (.45 + .55 * kv);
+        vec3 col = c * lit * (.74 + .26 * smoothstep(-.02, .45, vW.y));
+        if (k == 6.) {                     // glass: the sky in it, and behind it a room with a lamp lit
+          vec3 R = reflect(V, N); float fr = .05 + .95 * pow(1. - max(dot(-V, N), 0.), 5.);
+          vec2 q = uv * vec2(1.1, 1.3); float lamp = exp(-dot(q, q) * 1.3);   // (uv: -1 to 1 across the window)
+          vec3 room = vec3(.01, .009, .007) + vec3(1., .6, .3) * (.025 + (.06 + .09 * h11(s * 7.3)) * lamp);
+          col = mix(room, skyAt(R) * (.3 + .7 * kv) * mix(.65, 1., smoothstep(-1., 1., uv.y)), min(1., fr + .1));
+        }
+        if (shine > 0.) { vec3 R = reflect(V, N); col += skyAt(R) * kv * shine * (.06 + .5 * pow(1. - max(dot(-V, N), 0.), 4.)); }
+        float d = distance(cameraPosition, vW) * .75; col = mix(col, uFog, 1. - exp(-d * d * uFogD * uFogD));   // (the haze a little lighter on it)
+        gl_FragColor = vec4(col, 1.);
+        #include <colorspace_fragment>
+      }`}));
+  return {mesh, foot: [-HX - EXT - .1, 5.35, -HZ - EXT - .1, PD1 + .7]};
+}
+
+function makeHomeField(o) {   // {id, sp, face ('N', 'E', 'S', 'W': the wall the piece hangs on), hold (s), house (m), far (m), hole (m across), turn (rad)}
+  const t = TARGETS.find(q => q.id === o.id); if (!t) return;
+  const sp = o.sp, fi = faceInfo(sp, o.face), h = sp.h, n = new THREE.Vector3(fi.nx, 0, fi.nz);
+  const alongOf = (x, z) => fi.axis === 'x' ? x : z;
+  const offOf = (x, z) => fi.axis === 'x' ? (z - fi.fixed) * fi.nz : (x - fi.fixed) * fi.nx;   // (into the room)
+  const P = (a, off) => fi.axis === 'x' ? [a, fi.fixed + fi.nz * off] : [fi.fixed + fi.nx * off, a];
+  const ta = alongOf(t.x, t.z), GY = -.012;   // (the field's ground a hair under the building's floor, which may still be in view)
+  const ST = {state: 'idle'}; FX.home = ST;
+  const F = new THREE.Scene(), own = [], add = m => { F.add(m); own.push(m); return m; };
+  const HAZE = C('#e5e8e2'); F.background = HAZE.clone(); F.fog = new THREE.FogExp2(HAZE.clone(), .01);
+  const [cx, cz] = P(ta, 1.3);   // (about where one stands)
+  // where the house stands, and how it is turned: its porch towards one, a little round, so that the gable shows too
+  const hp = P(ta, o.house || 36), ry = Math.atan2(-n.x, -n.z) + (o.turn ?? .6);
+  // the sun: behind one and to the left as one faces the house, 40° up; the maps of its shade, made when first needed
+  const toHouse = new THREE.Vector3(n.x, 0, n.z), right = new THREE.Vector3(-n.z, 0, n.x);
+  const SUN = toHouse.clone().multiplyScalar(-.866).addScaledVector(right, -.5).normalize().multiplyScalar(Math.cos(.7)).add(new THREE.Vector3(0, Math.sin(.7), 0)).normalize();
+  const SZ = TOUCH ? 1024 : 2048, depthRT = (sz, cmp) => {
+    const d = new THREE.DepthTexture(sz, sz); if (cmp) { d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; }
+    return new THREE.WebGLRenderTarget(sz, sz, {depthTexture: d});
+  };
+  const rtSun = depthRT(SZ, true), rtTop = depthRT(512, false);
+  const L = {uSunMap: {value: rtSun.depthTexture}, uCover: {value: rtTop.depthTexture}, uSunM: {value: new THREE.Matrix4()}, uCoverM: {value: new THREE.Matrix4()},
+    uSunDir: {value: SUN}, uSunCol: {value: new THREE.Color(1, .9, .74).multiplyScalar(1.5)}, uSkyCol: {value: new THREE.Color(.58, .67, .82).multiplyScalar(.72)},
+    uGndCol: {value: new THREE.Color(.45, .45, .3).multiplyScalar(.55)}, uSunTx: {value: 1 / SZ}, uTopY: {value: 20}, uCN: {value: .1}, uCF: {value: 25}, uLit: {value: 0}};
+  // the sky: pale at the horizon, a soft blue above, thin high cloud drifting; a soft brightness where the sun is
+  const sky = add(new THREE.Mesh(new THREE.SphereGeometry(280, 48, 24), new THREE.ShaderMaterial({
+    uniforms: {uHz: {value: HAZE}, uTop: {value: C('#a7c1d5')}, uT: FX.t, uSunDir: L.uSunDir},
+    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform vec3 uHz, uTop, uSunDir; uniform float uT; varying vec3 vD; ${GLSL_HASH} ${VNOISE}
+      void main() {
+        float e = max(vD.y, 0.);
+        vec3 c = mix(uHz, uTop, pow(smoothstep(0., .6, e), .8));
+        vec2 q = vD.xz / (vD.y + .3) * 2.4 + vec2(uT * ${(.012 * RATE).toFixed(4)}, 0.);
+        float cl = vn(q) * .6 + vn(q * 2.3) * .3 + vn(q * 5.1) * .1;
+        c = mix(c, vec3(.96, .965, .96), smoothstep(.55, .85, cl) * .5 * smoothstep(.03, .25, e));
+        float sd = max(dot(normalize(vD), uSunDir), 0.);
+        c = mix(c, vec3(1., .97, .9), clamp(pow(sd, 260.) * .8 + pow(sd, 14.) * .16, 0., 1.));
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide, depthWrite: false})));
+  sky.renderOrder = -1; sky.frustumCulled = false;
+  // the ground: grass in broad patches, some of it dry, light passing over it as the wind goes; the hole, once there
+  const G = {uT: FX.t, uFog: {value: F.fog.color}, uFogD: {value: F.fog.density}, uHole: {value: new THREE.Vector3(0, 0, 0)},
+    uApex: {value: new THREE.Vector3()},
+    uA: {value: C('#879a58')}, uB: {value: C('#aebb76')}, uDry: {value: C('#c4bd8c')}, uSoil: {value: C('#6c5f4e')},
+    uHouse: {value: new THREE.Vector4(hp[0], hp[1], Math.cos(ry), Math.sin(ry))}, uDirt: {value: C('#9a8d72')},
+    uStand: {value: new THREE.Vector2(...P(ta, -.3))}, uStraw: {value: C('#cbbb8c')}, ...L};
+  const WIND = `float wind(vec2 p, float t) { return sin(dot(p, vec2(.36, .22)) - t * ${(1.1 * RATE).toFixed(3)} + vn(p * .05) * 4.); }`;
+  const ground = add(new THREE.Mesh(new THREE.CircleGeometry(270, 160), new THREE.ShaderMaterial({
+    uniforms: G,
+    vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uT, uFogD; uniform vec3 uFog, uA, uB, uDry, uSoil, uHole, uDirt; uniform vec4 uHouse; varying vec3 vW; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE} ${WIND}
+      void main() {
+        vec2 p = vW.xz, hv = p - uHole.xy; float hd = length(hv);
+        float hr = uHole.z * (.86 + .14 * vn(normalize(hv + 1e-5) * 2.5 + 3.));   // (a ragged edge)
+        if (uHole.z > 0. && hd < hr) discard;
+        float big = vn(p * .045) * .6 + vn(p * .11) * .4, fine = vn(p * .9) * .5 + vn(p * 2.3) * .5;
+        vec3 c = mix(uA, uB, smoothstep(.3, .75, big));
+        c = mix(c, uDry, smoothstep(.62, .9, vn(p * .07 + 9.)) * .55);
+        c *= .9 + .2 * fine;
+        // under the grass: darker, in fine streaks of fallen blades (further off, the field's own colour, as its tips make it)
+        vec2 sq = vec2(dot(p, vec2(.85, .52)), dot(p, vec2(-.52, .85)));
+        float st = mix(vn(sq * vec2(1.6, 19.)) * .6 + vn(sq * vec2(4., 41.)) * .4, .5, clamp(fwidth(sq.y) * 30. - .5, 0., 1.));
+        c *= mix(vec3(${TOUCH ? '.46, .5, .42' : '.3, .34, .27'}) + .22 * st, vec3(1.), smoothstep(14., 60., distance(cameraPosition.xz, p)));   // (fewer blades on a phone: less dark between them)
+        c *= 1. + .06 * smoothstep(.2, 1., wind(p, uT));
+        if (uHole.z > 0. && hd < hr + .3) c = mix(uSoil * mix(.55, 1., smoothstep(hr, hr + .05, hd)), c, smoothstep(hr + .04, hr + .14 + .08 * fine, hd));   // (a lip of bare earth)
+        // round the house: earth worn bare, and its shade
+        vec2 hq = p - uHouse.xy;
+        if (dot(hq, hq) < 380.) {
+          vec2 lc = vec2(hq.x * uHouse.z - hq.y * uHouse.w, hq.x * uHouse.w + hq.y * uHouse.z) - vec2(.4, 1.3), bq = abs(lc) - vec2(4.6, 4.3);
+          float sd = length(max(bq, 0.)) + min(max(bq.x, bq.y), 0.) - 1.2 + (vn(lc * .8) - .5) * 1.3 + (vn(lc * 3.) - .5) * .35;
+          c = mix(c, uDirt * (.85 + .3 * fine), smoothstep(.5, -.5, sd) * .75);
+          vec3 gw = vec3(p.x, ${GY}, p.y);
+          c *= mix(shadeK(), vec3(1.), sunVis(gw, vec3(0., 1., 0.))) * mix(.5, 1., skyVis(gw, vec3(0., 1., 0.)));
+        }
+        float d = distance(cameraPosition, vW), f = 1. - exp(-d * d * uFogD * uFogD);
+        c = mix(c, uFog, max(f, smoothstep(110., 250., d)));
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`})));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(cx, GY, cz);
+  // the house: a log cabin, standing alone before one as one turns round from the wall
+  const {mesh: house, foot} = makeCabin({uFog: {value: F.fog.color}, uFogD: {value: F.fog.density}, uHz: sky.material.uniforms.uHz, uTop: sky.material.uniforms.uTop, ...L});
+  add(house); house.position.set(hp[0], GY, hp[1]); house.rotation.y = ry; house.layers.enable(1);   // (layer 1: what the sun's maps see)
+  // the grass: clumps of curved blades, thick round where one stands, on the way to the house and round it, coarser
+  // tufts far off; taller in patches, here and there a stem gone to seed, dry in places as the ground is; short round
+  // where the hole will be (so that it shows), none on the worn earth by the house; the wind goes over it in waves. One blade drawn many
+  // times over (each its own place, height, lean), shaped on the graphics card
+  const gr = seeded(642), cr = Math.cos(ry), sr = Math.sin(ry), local = (x, z) => { const dx = x - hp[0], dz = z - hp[1]; return [dx * cr - dz * sr, dx * sr + dz * cr]; };
+  const inHouse = (x, z, m) => { const [lx, lz] = local(x, z); return lx > foot[0] - m && lx < foot[1] + m && lz > foot[2] - m && lz < foot[3] + m; };
+  const worn = (x, z) => {   // (as the ground's shader has it, without its ragged edge)
+    const [lx, lz] = local(x, z), bx = Math.abs(lx - .4) - 4.6, bz = Math.abs(lz - 1.3) - 4.3;
+    return Math.min(1, Math.max(0, .5 - (Math.hypot(Math.max(bx, 0), Math.max(bz, 0)) + Math.min(Math.max(bx, bz), 0) - 1.2)));
+  };
+  const NB = TOUCH ? 72000 : 220000, BW = TOUCH ? 1.8 : 1, iP = new Float32Array(NB * 3), iS = new Float32Array(NB * 4), iK = new Float32Array(NB);
+  // where the clumps go: [share, centre x, z, from r, to r]: round where one stands, out to the house's way, round the house, between, far off
+  const AREAS = [[.27, cx, cz, 0, 12], [.36, cx, cz, 12, 30], [.19, hp[0], hp[1], 4, 18], [.07, (cx + hp[0]) / 2, (cz + hp[1]) / 2, 0, 9], [.11, cx, cz, 30, 85]];
+  let nb = 0;
+  while (nb < NB) {
+    let u = gr(), A = AREAS[0]; for (const q of AREAS) { if (u < q[0]) { A = q; break; } u -= q[0]; }
+    const a = gr() * 6.2832, r = Math.sqrt(lerp(A[3] * A[3], A[4] * A[4], gr())), x = A[1] + Math.cos(a) * r, z = A[2] + Math.sin(a) * r;
+    if (inHouse(x, z, .05) || gr() < worn(x, z) * 1.05) continue;
+    const far = Math.hypot(x - cx, z - cz) > 30 && Math.hypot(x - hp[0], z - hp[1]) > 18, n = far ? 3 + Math.floor(gr() * 3) : 7 + Math.floor(gr() * 9);
+    const ch = .8 + gr() * .45, spread = .09 + gr() * .19, cs = gr();
+    for (let i = 0; i < n && nb < NB; i++, nb++) {
+      const b = gr() * 6.2832, rr = spread * Math.sqrt(gr()), seed = gr() < .03;
+      iP.set([x + Math.cos(b) * rr, z + Math.sin(b) * rr, gr() * 6.2832], nb * 3);
+      iS.set([(.3 + .32 * gr()) * ch * (seed ? 1.45 : 1) * (far ? .9 : 1), (.016 + .018 * gr()) * (far ? 2.8 : 1) * BW, .08 + .42 * gr() * gr(), (cs * .5 + gr() * .5)], nb * 4);
+      iK[nb] = seed ? 1 : 0;
+    }
+  }
+  // the blade: up from its root in three lengths to a point (a stem gone to seed swells near its top)
+  const gg = new THREE.InstancedBufferGeometry(), lv = [];
+  for (const t of [0, .4, .75]) lv.push(t, -1, t, 1);
+  lv.push(1, 0);
+  gg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(21), 3));   // (the shader makes its own)
+  gg.setAttribute('aTS', new THREE.Float32BufferAttribute(lv, 2));
+  gg.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
+  gg.setAttribute('iPos', new THREE.InstancedBufferAttribute(iP, 3)); gg.setAttribute('iShape', new THREE.InstancedBufferAttribute(iS, 4)); gg.setAttribute('iKind', new THREE.InstancedBufferAttribute(iK, 1));
+  gg.instanceCount = nb;
+  const grass = add(new THREE.Mesh(gg, new THREE.ShaderMaterial({
+    uniforms: G,
+    vertexShader: `uniform float uT; uniform vec3 uHole; uniform vec4 uHouse; uniform vec2 uStand;
+      attribute vec2 aTS; attribute vec3 iPos; attribute vec4 iShape; attribute float iKind;
+      varying float vT, vS, vK, vSh, vKv, vLit, vDry; varying vec3 vW; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE} ${WIND}
+      void main() {
+        vec2 root = iPos.xy; float t = aTS.x, s = iShape.w;
+        // taller in patches; short round where the hole will be
+        float tall = vn(root * .09 + 3.) * .65 + vn(root * .31 + 7.) * .35;
+        float h = iShape.x * mix(.6, 1.55, smoothstep(.35, .8, tall)) * mix(.5, 1., smoothstep(1.2, 3.4, distance(root, uStand)));
+        float wt = iKind > .5 ? (t < .7 ? .3 : t < .99 ? 1.15 : 0.) : (t < .2 ? 1. : t < .6 ? .8 : t < .99 ? .5 : 0.);
+        vec2 dir = vec2(cos(iPos.z), sin(iPos.z)), across = vec2(-dir.y, dir.x);
+        // its own lean, and the wind's: waves going over the field, and a small stir of its own
+        vec2 lean = dir * iShape.z + vec2(.85, .52) * (.1 + .24 * smoothstep(-.3, 1., wind(root, uT)) + .035 * sin(uT * ${(2.4 * RATE).toFixed(3)} + s * 40.));
+        float L = dot(lean, lean);
+        vec3 p = vec3(root.x + across.x * aTS.y * iShape.y * .5 * wt + lean.x * h * t * t, h * t * (1. - .3 * L * t * t / (1. + L)), root.y + across.y * aTS.y * iShape.y * .5 * wt + lean.y * h * t * t);
+        // (none in the hole: sunk deep under the ground)
+        if (uHole.z > 0. && distance(root, uHole.xy) < uHole.z * 1.1) p = vec3(root.x, -9., root.y);
+        vW = p; vT = t; vS = s; vK = iKind;
+        vLit = .8 + .3 * abs(dot(normalize(vec3(dir.x, .45, dir.y)), uSunDir));   // (each blade turned its own way to the sun)
+        vDry = smoothstep(.62, .9, vn(root * .07 + 9.)) * .6 + step(.9, s) * .45;
+        // (near the house: in its shade or not, under its eaves or not)
+        vSh = 1.; vKv = 1.;
+        if (distance(root, uHouse.xy) < 15.) { vSh = sunVis1(p + vec3(0., .02, 0.)); vKv = skyVis(vec3(root.x, 0., root.y), vec3(0., 1., 0.)); }
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+      }`,
+    fragmentShader: `uniform float uFogD; uniform vec3 uFog, uA, uB, uDry, uStraw; varying float vT, vS, vK, vSh, vKv, vLit, vDry; varying vec3 vW; ${FIELD_LIGHT}
+      void main() {
+        vec3 c = mix(uA * .38, uA * .95, smoothstep(0., .45, vT));                  // dark low down, among the others
+        c = mix(c, mix(uB, uDry, clamp(vDry, 0., 1.)), smoothstep(.4, 1., vT));    // light at the tips, dry in places
+        c *= (.84 + .3 * vS) * vLit;
+        if (vK > .5) c = mix(c, uStraw * (.9 + .2 * vS), smoothstep(.45, .7, vT));  // a seed head
+        c *= mix(shadeK(), vec3(1.), vSh) * mix(.55, 1., vKv);
+        float d = distance(cameraPosition, vW), f = 1. - exp(-d * d * uFogD * uFogD);
+        gl_FragColor = vec4(mix(c, uFog, f), 1.);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide})));
+  grass.frustumCulled = false;
+  // the hole: where the words were, just behind the wall's line; earth going down into the dark
+  const HR = (o.hole || 1.5) / 2, hc = P(ta, -.3);
+  const pit = add(new THREE.Group()); pit.position.set(hc[0], GY, hc[1]); pit.visible = false;
+  const side = new THREE.CylinderGeometry(HR, HR * .88, 6, 56, 1, true); side.translate(0, -3, 0);
+  pit.add(new THREE.Mesh(side, new THREE.ShaderMaterial({
+    uniforms: {uSoil: G.uSoil},
+    vertexShader: `varying float vY; varying vec2 vA; void main() { vY = position.y; vA = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform vec3 uSoil; varying float vY; varying vec2 vA; ${GLSL_HASH} ${VNOISE}
+      void main() {
+        float g = vn(normalize(vA + 1e-5) * 3. + vec2(vY * 7., vY * 3.)) * .35 + .75;
+        gl_FragColor = vec4(uSoil * .7 * g * exp(vY * 2.6), 1.);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide})));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(HR, 40), new THREE.MeshBasicMaterial({color: '#000000', fog: false}));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -5.99; pit.add(floor);
+  // made ready now, so that nothing is built at the moment it is needed
+  pit.visible = true; renderer.compile(F, camera); pit.visible = false;
+  // where one may stand there: within a long walk of where one stood, not in the house, not through the wall's line
+  // while the building is still in view
+  // (and up to the house and round it)
+  const FAR = o.far || 26;
+  const walkIn = (x, z) => {
+    if (ST.state === 'fall') return false;
+    if ((Math.hypot(x - cx, z - cz) > FAR && Math.hypot(x - hp[0], z - hp[1]) > 16) || inHouse(x, z, .1 + PR)) return false;
+    if (ST.state === 'wall') { const a = alongOf(x, z); if (a > fi.a0 - PR && a < fi.a1 + PR && offOf(x, z) < .1) return false; }
+    return true;
+  };
+  // the view at the moment the building goes: its four sides (a little wider, so its edges never show), and the room it
+  // holds (from just short of the wall to well past it, for what showed through a doorway)
+  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const cut = [0, 1, 2, 3].map(() => new THREE.Plane()), held = new THREE.Box3(), cv3 = V(0, 0, 0);
+  const freeze = () => {
+    pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
+    for (let i = 0; i < 4; i++) { cut[i].copy(frustum.planes[i]); cut[i].constant += .03; }
+    G.uApex.value.copy(camera.position);
+    held.makeEmpty();
+    const near = Math.max(.3, offOf(camera.position.x, camera.position.z) * .6);
+    for (const d of [near, 16]) for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      cv3.set(sx, sy, .5).unproject(camera).sub(camera.position).normalize();
+      held.expandByPoint(cv3.multiplyScalar(d / Math.max(.2, cv3.dot(V(-n.x, 0, -n.z)))).add(camera.position));
+    }
+  };
+  const inView = b => { pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); return frustum.intersectsBox(b); };
+  const pitBox = new THREE.Box3(V(hc[0] - HR, -.6, hc[1] - HR), V(hc[0] + HR, .1, hc[1] + HR));
+  // what of the building is drawn while it is in view: everything that can be clipped, in the view as it was; what
+  // cannot be (the shaders of water, rain and light) is left out for that moment of drawing
+  let loose = [], pool = [];
+  const inside = p => cut.every(c => c.distanceToPoint(p) > -.05) && p.distanceTo(G.uApex.value) < 18;
+  // the sun's maps of the house, drawn once as the field begins: what the sun sees, and what is over each point
+  const sunCam = new THREE.OrthographicCamera(-8.5, 8.5, 8.5, -8.5, .5, 70), topCam = new THREE.OrthographicCamera(-9.5, 9.5, 9.5, -9.5, L.uCN.value, L.uCF.value);
+  const BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), DEPTH = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, colorWrite: false});
+  const bake = () => {
+    house.updateMatrixWorld(true);
+    const m = house.localToWorld(new THREE.Vector3(.4, 2.6, 1.2));
+    sunCam.position.copy(m).addScaledVector(SUN, 35); sunCam.lookAt(m); sunCam.updateMatrixWorld();
+    topCam.up.set(0, 0, -1); topCam.position.set(m.x, L.uTopY.value, m.z); topCam.lookAt(m.x, 0, m.z); topCam.updateMatrixWorld();
+    sunCam.layers.set(1); topCam.layers.set(1);
+    L.uSunM.value.copy(BIAS).multiply(sunCam.projectionMatrix).multiply(sunCam.matrixWorldInverse);
+    L.uCoverM.value.copy(BIAS).multiply(topCam.projectionMatrix).multiply(topCam.matrixWorldInverse);
+    const keep = renderer.getRenderTarget(), bg = F.background; F.background = null; F.overrideMaterial = DEPTH;
+    for (const [rt, cam] of [[rtSun, sunCam], [rtTop, topCam]]) { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(F, cam); }
+    renderer.setRenderTarget(keep); F.overrideMaterial = null; F.background = bg; L.uLit.value = 1;
+  };
+  const drawField = () => {
+    sky.position.copy(camera.position);
+    renderer.render(F, camera);
+    if (ST.state !== 'wall') return;
+    const ac = renderer.autoClear, bg = scene.background; renderer.autoClear = false; scene.background = null;
+    for (const m of loose) { m.userData.wasOn = m.visible; m.visible = false; }
+    // (over the field as through a window: whatever of the field lies in that view, a blade of grass leaning into it
+    // included, is behind the building's picture)
+    renderer.clearDepth();
+    renderer.clippingPlanes = cut; renderer.render(scene, camera); renderer.clippingPlanes = [];
+    for (const m of loose) m.visible = m.userData.wasOn;
+    scene.background = bg; renderer.autoClear = ac;
+  };
+  const end = back => {
+    if (ST.state === 'done') return;
+    FX.render = FX.walkIn = FX.pickPool = null; FX.view.y = 0; renderer.clippingPlanes = [];
+    if (back) { const s = ST.from; me.x = s.x; me.z = s.z; me.yaw = s.yaw; me.pitch = s.pitch; lookFrom = performance.now(); lookSkip = true; lastPt = null; }
+    ST.state = 'done'; loose = []; pool = []; LOG.push('home field: back' + (back ? '' : ' (taken elsewhere)'));
+    // not needed again: let it go
+    setTimeout(() => { for (const m of own) m.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); rtSun.dispose(); rtTop.dispose(); DEPTH.dispose(); }, 1500);
+  };
+  FX.tick.push(dt => {
+    if (ST.state === 'done') return;
+    if (ST.state === 'idle') {
+      // read up close long enough: the building goes
+      if (curSpace !== sp || dwell.id !== o.id || dwell.t < o.hold || boardIsOpen || mapOpen()) return;
+      if (offOf(camera.position.x, camera.position.z) > (o.near || 2.6)) return;
+      ST.from = {x: me.x, z: me.z, yaw: me.yaw, pitch: me.pitch}; ST.lx = me.x; ST.lz = me.z; ST.gone = 0;
+      bake(); freeze();
+      loose = []; pool = [];
+      const bb = new THREE.Box3(), c = V(0, 0, 0);
+      scene.traverse(m => {
+        const mats = m.material ? [].concat(m.material) : [];
+        if (mats.some(q => q.isShaderMaterial && !q.clipping)) loose.push(m);
+      });
+      for (const m of PICK.concat(BLOCKERS)) {
+        if (!m.geometry) continue; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); if (inside(bb.getCenter(c))) pool.push(m);
+      }
+      FX.render = drawField; FX.walkIn = walkIn; FX.pickPool = () => ST.state === 'wall' ? pool : [];
+      ST.state = 'wall'; LOG.push(`home field: begun (${loose.length} left out, ${pool.length} to pick)`);
+      return;
+    }
+    // carried elsewhere at once (the plan, the list): the field ends, there
+    if (ST.state !== 'fall' && Math.hypot(me.x - ST.lx, me.z - ST.lz) > 1.5) { end(false); return; }
+    ST.lx = me.x; ST.lz = me.z;
+    if (ST.state === 'wall' && !boardIsOpen) {
+      // what was in view, and where the hole will be, both out of sight a moment: the building is gone, the hole there
+      ST.gone = !inView(held) && !inView(pitBox) ? ST.gone + dt : 0;
+      if (ST.gone > .1) { pit.visible = true; G.uHole.value.set(hc[0], hc[1], HR); ST.state = 'field'; loose = []; LOG.push('home field: the building gone'); }
+    }
+    if (ST.state === 'field' && Math.hypot(me.x - hc[0], me.z - hc[1]) < HR - .2) { ST.state = 'fall'; ST.ft = 0; ST.fx = me.x; ST.fz = me.z; ST.fading = false; }
+    if (ST.state === 'fall') {
+      // down: drawn to its middle as one goes, into the dark, and back
+      ST.ft += dt; const k = Math.min(1, ST.ft / .5);
+      me.x = lerp(ST.fx, hc[0], k * k); me.z = lerp(ST.fz, hc[1], k * k); ST.lx = me.x; ST.lz = me.z;
+      if (!REDUCED) FX.view.y = -Math.min(2.2, 4.9 * ST.ft * ST.ft);   // (never further than into the top of it, however slow the frames)
+      if (ST.ft >= .3 && !ST.fading) {
+        ST.fading = true; const f = $('#fade'); f.style.background = '#0b0b0b';
+        fadeDo(() => end(true)); setTimeout(() => { f.style.background = ''; }, 800);
+      }
+    }
+  });
+}
+
 
 /* ================= building the world ================= */
 const BLOCKERS = [], PICK = [], TARGETS = [];
@@ -4766,12 +5483,14 @@ let started = false, curSpace = null, bob = 0;
 const keys = new Set();
 function markRead(id) { if (readSet.has(id)) return; readSet.add(id); store.set(LS.read, [...readSet]); }
 function moveBy(dx, dz) {
+  // (somewhere else than the building, FX.walkIn says where one may stand)
+  const hitsAt = FX.walkIn ? (x, z) => !FX.walkIn(x, z) : hitsAtGrid;
   const L = Math.hypot(dx, dz); let moved = 0;
   if (!hitsAt(me.x + dx, me.z + dz)) { me.x += dx; me.z += dz; moved = L; }
   else {
     // against something round (the drum, the rounded jambs of the cut): only the part of the step that pushes into it is
     // lost, so one slides round it; straight at it, one stops
-    for (const o of OBST) {
+    for (const o of FX.walkIn ? [] : OBST) {
       if (!o.circle || moved) continue;
       const [cx, cz, rr] = o.circle, nx = me.x - cx, nz = me.z - cz, D = Math.hypot(nx, nz);
       if (Math.hypot(me.x + dx - cx, me.z + dz - cz) >= rr + PR || !D) continue;
@@ -4880,7 +5599,8 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const p = ptr.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-  if (e.pointerId === lookId) { const s = .0062 * (camera.fov / 65); me.yaw += dx * s; me.pitch = clamp(me.pitch + dy * s, -1.1, 1.1); }
+  // (the view turns the way the finger goes, at the author's word: right to look right, up to look up)
+  if (e.pointerId === lookId) { const s = .0062 * (camera.fov / 65); me.yaw -= dx * s; me.pitch = clamp(me.pitch - dy * s, -1.1, 1.1); }
 });
 const endPtr = e => { ptr.delete(e.pointerId); if (e.pointerId === lookId) lookId = null; };
 // a tap (a touch that hardly moved) on a piece opens its comments
@@ -4914,7 +5634,7 @@ function pickAt(cx, cy) {   // (a point on the screen; the middle of the view wi
   if (cx == null) ndc.set(0, 0);
   else { const b = cv.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height * 2 - 1)); }
   ray.setFromCamera(ndc, camera); ray.far = 8;
-  const h = ray.intersectObjects(PICK.concat(BLOCKERS), false)[0];
+  const h = ray.intersectObjects(FX.pickPool ? FX.pickPool() : PICK.concat(BLOCKERS), false)[0];   // (elsewhere, only what is there)
   if (!h || !h.object.userData.surf) return null;
   const s = h.object.userData.surf; if (!s.pieces || !s.pieces.length) return null;
   let x, y;
@@ -4944,7 +5664,7 @@ function update(dt) {
     const fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
     moveBy((fx * f + rx * s) * sp, (fz * f + rz * s) * sp);
   }
-  enterSpace(spaceAt(me.x, me.z));
+  if (!FX.walkIn) enterSpace(spaceAt(me.x, me.z));   // (out of the building, one is in none of its rooms)
   // a piece looked at for a moment from reading distance counts as read (nothing is shown for it)
   pickT += dt;
   if (pickT > .12) {
@@ -5243,9 +5963,10 @@ function groundAt(x, z) { const sp = spaceAt(x, z); return sp && sp.ground ? sp.
 let postRT = null; const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), postSize = new THREE.Vector2();
 function draw() {
   const b = REDUCED ? 0 : Math.sin(bob * Math.PI / .84) * .01, v = FX.view;
-  camera.position.set(me.x + v.x, EYE + groundAt(me.x, me.z) + b + v.y, me.z + v.z);
+  camera.position.set(me.x + v.x, EYE + (FX.walkIn ? 0 : groundAt(me.x, me.z)) + b + v.y, me.z + v.z);
   camera.rotation.set(clamp(me.pitch, -1.25, 1.25) + v.pitch, me.yaw + v.yaw, v.roll);
   camera.updateMatrixWorld();
+  if (FX.render) { FX.render(); return; }   // (somewhere else than the building: it draws itself)
   const passes = FX.post.filter(p => p.on());
   if (!passes.length) { renderer.render(scene, camera); return; }
   // a pass that bends the picture itself is given it as a texture; one that only lies over it is drawn on top
