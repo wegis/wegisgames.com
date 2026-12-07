@@ -774,11 +774,11 @@ const PAGE = {
   }},
   // 241's crater, its edge and the one standing on it are made in the room (stage); the words hang on a board
   9: {drop: [0, 1, 2, 3]},
-  // a moon, low on the right: at the author's word, on the line its three '달을 향해 가자' go down along (through the
-  // middle of the first and the last), a step on from the last as far as the last is from the middle one, where the
-  // walk arrives (past the page's edge, which the wall does not show; the whole, words and moon, set in the wall's middle)
-  10: {beyondPage: true, artBox: [453.5, 103.1, 522.5, 172.1], art(g) {
-    const x = 488, y = 137.6, r = 34.5, gr = g.createRadialGradient(x - 9, y + 11, 3, x, y, r);
+  // a moon, low on the right: at the author's word, below and to the right of the last '달을 향해 가자', where they
+  // circled it on the wall (nearer the words than the step on along their line it had been; past the page's edge, which
+  // the wall does not show; the whole, words and moon, set in the wall's middle)
+  10: {beyondPage: true, artBox: [390.5, 163, 459.5, 232], art(g) {
+    const x = 425, y = 197.5, r = 34.5, gr = g.createRadialGradient(x - 9, y + 11, 3, x, y, r);
     gr.addColorStop(0, '#f1f0eb'); gr.addColorStop(.7, '#e4e3dc'); gr.addColorStop(1, '#d8d7cf');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
     const rnd = seeded(1010); g.fillStyle = 'rgba(150,148,138,.10)';
