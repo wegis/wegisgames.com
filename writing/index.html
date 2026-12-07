@@ -601,8 +601,9 @@ function stage() {
   // and coming back begins a new one
   const ink = pageSpot(31, 46, 0, '678');
   if (ink) makeInkFollow({fi: ink.fi, a: ink.a, id: '678', colour: RED, lw: .75 * S * 1.35, seed: 678, near: 3.2, zone: 4.8, out: 3.75});
-  // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now)
-  makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 24, page: 40});
+  // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now); a
+  // turn in 8 s (24 s before: three times as fast, at the author's word)
+  makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 8, page: 40});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
