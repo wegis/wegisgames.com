@@ -635,6 +635,10 @@ function stage() {
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
   makeReaper({id: '321', near: 3, read: 2.5});
+  // 650's orbital (at the author's word): the book's large ring a ball of clear glass, where the book draws it, hung on a
+  // thread a hand out from the wall; in it, where the small ring is, someone curled up
+  const ob = pageSpot(13, 305, 464, '650');
+  if (ob) makeOrbital({fi: ob.fi, a: ob.a, y: ob.y, r: 48 * S, top: ob.sp.h, figure: true});
   // 538: the paper crane, hung by its neck from the ceiling, stirring a little in the air
   const cr = pageSpot(31, 304, 314, '538');
   if (cr) { const p = onFace(cr.fi, cr.a, cr.y, .3); makeCrane({x: p.x, z: p.z, y: cr.y, top: cr.sp.h, yaw: Math.atan2(cr.fi.nx, cr.fi.nz), paper: .56}); }
@@ -760,14 +764,18 @@ const PAGE = {
   }},
   // 241's crater, its edge and the one standing on it are made in the room (stage); the words hang on a board
   9: {drop: [0, 1, 2, 3]},
-  // a moon, low on the right
-  10: {art(g) {
-    const x = 333.5, y = 141.5, r = 34.5, gr = g.createRadialGradient(x - 9, y + 11, 3, x, y, r);
+  // a moon, low on the right: at the author's word, on the line its three '달을 향해 가자' go down along (through the
+  // middle of the first and the last), a step on from the last as far as the last is from the middle one, where the
+  // walk arrives (past the page's edge, which the wall does not show; the whole, words and moon, set in the wall's middle)
+  10: {beyondPage: true, artBox: [453.5, 103.1, 522.5, 172.1], art(g) {
+    const x = 488, y = 137.6, r = 34.5, gr = g.createRadialGradient(x - 9, y + 11, 3, x, y, r);
     gr.addColorStop(0, '#f1f0eb'); gr.addColorStop(.7, '#e4e3dc'); gr.addColorStop(1, '#d8d7cf');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
     const rnd = seeded(1010); g.fillStyle = 'rgba(150,148,138,.10)';
     for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r * .85; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + rnd() * 4, 0, 6.2832); g.fill(); }
   }},
+  // 650's orbital: its two rings are made in the room (stage), a ball of glass; their place on the wall kept
+  13: {drop: [0, 1], artBox: [257, 416, 353, 512]},
   // mould: the soft grey bloom low on the left, measured from the book's page, thinning into the wall
   12: {wide: 130, down: 40, art(g, B) { bookTone(g, B); }},
   // the horizon between the two pieces of 15 is the sea's and the sky's: it goes with 386
@@ -1333,7 +1341,7 @@ function contentRange(models) {
   let a = 1e9, b = -1e9;
   for (const P of models) {
     for (const pc of P.pieces) { a = Math.min(a, pc.box[0]); b = Math.max(b, pc.box[2]); }
-    for (const ar of P.art) { a = Math.min(a, Math.max(P.dx, ar.box[0])); b = Math.max(b, Math.min(P.dx + PAGE_W, ar.box[2])); }
+    for (const ar of P.art) { const free = P.spec.beyondPage; a = Math.min(a, free ? ar.box[0] : Math.max(P.dx, ar.box[0])); b = Math.max(b, free ? ar.box[2] : Math.min(P.dx + PAGE_W, ar.box[2])); }
     for (const im of P.img) { a = Math.min(a, Math.max(P.dx, im[0])); b = Math.max(b, Math.min(P.dx + PAGE_W, im[2])); }
     if (P.spec.niche) { a = Math.min(a, P.spec.niche.x0 + P.dx); b = Math.max(b, P.spec.niche.x1 + P.dx); }
   }
@@ -1531,7 +1539,7 @@ function itemSurface(run, it) {
   const ext = [], extra = [];
   for (const P of it.models) {
     for (const pc of P.pieces) { Y0 = Math.min(Y0, pc.box[1]); Y1 = Math.max(Y1, pc.box[3]); }
-    for (const ar of P.art) { X0 = Math.min(X0, Math.max(P.dx - 3, ar.box[0])); X1 = Math.max(X1, Math.min(P.dx + PAGE_W + 3, ar.box[2])); Y0 = Math.min(Y0, Math.max(-3, ar.box[1])); Y1 = Math.max(Y1, Math.min(PAGE_H + 3, ar.box[3])); }
+    for (const ar of P.art) { const free = P.spec.beyondPage; X0 = Math.min(X0, free ? ar.box[0] : Math.max(P.dx - 3, ar.box[0])); X1 = Math.max(X1, free ? ar.box[2] : Math.min(P.dx + PAGE_W + 3, ar.box[2])); Y0 = Math.min(Y0, Math.max(-3, ar.box[1])); Y1 = Math.max(Y1, Math.min(PAGE_H + 3, ar.box[3])); }
     for (const im of P.img) { X0 = Math.min(X0, im[0]); X1 = Math.max(X1, im[2]); Y0 = Math.min(Y0, im[1]); Y1 = Math.max(Y1, im[3]); }
     if (P.spec.niche) { Y0 = Math.min(Y0, P.spec.niche.y0); Y1 = Math.max(Y1, P.spec.niche.y1); }
     for (const e of extensionsFor(P, yFloor, yCeil, slotL, slotR)) ext.push(e);
@@ -2330,6 +2338,105 @@ function makeMoon(o) {   // {x, y, z, r}
   moon.position.set(o.x, o.y, o.z); scene.add(moon);
   if (o.top) thread(new THREE.Vector3(o.x, o.top, o.z), new THREE.Vector3(o.x, o.y + o.r, o.z), '#9a978f', .6);
   return moon;
+}
+/* ----- 650's orbital (at the author's word): the book's large ring made a ball of clear glass, hung on a thread a hand
+   out from the wall where the book draws the ring; filling it, someone curled up: knees drawn up to the
+   chest, arms round the shins, head bowed onto the knees (one smooth surface, made as 639's head is). Clear in its middle,
+   white where it is seen at a slant, its edge a fine dark line (the book's ring), the room's lights caught on it; it turns
+   a little on its thread. On the wall behind it, its shade, and in the shade the light it gathers */
+function makeOrbital(o) {   // {fi, a, y (the ball's middle), r, top, figure}
+  const fi = o.fi, R = o.r, off = R + .035, yaw = Math.atan2(fi.nx, fi.nz);
+  const c = onFace(fi, o.a, o.y, off), g = new THREE.Group(); g.position.copy(c); g.rotation.y = yaw; g.name = 'orbital650'; scene.add(g);
+  g.updateMatrixWorld(true);
+  // the glass: its far side faint, its near side over all that is in it
+  const glass = (side, k, order) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(R, 72, 54), new THREE.ShaderMaterial({
+      uniforms: {uK: {value: k}, uRim: {value: side === THREE.FrontSide ? 1 : 0}},
+      vertexShader: 'varying vec3 vN, vV; void main() { vec4 w = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform float uK, uRim; varying vec3 vN, vV;
+        void main() {
+          vec3 n = normalize(vN), v = normalize(vV); float f = 1. - abs(dot(n, v));
+          vec3 col = mix(vec3(.9, .94, .95), vec3(1.), f); float a = (.015 + .42 * pow(f, 3.4)) * uK;
+          // the lights of the room caught on it: one high in front, one low and soft on the other side
+          vec3 r = reflect(-v, n * sign(dot(n, v)));
+          float s = pow(max(dot(r, normalize(vec3(-.45, .75, .5))), 0.), 220.) * 1.6 + pow(max(dot(r, normalize(vec3(.55, -.25, .8))), 0.), 30.) * .22;
+          col += s; a = max(a, min(.95, s * uK));
+          // its edge: a fine dark line, as the book draws the ring
+          float rim = smoothstep(.88, .975, f) * uRim; col = mix(col, vec3(.3, .32, .33), rim); a = max(a, rim * .7);
+          gl_FragColor = vec4(col, a);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false, side}));
+    m.renderOrder = order; g.add(m); return m;
+  };
+  glass(THREE.BackSide, .45, 3); glass(THREE.FrontSide, 1, 4);
+  // someone curled up in it, filling it (at the author's word), facing the way one reads
+  if (o.figure) {
+    const E3 = (x, y, z, cc, rr) => { const a = (x - cc[0]) / rr[0], b = (y - cc[1]) / rr[1], e = (z - cc[2]) / rr[2], k0 = Math.hypot(a, b, e), k1 = Math.hypot(a / rr[0], b / rr[1], e / rr[2]); return k0 * (k0 - 1) / (k1 || 1e-9); };
+    const smin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); };
+    const cap = (x, y, z, a, b, r) => { const px = x - a[0], py = y - a[1], pz = z - a[2], bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], t = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz), 0, 1); return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - r; };
+    // (in its own measure, the middle at 0; it faces +x, its back rounded towards -x; z: its left and right)
+    const body = (x, y, z) => {
+      const az = Math.abs(z);
+      // the back, bent round from the nape to the tail: the ribs, the small of the back, the hips and the seat
+      let d = cap(x, y, z, [-.04, .4, 0], [-.3, .27, 0], .17);
+      d = smin(d, E3(x, y, z, [-.24, .2, 0], [.21, .22, .2]), .11);
+      d = smin(d, cap(x, y, z, [-.3, .27, 0], [-.44, -.02, 0], .18), .11);
+      d = smin(d, cap(x, y, z, [-.44, -.02, 0], [-.36, -.28, 0], .17), .11);
+      d = smin(d, E3(x, y, az, [-.34, -.32, .08], [.17, .15, .13]), .07);
+      d = smin(d, E3(x, y, z, [-.1, .07, 0], [.2, .17, .16]), .09);                         // the chest and belly, down on the thighs
+      d = smin(d, cap(x, y, az, [-.06, .38, .05], [-.06, .35, .19], .1), .07);                 // the shoulders
+      d = smin(d, cap(x, y, z, [.04, .4, 0], [.18, .35, 0], .075), .05);                       // the neck
+      d = smin(d, E3(x, y, z, [.31, .3, 0], [.18, .2, .16]), .035);                           // the head, bowed onto the knees
+      d = smin(d, cap(x, y, az, [-.24, -.26, .12], [.3, .05, .11], .115), .07);               // the thighs, drawn up to the chest
+      d = smin(d, cap(x, y, az, [.3, .05, .11], [.03, -.42, .1], .08), .04);                  // the shins
+      d = smin(d, cap(x, y, az, [.03, -.44, .1], [.17, -.48, .09], .05), .03);                // the feet
+      let arm = cap(x, y, az, [-.05, .34, .2], [.08, -.02, .25], .06);                         // the upper arms, down the sides
+      arm = smin(arm, cap(x, y, az, [.08, -.02, .25], [.36, -.05, .25], .05), .05);            // the forearms, outside the shins
+      arm = smin(arm, cap(x, y, az, [.36, -.05, .25], [.42, -.06, .06], .045), .05);           // the hands, round in front of them
+      arm = smin(arm, E3(x, y, az, [.42, -.06, .04], [.05, .045, .05]), .04);                  // (held together)
+      d = smin(d, arm, .05);
+      return d;
+    };
+    const {pos, idx} = surfaceNets(body, [-.68, -.62, -.36], [.56, .58, .36], .02);
+    const col = [], e = .005, base = C('#f2e1d4'), cool = C('#bfa89b'), Lk = new THREE.Vector3(-.25, .85, .45).normalize(), Lf = new THREE.Vector3(.6, -.2, .7).normalize();
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+      let nx = body(x + e, y, z) - body(x - e, y, z), ny = body(x, y + e, z) - body(x, y - e, z), nz = body(x, y, z + e) - body(x, y, z - e);
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      const key = clamp((nx * Lk.x + ny * Lk.y + nz * Lk.z + .3) / 1.3, 0, 1), fill = Math.max(0, nx * Lf.x + ny * Lf.y + nz * Lf.z);
+      let ao = 0; for (let s = 1; s <= 5; s++) { const dd = s * .022; ao += (dd - Math.min(dd, Math.max(0, body(x + nx * dd, y + ny * dd, z + nz * dd)))) / Math.pow(1.8, s); }
+      const k = Math.min(1.05, (.2 + .76 * key + .14 * fill) * clamp(1 - ao * 4.5, .35, 1));
+      const cc = cool.clone().lerp(base, clamp((k - .3) / .7, 0, 1)).multiplyScalar(.48 + .52 * k);
+      col.push(cc.r, cc.g, cc.b);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+    const fig = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})); fig.name = 'figure650';   // (both sides, as 639's head: the nets' faces turn either way)
+    // the smallest ball round it (stepping towards its farthest point, on every fourth point), its middle set in the glass's
+    // middle and its edge a little in from the glass
+    const P = pos, cen = [(-.68 + .56) / 2, (-.62 + .58) / 2, 0];
+    const far = step => { let b = -1, bi = 0; for (let i = 0; i < P.length; i += step) { const d = (P[i] - cen[0]) ** 2 + (P[i + 1] - cen[1]) ** 2 + (P[i + 2] - cen[2]) ** 2; if (d > b) { b = d; bi = i; } } return [bi, Math.sqrt(b)]; };
+    for (let it = 1; it <= 300; it++) { const [bi] = far(12); for (let j = 0; j < 3; j++) cen[j] += (P[bi + j] - cen[j]) / (it + 1); }
+    const rb = far(3)[1];
+    geo.translate(-cen[0], -cen[1], -cen[2]);
+    fig.scale.setScalar(R * .93 / rb); fig.rotation.z = -.22; g.add(fig);   // (tipped a little forward, curled as if afloat)
+  }
+  // its shade on the wall behind it, a little below (the lights are above), and in the shade the light it gathers
+  const tex = canvasTex(256, 256, (q, w, h) => {
+    const sh = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    sh.addColorStop(0, 'rgba(60,62,66,.16)'); sh.addColorStop(.55, 'rgba(60,62,66,.12)'); sh.addColorStop(1, 'rgba(60,62,66,0)');
+    q.fillStyle = sh; q.fillRect(0, 0, w, h);
+    const gl = q.createRadialGradient(w * .5, h * .6, 0, w * .5, h * .6, w * .16);
+    gl.addColorStop(0, 'rgba(255,255,252,.9)'); gl.addColorStop(1, 'rgba(255,255,252,0)');
+    q.fillStyle = gl; q.fillRect(0, 0, w, h);
+  });
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.6, R * 2.6), new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+  shade.position.copy(onFace(fi, o.a, o.y - R * .45, .003)); shade.rotation.y = yaw; scene.add(shade);
+  if (o.top) thread(new THREE.Vector3(c.x, o.top, c.z), new THREE.Vector3(c.x, c.y + R, c.z), '#9a978f', .6);
+  // (turning a little on its thread, to and fro; it hangs above one's head, so nothing on the floor keeps one from it)
+  if (!REDUCED) FX.tick.push(() => { g.rotation.y = yaw + Math.sin(FX.t.value * RATE * .55) * .22; });
+  return g;
 }
 // a mirror on the wall that gives back the room and not the one standing before it (258)
 function makeMirror(o) {   // {fi, a, y, w, h, off}
