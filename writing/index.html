@@ -452,7 +452,7 @@ function stage() {
   if (f558) makeTube({fr: f558, y: 2.25, len: 1.2});
   const f686 = pieceFrame('686');
   if (f686) makePlasters({fr: f686, at: [[.62, 1.5, .72, 2], [.62, 1.5, -.72, 0], [-.6, 1.34, .08, 1], [.08, 1.75, -.15, 1], [-.2, 1.13, 1.35, 0]]});
-  if (SP.K) makeChair({x: 51.2, z: 34.6, yaw: -1.3, s: 4.2, desk: true});
+  if (SP.K) makeChair({x: 51.2, z: 34.6, yaw: -1.3, s: 4.2, desk: true, grey: true});   // (grey: felt, blindfolded, not seen)
   // 639: above its words a face, large, a dummy's, set into the wall, every opening open; a vapour goes through it, in at
   // an ear, out at the eyes, up the nose and out of the mouth
   const f639 = pieceFrame('639');
@@ -464,11 +464,13 @@ function stage() {
   // along it (read slowly, a line at a step or two)
   if (SP.G4b) floorText({id: '679', from: [39.9, 36.4], dir: [-1, 0], lead: .38, centre: true, room: 'G4b'});
   // 665: read standing between two tables: on the left the things of worship, on the right the things of science
+  // (both pushed up against the wall it hangs on)
   if (SP.G4b) {
-    const ya = makeTable({x0: 42.15, z0: 31.3, x1: 43.85, z1: 32.0});
-    makeWorship({x0: 42.15, z0: 31.3, x1: 43.85, z1: 32.0, y: ya, room: 'G4b'});
-    const yb = makeTable({x0: 42.15, z0: 33.9, x1: 43.85, z1: 34.6});
-    makeScience({x0: 42.15, z0: 33.9, x1: 43.85, z1: 34.6, y: yb});
+    const X0 = 42.28, X1 = 43.98;
+    const ya = makeTable({x0: X0, z0: 31.3, x1: X1, z1: 32.0});
+    makeWorship({x0: X0, z0: 31.3, x1: X1, z1: 32.0, y: ya, room: 'G4b'});
+    const yb = makeTable({x0: X0, z0: 33.9, x1: X1, z1: 34.6});
+    makeScience({x0: X0, z0: 33.9, x1: X1, z1: 34.6, y: yb});
   }
   // 481: its stream (the book's three lines under the words, edge to edge) runs in a channel along the wall under the
   // words (a little nearer them than the book's lines, to be in sight while one reads), out of the left-hand wall and
@@ -573,9 +575,10 @@ function stage() {
   // 312: the pot on its narrow ledge, tipping over the ledge's end
   const pt = pageSpot(26, 353, 456.5);
   if (pt) makePot({fi: pt.fi, a: pt.a, y: pt.y, dir: pt.run.dir, s: 1, ledge: .55, inside: .02, tilt: .2});
-  // 678: its red line, come down the wall from the pen's point, goes on over the floor after the one who stood before it
+  // 678: its red line, come down the wall from the pen's point, goes on over the floor after the one who stood before it,
+  // on the ground before it only: whole to 2.4 m from it, gone by 5 m; and all of it pales as one goes from 4 m to 7 m off
   const ink = pageSpot(31, 46, 0, '678');
-  if (ink) makeInkFollow({fi: ink.fi, a: ink.a, id: '678', colour: RED, lw: .75 * S * 1.35, seed: 678, near: 3.2, far: [10, 18]});
+  if (ink) makeInkFollow({fi: ink.fi, a: ink.a, id: '678', colour: RED, lw: .75 * S * 1.35, seed: 678, near: 3.2, fade: [2.4, 5.0], far: [4.0, 7.0]});
   // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now)
   makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 24, page: 40});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
@@ -768,7 +771,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const MAXTEX = Math.min(4096, renderer.capabilities.maxTextureSize);
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 // texture detail, in pixels per metre of wall: far, middle distance, reading distance
-const LO_K = 64, MID_K = 230, HI_K = TOUCH ? 440 : 640, HI_MAX = TOUCH ? 5 : 8;
+const LO_K = 64, MID_K = 230, HI_K = TOUCH ? 440 : 640, HI_MAX = TOUCH ? 6 : 12;
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); });
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
@@ -1987,16 +1990,18 @@ function makePot(o) {   // {fi, a (along the face, where the ledge ends), y (top
 // a line of ink from the foot of the wall that follows the one who stood before it, as ink runs from a pen's point
 // (678: 펜 끝에서 잉크가 새어나오듯이, 발 끝으로). Nothing is on the floor until one has come near and moves away; then
 // it runs out from the wall after one's steps, thicker where it turned from the wall and wavering a little as a hand
-// does; far off it pales and is gone, to begin again when one comes back
-function makeInkFollow(o) {   // {fi, a (where it meets the floor, along the face), id, colour, lw (m), seed, near (m), far: [from, to] (m)}
+// does. It keeps to the ground before the piece: the line itself pales with its distance from the piece and is not
+// drawn on past that (o.fade), and the whole of it pales as one walks off (o.far), to begin again when one comes back
+function makeInkFollow(o) {   // {fi, a (where it meets the floor, along the face), id, colour, lw (m), seed, near (m), fade: [from, to] (m, the line's own distance from the piece), far: [from, to] (m, one's own)}
   const fi = o.fi, n = noise3(o.seed || 678), Nn = new THREE.Vector3(fi.nx, 0, fi.nz);
   const base = onFace(fi, o.a, 0, 0).addScaledVector(Nn, .001), t = TARGETS.find(q => q.id === o.id) || base;
   const home = spaceAt(base.x + Nn.x * .3, base.z + Nn.z * .3);
-  const NEAR = o.near || 3.2, [F0, F1] = o.far || [10, 18], STEP = .04, MAXP = 2400, JUMP = .6, RUN = 4.5;
-  const pos = new Float32Array(MAXP * 6), idx = [];
+  const NEAR = o.near || 3.2, [F0, F1] = o.far || [10, 18], [R0, R1] = o.fade || [99, 100], STEP = .04, MAXP = 2400, JUMP = .6, RUN = 4.5;
+  const pos = new Float32Array(MAXP * 6), col = new Float32Array(MAXP * 8).fill(1), idx = [];
   for (let i = 0; i < MAXP - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx); geo.setDrawRange(0, 0);
-  const mat = new THREE.MeshBasicMaterial({color: o.colour, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setIndex(idx); geo.setDrawRange(0, 0);
+  const mat = new THREE.MeshBasicMaterial({color: o.colour, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const away = (x, z) => Math.hypot(x - t.x, z - t.z);
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
   let pts = [], armed = null, on = false, going = false, shown = 0;
   const width = s => o.lw * (1 + n(s * 2.2, 3.3, 9) * .35 + n(s * 9, 1.1, 2) * .12) * (1 + 1.4 * Math.exp(-(((s - .02) / .03) ** 2)));
@@ -2006,13 +2011,15 @@ function makeInkFollow(o) {   // {fi, a (where it meets the floor, along the fac
     let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
     const hw = width(p.s) / 2, j = n(p.s * 1.7, 5.5, 1) * .008;
     pos.set([p.x - tz * (j + hw), .0025, p.z + tx * (j + hw), p.x - tz * (j - hw), .0025, p.z + tx * (j - hw)], i * 6);
+    const al = 1 - sstep(R0, R1, away(p.x, p.z)); col[i * 8 + 3] = col[i * 8 + 7] = al;
   };
   const add = (x, z) => {
     if (pts.length >= MAXP) { going = false; return; }
+    if (away(x, z) > R1 && pts.length && away(pts[pts.length - 1].x, pts[pts.length - 1].z) > R1) return;   // (past where it pales out, it is not drawn on)
     const q = pts[pts.length - 1];
     pts.push({x, z, s: q ? q.s + Math.hypot(x - q.x, z - q.z) : 0});
     for (let i = Math.max(0, pts.length - 3); i < pts.length; i++) edge(i);
-    geo.attributes.position.needsUpdate = true;
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
   };
   const reset = () => { pts = []; armed = null; on = going = false; shown = 0; geo.setDrawRange(0, 0); mesh.visible = false; };
   FX.tick.push(dt => {
@@ -3039,9 +3046,10 @@ function makePlasters(o) {   // {fr, at: [[u, y, angle, crack?]]}
   }
 }
 
-// 682: in the dark, a chair grown too big for the room one is in
-function makeChair(o) {   // {x, z, yaw, s}
-  const s = o.s || 3.2, g = new THREE.Group(), wood = '#5d4838', woodL = '#6e5644';
+// 682: in the dark, a chair grown too big for the room one is in (o.grey: grey, as a thing is felt in the dark, behind a
+// blindfold, and not seen: no wood's colour)
+function makeChair(o) {   // {x, z, yaw, s, desk, grey}
+  const s = o.s || 3.2, g = new THREE.Group(), wood = o.grey ? '#7a7a7a' : '#5d4838', woodL = o.grey ? '#8b8b8b' : '#6e5644', knob = o.grey ? '#5c5c5c' : '#3e3026';
   const part = (w, h, d, x, y, z, c = wood) => { const m = litMesh(new THREE.BoxGeometry(w * s, h * s, d * s), c, {ambient: .5}); m.position.set(x * s, y * s, z * s); g.add(m); return m; };
   const SW = .42, SD = .4, SH = .45, L = .034;
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) part(L, SH - .02, L, x * (SW / 2 - L / 2), (SH - .02) / 2, z * (SD / 2 - L / 2));
@@ -3068,7 +3076,7 @@ function makeChair(o) {   // {x, z, yaw, s}
     part(DW - .06, .09, .02, 0, DH - T2 - .045, dz + DD / 2 - .03);
     for (const x of [-1, 1]) part(.02, .09, DD - .06, x * (DW / 2 - .03), DH - T2 - .045, dz);
     part(.44, .07, .012, .3, DH - T2 - .045, dz - DD / 2 + .02, woodL);   // a drawer in the apron, and its knob
-    part(.04, .016, .02, .3, DH - T2 - .045, dz - DD / 2 + .008, '#3e3026');
+    part(.04, .016, .02, .3, DH - T2 - .045, dz - DD / 2 + .008, knob);
     const c = new THREE.Vector3(0, 0, dz * s).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.yaw || 0);
     const ds = blob(DW * s * 1.25, DD * s * 1.4, .42); ds.rotation.z = o.yaw || 0; ds.position.set(o.x + c.x, .0015, o.z + c.z); scene.add(ds);
   }
@@ -3347,7 +3355,9 @@ function openingCut(o) {   // {sp, to, outs (the dim rooms that end the visit), 
     // a dim door (the white room's, or the back cover room's own): the visit over, back to where it began, the cut shut
     if (!leaving && o.outs.includes(spaceAt(me.x, me.z))) {
       leaving = true;
-      fadeDo(() => { me.x = SPAWN.x; me.z = SPAWN.z; me.yaw = SPAWN.yaw; me.pitch = SPAWN.pitch; enterSpace(spaceAt(me.x, me.z)); shut(); leaving = false; });
+      // (facing the front cover's cut, squarely: the way in again, not the wall behind; a stray jump of the mouse just
+      // then is not taken for a look)
+      fadeDo(() => { me.x = SPAWN.x; me.z = SPAWN.z; me.yaw = Math.atan2(-(CUT.x - SPAWN.x), -(CUT.zc - SPAWN.z)); me.pitch = SPAWN.pitch; enterSpace(spaceAt(me.x, me.z)); shut(); leaving = false; lookFrom = performance.now(); lookSkip = true; lastPt = null; });
     }
   });
 }
@@ -3594,7 +3604,6 @@ function makeHead(o) {   // {fr, u, y (the head's middle), sink (how far behind 
     d = smin(d, E3(x, y, z, [0, .032, .079], [.042, .011, .015]), .022);              // the brow
     d = smax(d, -E3(ax, y, z, [.031, .011, .095], [.018, .011, .017]), .012);         // the sockets, soft
     d = smin(d, E3(ax, y, z, [.031, .01, .08], [.013, .011, .012]), .004);            // the eyes under their lids
-    d = smax(d, -E3(ax, y, z, [.031, .0095, .093], [.0115, .0014, .005]), .0015);     // shut: only the line where the lids meet
     d = smin(d, cap(x, y, z, [0, .022, .087], [0, -.013, .104], .0068), .01);         // the nose: its bridge
     d = smin(d, E3(x, y, z, [0, -.019, .103], [.0085, .0085, .0085]), .007);          // its tip
     d = smin(d, E3(ax, y, z, [.0095, -.025, .094], [.0062, .0055, .0065]), .005);     // its wings
@@ -3608,6 +3617,7 @@ function makeHead(o) {   // {fr, u, y (the head's middle), sink (how far behind 
     const ax = Math.abs(x);
     let h = cap(ax, y, z, [.0075, -.034, .1], [.0062, -.012, .086], .0038);            // the nostrils
     h = Math.min(h, E3(x, y, z, [0, -.0515, .09], [.017, .0014, .03]));                // the mouth, just parted
+    h = Math.min(h, E3(ax, y, z, [.031, .0098, .095], [.0105, .0042, .03]));           // the eyes: open between the lids, a clean almond through
     h = Math.min(h, cap(ax, y, z, [.09, -.002, -.006], [.055, -.002, -.006], .0046));   // the ears
     return h;
   };
@@ -3659,7 +3669,9 @@ function makeHead(o) {   // {fr, u, y (the head's middle), sink (how far behind 
     uniforms: {uScale: {value: innerHeight * .5}},
     vertexShader: `uniform float uScale; attribute float alpha, size; varying float vA;
       void main() { vA = alpha; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = size * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vA; void main() { vec2 q = gl_PointCoord - .5; float a = exp(-dot(q, q) * 11.) - .064; gl_FragColor = vec4(vec3(.6, .63, .67), max(a, 0.) * vA);
+    // white, as dry ice's: its middle white, a faint cool shade at its edges (so that it shows against a pale wall)
+    fragmentShader: `varying float vA; void main() { vec2 q = gl_PointCoord - .5; float r2 = dot(q, q), a = exp(-r2 * 11.) - .064;
+      gl_FragColor = vec4(mix(vec3(.8, .815, .835), vec3(1.), exp(-r2 * 22.)), max(a, 0.) * vA);
       #include <colorspace_fragment>
     }`,
     transparent: true, depthWrite: false}));
@@ -3668,6 +3680,7 @@ function makeHead(o) {   // {fr, u, y (the head's middle), sink (how far behind 
   const bs = new THREE.Vector2();
   smoke.onBeforeRender = (r, sc, cam) => { r.getDrawingBufferSize(bs); smoke.material.uniforms.uScale.value = bs.y * .5 / Math.tan(cam.fov * Math.PI / 360); };
   const SPEED = .02 * RATE;   // of the way, each second
+  const THICK = 1.3, DENSE = 1.9;   // (a little wider, and thicker, than it was first made)
   let t = 0;
   FX.tick.push(dt => {
     if (!curSpace || !/^(G4a|R2|C)$/.test(curSpace.key)) return;
@@ -3675,14 +3688,14 @@ function makeHead(o) {   // {fr, u, y (the head's middle), sink (how far behind 
     for (let i = 0; i < N; i++) {
       const q = seed[i]; q.s = (q.s + dt * SPEED * (q.s > MOUTH ? lerp(.75, .5, (q.s - MOUTH) / (1 - MOUTH)) : q.s < EAR ? .8 : 1)) % 1;
       const s = q.s, pts = ways[q.w], f = s * 399, k = Math.floor(f), u = f - k, p0 = pts[k], p1 = pts[Math.min(399, k + 1)];
-      const w = widthAt(s), out = s > MOUTH, tt = t * q.f;
+      const w = widthAt(s) * THICK, out = s > MOUTH, tt = t * q.f;
       // the whole of it wavers slowly (as one breath), each puff turning slowly about it
       const ga = s * 21 - t * .45, gb = s * 15 + t * .35, ang = q.a + s * 9 - t * .3 * q.f;
       const ox = w * (.55 * Math.sin(ga) + q.r * Math.cos(ang) * (out ? 1.5 : 1));
       const oy = w * (.4 * Math.sin(gb + 1.7) + q.r * Math.sin(ang) * (out ? .45 : 1));
       const oz = w * (.4 * Math.cos(ga * .8 + q.b) * .6 + q.r * Math.sin(tt * .4 + q.b) * .5);
       P[i * 3] = p0.x + (p1.x - p0.x) * u + ox; P[i * 3 + 1] = p0.y + (p1.y - p0.y) * u + oy; P[i * 3 + 2] = p0.z + (p1.z - p0.z) * u + oz;
-      A[i] = alphaAt(s) * (s < EAR ? .022 + .026 * s / EAR : out ? .03 - .02 * sstep(MOUTH, 1, s) : s > EYE && s < NOSE ? .022 : .045);
+      A[i] = DENSE * alphaAt(s) * (s < EAR ? .022 + .026 * s / EAR : out ? .03 - .02 * sstep(MOUTH, 1, s) : s > EYE && s < NOSE ? .022 : .045);
       Z[i] = (.006 + w * 1.9) * q.sz * o.s;
     }
     pg.attributes.position.needsUpdate = true; pg.attributes.alpha.needsUpdate = true; pg.attributes.size.needsUpdate = true;
@@ -3957,7 +3970,7 @@ function makeScience(o) {   // {x0, z0, x1, z1, y}: a microscope, a globe, flask
 // sits a little out of true, so that what it gives back is a little out of step with its neighbours'. Where it was
 // struck a little of the glass is gone. (It still gives back the room and no one standing in it.)
 // And one who stands looking into it a while finds the cracks come into their own sight: from the middle of it, all at
-// once; look away and after a time they die back, slowly.
+// once; look away and two seconds later they are gone.
 function makeBrokenMirror(o) {   // {fi, a, y, w, h, off, page, at: [bx, by] (the book point at the mirror's middle), on, egg}
   const dpr = Math.min(devicePixelRatio || 1, 1.5);
   const m = new Reflector(new THREE.PlaneGeometry(o.w, o.h), {textureWidth: Math.round(innerWidth * dpr * .6), textureHeight: Math.round(innerHeight * dpr * .6), clipBias: .002, color: '#bfc3bf'});
@@ -4126,9 +4139,10 @@ function crackSight(o) {
     if (U.uGrow.value === 0) { if (look > 2.5) U.uGrow.value = .001; }
     if (U.uGrow.value > 0) {
       if (U.uGrow.value < 1.3) U.uGrow.value = Math.min(1.3, U.uGrow.value + dt / (REDUCED ? 1.4 : .42) * (1.4 - U.uGrow.value) * 1.6);
-      if (away < 3) U.uK.value = Math.min(1, U.uK.value + dt / (REDUCED ? .8 : .2));
-      else U.uK.value = Math.max(0, U.uK.value - dt / 5.5);
-      if (U.uK.value === 0 && away >= 3) { U.uGrow.value = 0; look = 0; }
+      // (looked away: two seconds, and then gone, quickly)
+      if (away < 2) U.uK.value = Math.min(1, U.uK.value + dt / (REDUCED ? .8 : .2));
+      else U.uK.value = Math.max(0, U.uK.value - dt / (REDUCED ? .8 : .35));
+      if (U.uK.value === 0 && away >= 2) { U.uGrow.value = 0; look = 0; }
     }
   });
 }
@@ -4305,7 +4319,9 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room}
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`});
-  const bx0 = X(end) - 70, bx1 = st.x0, bz0 = zc - 31, bz1 = zc + 31, by0 = -70, by1 = 30;
+  // (no wider than keeps its wall back to the building clear of the rooms that stand on that line: the cover's room, whose
+  // west wall it would lie on; its colour is the way one looks, not where, so how far off its sides are does not show)
+  const bx0 = X(end) - 70, bx1 = st.x0, bz0 = zc - 24, bz1 = zc + 24, by0 = -70, by1 = 30;
   const quad = (A, B, Cc, D) => { const m = new THREE.Mesh(geo([...A, ...B, ...Cc, ...D], null, null, [0, 1, 2, 0, 2, 3]), mat); scene.add(m); };
   quad([bx0, by0, bz0], [bx0, by1, bz0], [bx0, by1, bz1], [bx0, by0, bz1]);   // the far end
   quad([bx0, by0, bz0], [bx1, by0, bz0], [bx1, by1, bz0], [bx0, by1, bz0]);   // either side
@@ -4651,24 +4667,28 @@ function flowDiary() {
 const MC = document.createElement('canvas').getContext('2d');
 
 /* ================= level of detail ================= */
-// each surface is drawn coarse; nearer ones finer, the nearest (reading distance) finest; one drawing per frame
+// every surface is drawn at the middle detail while the page loads (so nothing comes into sight as a blur and sharpens);
+// the nearer ones finest, before one is near enough to see the change: as far off as the screen shows a wall's words
+// finer than the middle detail holds them (further, on a sharper screen), and a margin; one drawing per frame
 function setLevel(s, lvl) {
   const tex = lvl === HI_K ? 'hi' : lvl === MID_K ? 'mid' : 'lo';
   if (!s[tex]) { s[tex] = bake(s, lvl); if (tex === 'hi') HI_N++; }
   setTex(s, s[tex]); s.level = lvl;
 }
 function dropLevel(s, tex) { if (!s[tex]) return; s[tex].dispose(); s[tex] = null; if (tex === 'hi') HI_N--; }
+const LOD_B = new THREE.Vector2();
+const hiNear = () => { renderer.getDrawingBufferSize(LOD_B); return clamp(LOD_B.y / (2 * Math.tan(VFOV / 2) * MID_K) * 1.35, 4, 9); };
 function updateLOD() {
   let best = null, bd = 1e9, bestLvl = 0;
+  const near = hiNear(), letGo = near + 2.5;
   for (const s of SURFS) {
     if (!s.pos) continue;
     const d = Math.max(0, Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius);
-    const want = d < 3.6 ? HI_K : d < 12 ? MID_K : LO_K;
+    const want = d < near ? HI_K : MID_K;
     if (want > s.level) { const pr = d - (want === HI_K ? 100 : 0); if (pr < bd) { bd = pr; best = s; bestLvl = want; } }
-    // let go of detail that is no longer near (a margin, so it does not flicker)
-    if (s.level === HI_K && d > 5.5) { setTex(s, s.mid || s.lo); s.level = s.mid ? MID_K : LO_K; dropLevel(s, 'hi'); }
-    else if (s.level === MID_K && d > 15) { setTex(s, s.lo); s.level = LO_K; dropLevel(s, 'mid'); }
-    if (s.hi && s.level !== HI_K && d > 5.5) dropLevel(s, 'hi');
+    // let go of the finest detail that is no longer near (a margin, so it does not flicker); the middle is kept
+    if (s.level === HI_K && d > letGo) { setTex(s, s.mid || s.lo); s.level = s.mid ? MID_K : LO_K; dropLevel(s, 'hi'); }
+    if (s.hi && s.level !== HI_K && d > letGo) dropLevel(s, 'hi');
   }
   if (best) {
     if (bestLvl === HI_K && HI_N >= HI_MAX) { // keep only the nearest fine ones
@@ -5200,8 +5220,12 @@ function frame(now) {
     buildWorld();
     buildWalk();
     enterSpace(spaceAt(me.x, me.z)); scene.fog.color.copy(fogTarget.c); scene.fog.density = fogTarget.d;
-    // the view behind the start screen is drawn finely at once
-    for (const s of SURFS) if (s.pos && Math.hypot(s.pos.x - me.x, s.pos.z - me.z) < 12) setLevel(s, MID_K);
+    // every wall's words at the middle detail now, and sent to the screen now (not on the way, where they would be seen
+    // sharpening, or stall a step); the things in the rooms made ready to draw as well
+    let nb = 0;
+    for (const s of SURFS) if (s.pos && s.level < MID_K) { setLevel(s, MID_K); renderer.initTexture(s.mid); if (++nb % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    for (const s of SURFS) if (s.pos && HI_N < HI_MAX && Math.max(0, Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius) < hiNear()) { setLevel(s, HI_K); renderer.initTexture(s.hi); }
+    try { renderer.compile(scene, camera); } catch (e) { console.warn(e); }
     const rep = runChecks();
     console.info('[exhibition check]', JSON.stringify(rep));
     $('#sLoad').textContent = '';
