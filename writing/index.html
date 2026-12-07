@@ -281,7 +281,10 @@ const SPACES = [
   {key: 'MT',  kind: 'crater',r: [-14.0, -58.5, 34.6, .2], h: 34, floorR: [-14.0, -3.0, 34.6, .2], mapR: [-14.0, -9.0, 34.6, .2], noCeil: true}, // 241: the crater, dark
   {key: 'MW',  kind: 'hall',  r: [14.9, 3.4, 34.6, 6.6],    h: 3.2},  // a walk towards the moon: pages 10-16, left and right in turn
   {key: 'WH',  kind: 'tide',  r: [29.9, .5, 34.6, 3.1],     h: 3.4, bay: 'MW'},  // 386: a room off the walk that fills while one reads (in from the walk, and out to it again)
-  {key: 'BD',  kind: 'white', r: [22.0, .5, 26.4, 3.1],     h: 3.0, bay: 'MW'},  // 301, at the author's word: a room of its own off the walk, a bed in it and a pair of shoes in the bed's middle
+  // 301, at the author's word: a room of its own off the walk, a bed in it and a pair of shoes in the bed's middle; and
+  // 302 on the wall one came in through, beside the doorway. Off the walk's bare south wall at its west end, across from
+  // the way in from the crater (so that the walk's north wall has no more doorways than it had)
+  {key: 'BD',  kind: 'white', r: [14.9, 6.9, 20.4, 10.9],   h: 3.0, bay: 'MW'},
   {key: 'MC',  kind: 'dusk',  r: [34.9, 0, 42.9, 10],       h: 7.0},  // the moon over still water: 263, and 263-2 in the water
   {key: 'B',   kind: 'black', r: [35.5, 10.3, 37.9, 19.3],  h: 2.8},  // the black spread, pages 18-19
   {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-32, round two free walls
@@ -322,7 +325,7 @@ const SPACES = [
 // (where the two spaces lie apart, the doorway is a short passage between them)
 const DOORS = [
   ['MT', 'G1', 'ns', 9.5, 11.1, 2.9], ['MT', 'MW', 'ns', 17.4, 19.0, 2.9], ['MW', 'MC', 'ew', 3.7, 6.3, 2.9],
-  ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6], ['BD', 'MW', 'ns', 23.8, 25.0, 2.6],
+  ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6], ['MW', 'BD', 'ns', 17.6, 18.8, 2.6],
   ['MC', 'B', 'ns', 35.8, 37.6, 2.4], ['B', 'G2', 'ns', 35.8, 37.6, 2.4],
   ['G2', 'HF', 'ns', 26.7, 28.2, 2.8],
   ['RR', 'G2', 'ns', 26.8, 28.4, 2.8], ['RA', 'RR', 'ew', 10.8, 12.4, 2.6], ['RA', 'G3a', 'ns', 21.2, 22.8, 2.8],
@@ -377,14 +380,16 @@ const RUNS = [
   // the walk to the moon: 10 at the end it starts from, then right and left in turn
   ['MW', 'W', 6.3, 3.7, [10]],
   ['MW', 'S', 22.5, 19.2, [11]],
-  // 12, at the author's word: 373 and 302 side by side at eye level, as the others hang (373 set flush left); 301 in a room
-  // of its own beside them, over a bed
-  ['MW', 'N', 19.2, 23.6, [{ids: '373'}, {ids: '302'}]],
-  ['BD', 'N', 22.3, 26.1, [{ids: '301'}]],
+  // 12, at the author's word: 373 at eye level, as the others hang (set flush left); 301 in a room of its own off the
+  // walk, over a bed (its doorway across from the way in); and 302 in that room on the wall one came in through, beside
+  // the doorway
+  ['MW', 'N', 19.2, 24.2, [{ids: '373'}]],
+  ['BD', 'S', 20.1, 16.3, [{ids: '301'}]],
+  ['BD', 'N', 14.95, 17.45, [{ids: '302'}]],
   ['MW', 'S', 25.85, 22.5, [{ids: '650'}]],
-  ['MW', 'N', 25.2, 27.75, [{ids: '663'}]],
+  ['MW', 'N', 24.2, 27.45, [{ids: '663'}]],
   ['MW', 'S', 29.05, 25.85, [{ids: '234'}]],
-  ['MW', 'N', 27.75, 30.5, [{ids: '658'}]],
+  ['MW', 'N', 27.45, 30.5, [{ids: '658'}]],
   ['MW', 'S', 31.95, 29.05, [{ids: '310-2'}]],
   ['WH', 'N', 30.1, 34.4, [{ids: '386'}]],                    // under its line, which the water rises to
   ['MW', 'S', 34.3, 31.95, [16]],
