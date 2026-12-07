@@ -272,7 +272,10 @@ const SPACES = [
   {key: 'WH',  kind: 'tide',  r: [29.9, .5, 34.6, 3.1],     h: 3.4, bay: 'MW'},  // 386: a room off the walk that fills while one reads (in from the walk, and out to it again)
   {key: 'MC',  kind: 'dusk',  r: [34.9, 0, 42.9, 10],       h: 7.0},  // the moon over still water: 263, and 263-2 in the water
   {key: 'B',   kind: 'black', r: [35.5, 10.3, 37.9, 19.3],  h: 2.8},  // the black spread, pages 18-19
-  {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-33, round two free walls
+  {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-32, round two free walls
+  // 642 (at the author's word): a room of its own off the west room of G2, as the crater is 241's; its east side open from
+  // floor to ceiling onto a field, a fence across it (a bay: in from G2 and out to it again)
+  {key: 'HF',  kind: 'white', r: [26.3, 30.9, 31.6, 35.9],  h: 3.6, bay: 'G2', holes: {E: [[31.15, 35.75, 0, 9]]}},
   {key: 'RR',  kind: 'red',   r: [26.3, 10.3, 33.6, 19.3],  h: 5.2},  // 592
   {key: 'RA',  kind: 'red',   r: [20.7, 10.3, 26.0, 19.3],  h: 3.0},  // 592-2, only after 592
   {key: 'G3a', kind: 'white', r: [14.6, 19.6, 26.0, 30.6],  h: 4.2},  // pages 36-41, in two rooms
@@ -308,6 +311,7 @@ const DOORS = [
   ['MT', 'G1', 'ns', 9.5, 11.1, 2.9], ['MT', 'MW', 'ns', 17.4, 19.0, 2.9], ['MW', 'MC', 'ew', 3.7, 6.3, 2.9],
   ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6],
   ['MC', 'B', 'ns', 35.8, 37.6, 2.4], ['B', 'G2', 'ns', 35.8, 37.6, 2.4],
+  ['G2', 'HF', 'ns', 26.7, 28.2, 2.8],
   ['RR', 'G2', 'ns', 26.8, 28.4, 2.8], ['RA', 'RR', 'ew', 10.8, 12.4, 2.6], ['RA', 'G3a', 'ns', 21.2, 22.8, 2.8],
   ['RN', 'G3a', 'ew', 19.95, 21.55, 2.6], ['RN', 'G3b', 'ns', 9.2, 10.8, 2.6], ['RK', 'G3b', 'ew', 28.6, 30.2, 2.8],
   // 540: out of the first bay onto the strip, and off its far end into the second bay
@@ -379,11 +383,11 @@ const RUNS = [
   ['G2', 'S', 42.6, 32.45, [{ids: '306'}, 25, 26]],
   ['F2', 'E', 30.3, 24.9, [27]],
   ['G2', 'N', 32.45, 35.5, [[28, 29]]],
-  // pages 30-33: down the west room of G2 and up to the way out
+  // pages 30-32: down the west room of G2 and up to the way out; 33 in its own room off it
   ['F2', 'W', 24.9, 30.3, [{ids: '488'}]],
-  ['G2', 'S', 31.55, 26.6, [{ids: '327'}]],
+  ['G2', 'S', 29.85, 28.3, [{ids: '327'}]],                     // (where it hung, short of the doorway into 642's room)
   ['G2', 'W', 30.3, 19.9, [{ids: '678'}, {ids: '538'}, {page: 32, keep: true}]],
-  ['G2', 'N', 28.7, 31.55, [33]],
+  ['HF', 'S', 31.1, 27.6, [33]],                                 // facing the way in, the field open on its left
   ['RR', 'N', 26.6, 33.3, [34]],
   ['RA', 'W', 18.9, 12.9, [35]],
   // pages 36-41: the east room of G3a, then round the free wall into the west room
@@ -441,9 +445,9 @@ const SIGNS = [
 ];
 // faces that hold no piece but are given to something else on purpose: the cut, the title page, the crater's room, the
 // whale's room; the dark of the black rooms (the black spread's corridor, and the room the chair stands in); the evening
-// over the moon's water; 69's water round its room; the back cover's cut
+// over the moon's water; 69's water round its room; the back cover's cut; 642's room's open side, onto its field
 const DRESSED = new Set(['VE', 'G1W', 'TWW', 'MTN', 'MTE', 'MTS', 'MTW', 'WHW', 'WHE', 'WHS', 'BW', 'KE', 'KS', 'KW',
-  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E']);
+  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E', 'HFE']);
 // the title page faces the cut, on the free wall in the first room
 const TITLE_WALL = {x: 9.0, d: .2, zc: 4.95};
 // pages 61-62 (종륜) go round a drum in the court, the first page towards the way in
@@ -605,10 +609,11 @@ function stage() {
   // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now); a
   // turn in 4 s (24 s at first, then 8 s: each time faster at the author's word)
   makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 4, page: 40});
-  // 642 (at the author's word): read up close for 3 s (5 s at first), and turned round one stands in a wide field, a house of two floors
-  // alone before one; turned back, the wall is field too, and a hole where the words were; down it, one is back before
-  // the words. Once in a visit
-  if (SP.G2) makeHomeField({id: '642', sp: SP.G2, face: 'N', hold: 3, house: 36, far: 26, hole: 1.5});
+  // 642 (at the author's word): out of its room's open side a wide field, a fence across the opening, and far off
+  // across the field the house, alone (its field was once a place the building turned into while one read it: no more).
+  // The field lies where the building is not: south of G2 and on east of it (land), along the building's own side (wall)
+  if (SP.HF) makeFieldRoom({sp: SP.HF, face: 'E', from: SP.G2, door: [26.7, 28.2], house: [64.5, 37.5], turn: .6,
+    land: [[31.6, 31.1, 43.7, 56.7], [43.7, 20.0, 80.0, 45.7]], wall: {z: 31.1, x0: 31.6, x1: 43.7, h: 5.0}});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
@@ -4495,16 +4500,11 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, from (the room it 
   return {surf, top};
 }
 
-/* ----- 642 (at the author's word): read up close for a while, and the building goes, unseen. Turned round, one stands in
-   a wide field, a house of two floors standing alone before one; turned back, where the words were is field too, and a
-   hole in the ground; down the hole, one is back where one stood, before the words. Once in a visit.
-   The field is a scene of its own, drawn in place of the building's (FX.render); while it is there one walks by its
-   ground (FX.walkIn), is in none of the building's rooms, and picks only what is in it (FX.pickPool). The building is
-   left as it is.
-   Each change is made only where it cannot be seen. At the first, what was in view stays: the building is still drawn
-   inside the view as it was at that moment (clipped to it), and only outside it is there field; so nothing on the screen
-   changes. Once that is all out of sight, the building is gone, and the hole is where the words were. Taken elsewhere
-   meanwhile (the plan, the list), the field ends there ----- */
+/* ----- 642 (at the author's word): its own room, as the crater is 241's, open on one side onto a wide field, a fence
+   across the opening; far off across the field a house of two floors stands alone. The field is seen only, never walked:
+   a box closed round it, coloured by the way one looks (the sky above the horizon; below it the field's ground, where the
+   look would meet it), so that it goes on out of sight; inside the box the near ground, the grass and the house, and along
+   one side the building's own wall. It is drawn only while it can be seen: from the room, or into it through its doorway */
 const VNOISE = `
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   float a = h11(dot(i, vec2(1., 157.))), b = h11(dot(i + vec2(1., 0.), vec2(1., 157.)));
@@ -4822,22 +4822,17 @@ function makeCabin(U) {
   return {mesh, foot: [-HX - EXT - .1, 5.35, -HZ - EXT - .1, PD1 + .7]};
 }
 
-function makeHomeField(o) {   // {id, sp, face ('N', 'E', 'S', 'W': the wall the piece hangs on), hold (s), house (m), far (m), hole (m across), turn (rad)}
-  const t = TARGETS.find(q => q.id === o.id); if (!t) return;
-  const sp = o.sp, fi = faceInfo(sp, o.face), h = sp.h, n = new THREE.Vector3(fi.nx, 0, fi.nz);
-  const alongOf = (x, z) => fi.axis === 'x' ? x : z;
-  const offOf = (x, z) => fi.axis === 'x' ? (z - fi.fixed) * fi.nz : (x - fi.fixed) * fi.nx;   // (into the room)
-  const P = (a, off) => fi.axis === 'x' ? [a, fi.fixed + fi.nz * off] : [fi.fixed + fi.nx * off, a];
-  const ta = alongOf(t.x, t.z), GY = -.012;   // (the field's ground a hair under the building's floor, which may still be in view)
-  const ST = {state: 'idle'}; FX.home = ST;
-  const F = new THREE.Scene(), own = [], add = m => { F.add(m); own.push(m); return m; };
-  const HAZE = C('#e5e8e2'); F.background = HAZE.clone(); F.fog = new THREE.FogExp2(HAZE.clone(), .01);
-  const [cx, cz] = P(ta, 1.3);   // (about where one stands)
-  // where the house stands, and how it is turned: its porch towards one, a little round, so that the gable shows too
-  const hp = P(ta, o.house || 36), ry = Math.atan2(-n.x, -n.z) + (o.turn ?? .6);
-  // the sun: behind one and to the left as one faces the house, 40° up; the maps of its shade, made when first needed
-  const toHouse = new THREE.Vector3(n.x, 0, n.z), right = new THREE.Vector3(-n.z, 0, n.x);
-  const SUN = toHouse.clone().multiplyScalar(-.866).addScaledVector(right, -.5).normalize().multiplyScalar(Math.cos(.7)).add(new THREE.Vector3(0, Math.sin(.7), 0)).normalize();
+function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its doorway is in), door: [from, to] (along that wall), house: [x, z], turn, land: [[x0, z0, x1, z1], ...], wall: {z, x0, x1, h}}
+  const sp = o.sp, fi = faceInfo(sp, o.face), [oa, ob] = sp.holes[o.face][0], ox = fi.fixed, LAND = o.land, W = o.wall, TOP = 30;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), O = [ox, (oa + ob) / 2];   // (the middle of the opening)
+  const root = new THREE.Group(); root.visible = false; scene.add(root);
+  const HAZE = C('#e5e8e2');
+  // where the house stands, and how it is turned: its porch towards the opening, a little round, so that the gable shows too
+  const hp = o.house, toHouse = V(hp[0] - O[0], 0, hp[1] - O[1]).normalize(), ry = Math.atan2(-toHouse.x, -toHouse.z) + (o.turn ?? .6);
+  // the sun: behind one and to the right as one looks out at the house, 40° up (so that it falls on the front of the house
+  // and on the building's wall along the field); the maps of its shade, made when the field is first seen
+  const right = V(-toHouse.z, 0, toHouse.x);
+  const SUN = toHouse.clone().multiplyScalar(-.866).addScaledVector(right, .5).normalize().multiplyScalar(Math.cos(.7)).add(V(0, Math.sin(.7), 0)).normalize();
   const SZ = TOUCH ? 1024 : 2048, depthRT = (sz, cmp) => {
     const d = new THREE.DepthTexture(sz, sz); if (cmp) { d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; }
     return new THREE.WebGLRenderTarget(sz, sz, {depthTexture: d});
@@ -4846,92 +4841,140 @@ function makeHomeField(o) {   // {id, sp, face ('N', 'E', 'S', 'W': the wall the
   const L = {uSunMap: {value: rtSun.depthTexture}, uCover: {value: rtTop.depthTexture}, uSunM: {value: new THREE.Matrix4()}, uCoverM: {value: new THREE.Matrix4()},
     uSunDir: {value: SUN}, uSunCol: {value: new THREE.Color(1, .9, .74).multiplyScalar(1.5)}, uSkyCol: {value: new THREE.Color(.58, .67, .82).multiplyScalar(.72)},
     uGndCol: {value: new THREE.Color(.45, .45, .3).multiplyScalar(.55)}, uSunTx: {value: 1 / SZ}, uTopY: {value: 20}, uCN: {value: .1}, uCF: {value: 25}, uLit: {value: 0}};
-  // the sky: pale at the horizon, a soft blue above, thin high cloud drifting; a soft brightness where the sun is
-  const sky = add(new THREE.Mesh(new THREE.SphereGeometry(280, 48, 24), new THREE.ShaderMaterial({
-    uniforms: {uHz: {value: HAZE}, uTop: {value: C('#a7c1d5')}, uT: FX.t, uSunDir: L.uSunDir},
-    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform vec3 uHz, uTop, uSunDir; uniform float uT; varying vec3 vD; ${GLSL_HASH} ${VNOISE}
-      void main() {
-        float e = max(vD.y, 0.);
-        vec3 c = mix(uHz, uTop, pow(smoothstep(0., .6, e), .8));
-        vec2 q = vD.xz / (vD.y + .3) * 2.4 + vec2(uT * ${(.012 * RATE).toFixed(4)}, 0.);
-        float cl = vn(q) * .6 + vn(q * 2.3) * .3 + vn(q * 5.1) * .1;
-        c = mix(c, vec3(.96, .965, .96), smoothstep(.55, .85, cl) * .5 * smoothstep(.03, .25, e));
-        float sd = max(dot(normalize(vD), uSunDir), 0.);
-        c = mix(c, vec3(1., .97, .9), clamp(pow(sd, 260.) * .8 + pow(sd, 14.) * .16, 0., 1.));
-        gl_FragColor = vec4(c, 1.);
-        #include <colorspace_fragment>
-      }`,
-    side: THREE.BackSide, depthWrite: false})));
-  sky.renderOrder = -1; sky.frustumCulled = false;
-  // the ground: grass in broad patches, some of it dry, light passing over it as the wind goes; the hole, once there
-  const G = {uT: FX.t, uFog: {value: F.fog.color}, uFogD: {value: F.fog.density}, uHole: {value: new THREE.Vector3(0, 0, 0)},
-    uApex: {value: new THREE.Vector3()},
-    uA: {value: C('#879a58')}, uB: {value: C('#aebb76')}, uDry: {value: C('#c4bd8c')}, uSoil: {value: C('#6c5f4e')},
-    uHouse: {value: new THREE.Vector4(hp[0], hp[1], Math.cos(ry), Math.sin(ry))}, uDirt: {value: C('#9a8d72')},
-    uStand: {value: new THREE.Vector2(...P(ta, -.3))}, uStraw: {value: C('#cbbb8c')}, ...L};
+  const G = {uT: FX.t, uFog: {value: HAZE}, uFogD: {value: .01}, uHz: {value: HAZE}, uTop: {value: C('#a7c1d5')},
+    uA: {value: C('#879a58')}, uB: {value: C('#aebb76')}, uDry: {value: C('#c4bd8c')}, uDirt: {value: C('#9a8d72')}, uStraw: {value: C('#cbbb8c')},
+    uHouse: {value: new THREE.Vector4(hp[0], hp[1], Math.cos(ry), Math.sin(ry))}, uWall: {value: new THREE.Vector4(W.z, W.x0, W.x1, W.h)}, ...L};
   const WIND = `float wind(vec2 p, float t) { return sin(dot(p, vec2(.36, .22)) - t * ${(1.1 * RATE).toFixed(3)} + vn(p * .05) * 4.); }`;
-  const ground = add(new THREE.Mesh(new THREE.CircleGeometry(270, 160), new THREE.ShaderMaterial({
-    uniforms: G,
-    vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uT, uFogD; uniform vec3 uFog, uA, uB, uDry, uSoil, uHole, uDirt; uniform vec4 uHouse; varying vec3 vW; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE} ${WIND}
+  const VS = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
+
+  // the box round the field: its edges, where no other part of the field lies beyond them ({ax: the axis it runs along,
+  // c: its line, a0-a1: its stretch}); in it, where the building's wall stands and where the room opens onto it
+  const EPS = 1e-6, edges = [];
+  for (const [x0, z0, x1, z1] of LAND) for (const e of [{ax: 'x', c: z0, a0: x0, a1: x1, s: 1}, {ax: 'x', c: z1, a0: x0, a1: x1, s: -1}, {ax: 'z', c: x0, a0: z0, a1: z1, s: 1}, {ax: 'z', c: x1, a0: z0, a1: z1, s: -1}]) {
+    let parts = [[e.a0, e.a1]];
+    for (const [qx0, qz0, qx1, qz1] of LAND) {
+      const beyond = e.ax === 'x' ? (Math.abs((e.s > 0 ? qz1 : qz0) - e.c) < EPS ? [qx0, qx1] : null) : (Math.abs((e.s > 0 ? qx1 : qx0) - e.c) < EPS ? [qz0, qz1] : null);
+      if (beyond) parts = parts.flatMap(([a, b]) => [[a, Math.min(b, beyond[0])], [Math.max(a, beyond[1]), b]]).filter(([a, b]) => b - a > EPS);
+    }
+    for (const [a0, a1] of parts) edges.push({...e, a0, a1,
+      wall: e.ax === 'x' && Math.abs(e.c - W.z) < EPS, open: e.ax === 'z' && Math.abs(e.c - ox) < EPS});
+  }
+  // (each face turned to the inside, and drawn from there only: where a side stands in the line of the room's wall, the
+  // room's wall is what the room sees)
+  const box = [], quad = (A, B, Cc, D, flip) => flip ? box.push(...A, ...D, ...Cc, ...A, ...Cc, ...B) : box.push(...A, ...B, ...Cc, ...A, ...Cc, ...D);
+  const at = (e, a, y) => e.ax === 'x' ? [a, y, e.c] : [e.c, y, a];
+  for (const e of edges) {
+    const holes = e.wall ? [[W.x0, W.x1, 0, W.h]] : e.open ? [[oa, ob, 0, sp.h]] : [], flip = e.ax === 'x' ? e.s < 0 : e.s > 0;
+    const xs = [e.a0, e.a1]; for (const [f, t] of holes) for (const v of [f, t]) if (v > e.a0 && v < e.a1) xs.push(v);
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i < xs.length - 1; i++) {
+      const a = xs[i], b = xs[i + 1], m = (a + b) / 2; let y = 0;
+      for (const [f, t, y0, y1] of holes) if (f <= m && t >= m) { if (y0 > y) quad(at(e, a, y), at(e, b, y), at(e, b, y0), at(e, a, y0), flip); y = Math.max(y, y1); }
+      if (y < TOP) quad(at(e, a, y), at(e, b, y), at(e, b, TOP), at(e, a, TOP), flip);
+    }
+  }
+  for (const [x0, z0, x1, z1] of LAND) for (const y of [0, TOP]) quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], y === 0);
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(box, 3));
+  // coloured by the way one looks: below the horizon the ground where the look meets it (on the floor, the floor itself;
+  // through a side, the ground beyond it, so that the field goes on out of sight), above it the sky
+  root.add(new THREE.Mesh(bg, new THREE.ShaderMaterial({uniforms: G, vertexShader: VS,
+    fragmentShader: `uniform float uT, uFogD; uniform vec3 uFog, uHz, uTop, uA, uB, uDry, uDirt; uniform vec4 uHouse, uWall; varying vec3 vW; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE} ${WIND}
       void main() {
-        vec2 p = vW.xz, hv = p - uHole.xy; float hd = length(hv);
-        float hr = uHole.z * (.86 + .14 * vn(normalize(hv + 1e-5) * 2.5 + 3.));   // (a ragged edge)
-        if (uHole.z > 0. && hd < hr) discard;
-        float big = vn(p * .045) * .6 + vn(p * .11) * .4, fine = vn(p * .9) * .5 + vn(p * 2.3) * .5;
-        vec3 c = mix(uA, uB, smoothstep(.3, .75, big));
-        c = mix(c, uDry, smoothstep(.62, .9, vn(p * .07 + 9.)) * .55);
-        c *= .9 + .2 * fine;
-        // under the grass: darker, in fine streaks of fallen blades (further off, the field's own colour, as its tips make it)
-        vec2 sq = vec2(dot(p, vec2(.85, .52)), dot(p, vec2(-.52, .85)));
-        float st = mix(vn(sq * vec2(1.6, 19.)) * .6 + vn(sq * vec2(4., 41.)) * .4, .5, clamp(fwidth(sq.y) * 30. - .5, 0., 1.));
-        c *= mix(vec3(${TOUCH ? '.46, .5, .42' : '.3, .34, .27'}) + .22 * st, vec3(1.), smoothstep(14., 60., distance(cameraPosition.xz, p)));   // (fewer blades on a phone: less dark between them)
-        c *= 1. + .06 * smoothstep(.2, 1., wind(p, uT));
-        if (uHole.z > 0. && hd < hr + .3) c = mix(uSoil * mix(.55, 1., smoothstep(hr, hr + .05, hd)), c, smoothstep(hr + .04, hr + .14 + .08 * fine, hd));   // (a lip of bare earth)
-        // round the house: earth worn bare, and its shade
-        vec2 hq = p - uHouse.xy;
-        if (dot(hq, hq) < 380.) {
-          vec2 lc = vec2(hq.x * uHouse.z - hq.y * uHouse.w, hq.x * uHouse.w + hq.y * uHouse.z) - vec2(.4, 1.3), bq = abs(lc) - vec2(4.6, 4.3);
-          float sd = length(max(bq, 0.)) + min(max(bq.x, bq.y), 0.) - 1.2 + (vn(lc * .8) - .5) * 1.3 + (vn(lc * 3.) - .5) * .35;
-          c = mix(c, uDirt * (.85 + .3 * fine), smoothstep(.5, -.5, sd) * .75);
-          vec3 gw = vec3(p.x, ${GY}, p.y);
-          c *= mix(shadeK(), vec3(1.), sunVis(gw, vec3(0., 1., 0.))) * mix(.5, 1., skyVis(gw, vec3(0., 1., 0.)));
+        vec3 v = normalize(vW - cameraPosition), c;
+        float t = cameraPosition.y / max(-v.y, 1e-4); vec2 p = cameraPosition.xz + v.xz * t;
+        vec2 sq = vec2(dot(p, vec2(.85, .52)), dot(p, vec2(-.52, .85))); float fw = fwidth(sq.y);
+        if (v.y < 0. && t < 400.) {
+          // grass in broad patches, some of it dry, light passing over it as the wind goes
+          float big = vn(p * .045) * .6 + vn(p * .11) * .4, fine = mix(vn(p * .9) * .5 + vn(p * 2.3) * .5, .5, smoothstep(25., 70., t));
+          c = mix(uA, uB, smoothstep(.3, .75, big));
+          c = mix(c, uDry, smoothstep(.62, .9, vn(p * .07 + 9.)) * .55);
+          c *= .9 + .2 * fine;
+          // under the grass: darker, in fine streaks of fallen blades (further off, the field's own colour, as its tips make it)
+          float st = mix(vn(sq * vec2(1.6, 19.)) * .6 + vn(sq * vec2(4., 41.)) * .4, .5, clamp(fw * 30. - .5, 0., 1.));
+          c *= mix(vec3(${TOUCH ? '.46, .5, .42' : '.3, .34, .27'}) + .22 * st, vec3(1.), smoothstep(14., 60., distance(cameraPosition.xz, p)));   // (fewer blades on a phone: less dark between them)
+          c *= 1. + .06 * smoothstep(.2, 1., wind(p, uT));
+          // along the foot of the building's wall, a little shade
+          if (p.x > uWall.y && p.x < uWall.z) c *= .78 + .22 * smoothstep(0., 1.6, p.y - uWall.x);
+          // round the house: earth worn bare, and its shade
+          vec2 hq = p - uHouse.xy;
+          if (dot(hq, hq) < 380.) {
+            vec2 lc = vec2(hq.x * uHouse.z - hq.y * uHouse.w, hq.x * uHouse.w + hq.y * uHouse.z) - vec2(.4, 1.3), bq = abs(lc) - vec2(4.6, 4.3);
+            float sd = length(max(bq, 0.)) + min(max(bq.x, bq.y), 0.) - 1.2 + (vn(lc * .8) - .5) * 1.3 + (vn(lc * 3.) - .5) * .35;
+            c = mix(c, uDirt * (.85 + .3 * fine), smoothstep(.5, -.5, sd) * .75);
+            vec3 gw = vec3(p.x, 0., p.y);
+            c *= mix(shadeK(), vec3(1.), sunVis(gw, vec3(0., 1., 0.))) * mix(.5, 1., skyVis(gw, vec3(0., 1., 0.)));
+          }
+          float f = 1. - exp(-t * t * uFogD * uFogD);
+          c = mix(c, uFog, max(f, smoothstep(110., 250., t)));
+        } else if (v.y < 0.) c = uFog;
+        else {
+          // the sky: pale at the horizon, a soft blue above, thin high cloud drifting; a soft brightness where the sun is
+          float e = v.y;
+          c = mix(uHz, uTop, pow(smoothstep(0., .6, e), .8));
+          vec2 q = v.xz / (v.y + .3) * 2.4 + vec2(uT * ${(.012 * RATE).toFixed(4)}, 0.);
+          float cl = vn(q) * .6 + vn(q * 2.3) * .3 + vn(q * 5.1) * .1;
+          c = mix(c, vec3(.96, .965, .96), smoothstep(.55, .85, cl) * .5 * smoothstep(.03, .25, e));
+          float sd = max(dot(v, uSunDir), 0.);
+          c = mix(c, vec3(1., .97, .9), clamp(pow(sd, 260.) * .8 + pow(sd, 14.) * .16, 0., 1.));
         }
-        float d = distance(cameraPosition, vW), f = 1. - exp(-d * d * uFogD * uFogD);
-        c = mix(c, uFog, max(f, smoothstep(110., 250., d)));
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`})));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(cx, GY, cz);
-  // the house: a log cabin, standing alone before one as one turns round from the wall
-  const {mesh: house, foot} = makeCabin({uFog: {value: F.fog.color}, uFogD: {value: F.fog.density}, uHz: sky.material.uniforms.uHz, uTop: sky.material.uniforms.uTop, ...L});
-  add(house); house.position.set(hp[0], GY, hp[1]); house.rotation.y = ry; house.layers.enable(1);   // (layer 1: what the sun's maps see)
-  // the grass: clumps of curved blades, thick round where one stands, on the way to the house and round it, coarser
-  // tufts far off; taller in patches, here and there a stem gone to seed, dry in places as the ground is; short round
-  // where the hole will be (so that it shows), none on the worn earth by the house; the wind goes over it in waves. One blade drawn many
-  // times over (each its own place, height, lean), shaped on the graphics card
+  // the building's own wall along the field, white, in the sun (the room's doorway into it is in another wall)
+  const wn = Math.sign(O[1] - W.z) || 1, wg = new THREE.BufferGeometry();   // (it faces the field)
+  wg.setAttribute('position', new THREE.Float32BufferAttribute(wn > 0 ? [W.x0, 0, W.z, W.x1, 0, W.z, W.x1, W.h, W.z, W.x0, 0, W.z, W.x1, W.h, W.z, W.x0, W.h, W.z]
+    : [W.x0, 0, W.z, W.x1, W.h, W.z, W.x1, 0, W.z, W.x0, 0, W.z, W.x0, W.h, W.z, W.x1, W.h, W.z], 3));
+  root.add(new THREE.Mesh(wg, new THREE.ShaderMaterial({uniforms: {...G, uC: {value: C(sp.th.wall)}, uN: {value: V(0, 0, wn)}}, vertexShader: VS,
+    fragmentShader: `uniform float uFogD; uniform vec3 uFog, uC, uN; varying vec3 vW; ${FIELD_LIGHT}
+      void main() {
+        vec3 lit = uSunCol * max(dot(uN, uSunDir), 0.) + uSkyCol * .62 + uGndCol * .5;
+        vec3 c = uC * lit * (.8 + .2 * smoothstep(0., .8, vW.y));
+        float d = distance(cameraPosition, vW); c = mix(c, uFog, 1. - exp(-d * d * uFogD * uFogD));
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`})));
+
+  // the house: a log cabin, alone far off across the field
+  const {mesh: house, foot} = makeCabin({uFog: G.uFog, uFogD: G.uFogD, uHz: G.uHz, uTop: G.uTop, ...L});
+  root.add(house); house.position.set(hp[0], 0, hp[1]); house.rotation.y = ry; house.layers.enable(1);   // (layer 1: what the sun's maps see)
+
+  // the grass: clumps of curved blades, thick before the opening and thinning away from it (further off the field's own
+  // ground carries it), and tufts round the house; taller in patches, here and there a stem gone to seed, dry in places as
+  // the ground is; none on the worn earth by the house; the wind goes over it in waves. One blade drawn many times over
+  // (each its own place, height, lean), shaped on the graphics card
   const gr = seeded(642), cr = Math.cos(ry), sr = Math.sin(ry), local = (x, z) => { const dx = x - hp[0], dz = z - hp[1]; return [dx * cr - dz * sr, dx * sr + dz * cr]; };
   const inHouse = (x, z, m) => { const [lx, lz] = local(x, z); return lx > foot[0] - m && lx < foot[1] + m && lz > foot[2] - m && lz < foot[3] + m; };
   const worn = (x, z) => {   // (as the ground's shader has it, without its ragged edge)
     const [lx, lz] = local(x, z), bx = Math.abs(lx - .4) - 4.6, bz = Math.abs(lz - 1.3) - 4.3;
     return Math.min(1, Math.max(0, .5 - (Math.hypot(Math.max(bx, 0), Math.max(bz, 0)) + Math.min(Math.max(bx, bz), 0) - 1.2)));
   };
-  const NB = TOUCH ? 72000 : 220000, BW = TOUCH ? 1.8 : 1, iP = new Float32Array(NB * 3), iS = new Float32Array(NB * 4), iK = new Float32Array(NB);
-  // where the clumps go: [share, centre x, z, from r, to r]: round where one stands, out to the house's way, round the house, between, far off
-  const AREAS = [[.27, cx, cz, 0, 12], [.36, cx, cz, 12, 30], [.19, hp[0], hp[1], 4, 18], [.07, (cx + hp[0]) / 2, (cz + hp[1]) / 2, 0, 9], [.11, cx, cz, 30, 85]];
-  let nb = 0;
+  const inLand = (x, z) => LAND.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+  // (how far from a side of the box that is seen: the grass stops short of them, so that where the field goes on beyond
+  // them without its blades does not show. Seen from the room: not the wall, not the side it opens through, and only a side
+  // the opening lies on the inner side of)
+  const seen = edges.filter(e => !e.wall && !e.open && e.s * ((e.ax === 'x' ? O[1] : O[0]) - e.c) > 0);
+  const fromSide = (x, z) => Math.min(...seen.map(e => { const [a, c] = e.ax === 'x' ? [x, z] : [z, x]; return Math.hypot(a < e.a0 ? e.a0 - a : a > e.a1 ? a - e.a1 : 0, c - e.c); }));
+  const R = 15, NB = TOUCH ? 20000 : 48000, BW = TOUCH ? 1.8 : 1, iP = new Float32Array(NB * 3), iS = new Float32Array(NB * 4), iK = new Float32Array(NB);
+  let nb = 0, bx0 = 1e9, bz0 = 1e9, bx1 = -1e9, bz1 = -1e9;
   while (nb < NB) {
-    let u = gr(), A = AREAS[0]; for (const q of AREAS) { if (u < q[0]) { A = q; break; } u -= q[0]; }
-    const a = gr() * 6.2832, r = Math.sqrt(lerp(A[3] * A[3], A[4] * A[4], gr())), x = A[1] + Math.cos(a) * r, z = A[2] + Math.sin(a) * r;
-    if (inHouse(x, z, .05) || gr() < worn(x, z) * 1.05) continue;
-    const far = Math.hypot(x - cx, z - cz) > 30 && Math.hypot(x - hp[0], z - hp[1]) > 18, n = far ? 3 + Math.floor(gr() * 3) : 7 + Math.floor(gr() * 9);
-    const ch = .8 + gr() * .45, spread = .09 + gr() * .19, cs = gr();
+    let x, z, far;
+    if (gr() < .86) {   // before the opening, all the way thick to 6 m, then thinning to none at R
+      const r = R * Math.sqrt(gr()), a = (gr() - .5) * Math.PI;
+      if (gr() > (r < 6 ? 1 : 1 - (r - 6) / (R - 6))) continue;
+      x = O[0] + Math.cos(a) * r * -fi.nx; z = O[1] + Math.sin(a) * r; far = r > 9;
+    } else {            // round the house
+      const r = Math.sqrt(lerp(3.5 * 3.5, 13 * 13, gr())), a = gr() * 6.2832;
+      x = hp[0] + Math.cos(a) * r; z = hp[1] + Math.sin(a) * r; far = true;
+    }
+    if (!inLand(x, z) || x * -fi.nx < ox * -fi.nx + .05 || (x > W.x0 && x < W.x1 && Math.abs(z - W.z) < .06) || inHouse(x, z, .05) || gr() < worn(x, z) * 1.05) continue;
+    const side = fromSide(x, z); if (side < 3) continue;
+    const n = far ? 3 + Math.floor(gr() * 3) : 7 + Math.floor(gr() * 9), ch = (.8 + gr() * .45) * Math.min(1, .4 + .6 * (side - 3) / 3), spread = .09 + gr() * .19, cs = gr();
     for (let i = 0; i < n && nb < NB; i++, nb++) {
-      const b = gr() * 6.2832, rr = spread * Math.sqrt(gr()), seed = gr() < .03;
-      iP.set([x + Math.cos(b) * rr, z + Math.sin(b) * rr, gr() * 6.2832], nb * 3);
+      const b = gr() * 6.2832, rr = spread * Math.sqrt(gr()), seed = gr() < .03, px = x + Math.cos(b) * rr, pz = z + Math.sin(b) * rr;
+      iP.set([px, pz, gr() * 6.2832], nb * 3);
       iS.set([(.3 + .32 * gr()) * ch * (seed ? 1.45 : 1) * (far ? .9 : 1), (.016 + .018 * gr()) * (far ? 2.8 : 1) * BW, .08 + .42 * gr() * gr(), (cs * .5 + gr() * .5)], nb * 4);
       iK[nb] = seed ? 1 : 0;
+      bx0 = Math.min(bx0, px); bx1 = Math.max(bx1, px); bz0 = Math.min(bz0, pz); bz1 = Math.max(bz1, pz);
     }
   }
   // the blade: up from its root in three lengths to a point (a stem gone to seed swells near its top)
@@ -4943,24 +4986,24 @@ function makeHomeField(o) {   // {id, sp, face ('N', 'E', 'S', 'W': the wall the
   gg.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
   gg.setAttribute('iPos', new THREE.InstancedBufferAttribute(iP, 3)); gg.setAttribute('iShape', new THREE.InstancedBufferAttribute(iS, 4)); gg.setAttribute('iKind', new THREE.InstancedBufferAttribute(iK, 1));
   gg.instanceCount = nb;
-  const grass = add(new THREE.Mesh(gg, new THREE.ShaderMaterial({
+  // (where it all is, for leaving it undrawn when it is out of the view: the blades are put in place on the graphics card)
+  gg.boundingSphere = new THREE.Sphere(V((bx0 + bx1) / 2, .8, (bz0 + bz1) / 2), Math.hypot(bx1 - bx0, bz1 - bz0, 2) / 2 + 1.5);
+  root.add(new THREE.Mesh(gg, new THREE.ShaderMaterial({
     uniforms: G,
-    vertexShader: `uniform float uT; uniform vec3 uHole; uniform vec4 uHouse; uniform vec2 uStand;
+    vertexShader: `uniform float uT; uniform vec4 uHouse;
       attribute vec2 aTS; attribute vec3 iPos; attribute vec4 iShape; attribute float iKind;
       varying float vT, vS, vK, vSh, vKv, vLit, vDry; varying vec3 vW; ${FIELD_LIGHT} ${GLSL_HASH} ${VNOISE} ${WIND}
       void main() {
         vec2 root = iPos.xy; float t = aTS.x, s = iShape.w;
-        // taller in patches; short round where the hole will be
+        // taller in patches
         float tall = vn(root * .09 + 3.) * .65 + vn(root * .31 + 7.) * .35;
-        float h = iShape.x * mix(.6, 1.55, smoothstep(.35, .8, tall)) * mix(.5, 1., smoothstep(1.2, 3.4, distance(root, uStand)));
+        float h = iShape.x * mix(.6, 1.55, smoothstep(.35, .8, tall));
         float wt = iKind > .5 ? (t < .7 ? .3 : t < .99 ? 1.15 : 0.) : (t < .2 ? 1. : t < .6 ? .8 : t < .99 ? .5 : 0.);
         vec2 dir = vec2(cos(iPos.z), sin(iPos.z)), across = vec2(-dir.y, dir.x);
         // its own lean, and the wind's: waves going over the field, and a small stir of its own
         vec2 lean = dir * iShape.z + vec2(.85, .52) * (.1 + .24 * smoothstep(-.3, 1., wind(root, uT)) + .035 * sin(uT * ${(2.4 * RATE).toFixed(3)} + s * 40.));
         float L = dot(lean, lean);
         vec3 p = vec3(root.x + across.x * aTS.y * iShape.y * .5 * wt + lean.x * h * t * t, h * t * (1. - .3 * L * t * t / (1. + L)), root.y + across.y * aTS.y * iShape.y * .5 * wt + lean.y * h * t * t);
-        // (none in the hole: sunk deep under the ground)
-        if (uHole.z > 0. && distance(root, uHole.xy) < uHole.z * 1.1) p = vec3(root.x, -9., root.y);
         vW = p; vT = t; vS = s; vK = iKind;
         vLit = .8 + .3 * abs(dot(normalize(vec3(dir.x, .45, dir.y)), uSunDir));   // (each blade turned its own way to the sun)
         vDry = smoothstep(.62, .9, vn(root * .07 + 9.)) * .6 + step(.9, s) * .45;
@@ -4981,134 +5024,50 @@ function makeHomeField(o) {   // {id, sp, face ('N', 'E', 'S', 'W': the wall the
         #include <colorspace_fragment>
       }`,
     side: THREE.DoubleSide})));
-  grass.frustumCulled = false;
-  // the hole: where the words were, just behind the wall's line; earth going down into the dark
-  const HR = (o.hole || 1.5) / 2, hc = P(ta, -.3);
-  const pit = add(new THREE.Group()); pit.position.set(hc[0], GY, hc[1]); pit.visible = false;
-  const side = new THREE.CylinderGeometry(HR, HR * .88, 6, 56, 1, true); side.translate(0, -3, 0);
-  pit.add(new THREE.Mesh(side, new THREE.ShaderMaterial({
-    uniforms: {uSoil: G.uSoil},
-    vertexShader: `varying float vY; varying vec2 vA; void main() { vY = position.y; vA = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform vec3 uSoil; varying float vY; varying vec2 vA; ${GLSL_HASH} ${VNOISE}
-      void main() {
-        float g = vn(normalize(vA + 1e-5) * 3. + vec2(vY * 7., vY * 3.)) * .35 + .75;
-        gl_FragColor = vec4(uSoil * .7 * g * exp(vY * 2.6), 1.);
-        #include <colorspace_fragment>
-      }`,
-    side: THREE.BackSide})));
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(HR, 40), new THREE.MeshBasicMaterial({color: '#000000', fog: false}));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -5.99; pit.add(floor);
-  // made ready now, so that nothing is built at the moment it is needed
-  pit.visible = true; renderer.compile(F, camera); pit.visible = false;
-  // where one may stand there: within a long walk of where one stood, not in the house, not through the wall's line
-  // while the building is still in view
-  // (and up to the house and round it)
-  const FAR = o.far || 26;
-  const walkIn = (x, z) => {
-    if (ST.state === 'fall') return false;
-    if ((Math.hypot(x - cx, z - cz) > FAR && Math.hypot(x - hp[0], z - hp[1]) > 16) || inHouse(x, z, .1 + PR)) return false;
-    if (ST.state === 'wall') { const a = alongOf(x, z); if (a > fi.a0 - PR && a < fi.a1 + PR && offOf(x, z) < .1) return false; }
-    return true;
-  };
-  // the view at the moment the building goes: its four sides (a little wider, so its edges never show), and the room it
-  // holds (from just short of the wall to well past it, for what showed through a doorway)
-  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const cut = [0, 1, 2, 3].map(() => new THREE.Plane()), held = new THREE.Box3(), cv3 = V(0, 0, 0);
-  const freeze = () => {
-    pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
-    for (let i = 0; i < 4; i++) { cut[i].copy(frustum.planes[i]); cut[i].constant += .03; }
-    G.uApex.value.copy(camera.position);
-    held.makeEmpty();
-    const near = Math.max(.3, offOf(camera.position.x, camera.position.z) * .6);
-    for (const d of [near, 16]) for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      cv3.set(sx, sy, .5).unproject(camera).sub(camera.position).normalize();
-      held.expandByPoint(cv3.multiplyScalar(d / Math.max(.2, cv3.dot(V(-n.x, 0, -n.z)))).add(camera.position));
-    }
-  };
-  const inView = b => { pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); return frustum.intersectsBox(b); };
-  const pitBox = new THREE.Box3(V(hc[0] - HR, -.6, hc[1] - HR), V(hc[0] + HR, .1, hc[1] + HR));
-  // what of the building is drawn while it is in view: everything that can be clipped, in the view as it was; what
-  // cannot be (the shaders of water, rain and light) is left out for that moment of drawing
-  let loose = [], pool = [];
-  const inside = p => cut.every(c => c.distanceToPoint(p) > -.05) && p.distanceTo(G.uApex.value) < 18;
-  // the sun's maps of the house, drawn once as the field begins: what the sun sees, and what is over each point
+
+  // the fence across the opening, on the room's floor: weathered posts and two rails (and one keeps a step back from it)
+  const fx = ox + fi.nx * .13, wood = ['#8d7f6c', '#857766', '#93846f'], NP = Math.max(2, Math.round((ob - oa) / 1.5) + 1);
+  for (let i = 0; i < NP; i++) {
+    const m = litMesh(new THREE.BoxGeometry(.09, 1.12, .09), wood[i % 3], {ambient: .72}); m.position.set(fx, .56, lerp(oa + .07, ob - .07, i / (NP - 1))); scene.add(m);
+  }
+  for (const [y, k] of [[.5, 1], [.98, 2]]) {
+    const m = litMesh(new THREE.BoxGeometry(.05, .1, ob - oa), wood[k], {ambient: .72}); m.position.set(fx - fi.nx * .07, y, O[1]); scene.add(m);
+  }
+  OBST.push({box: fi.nx < 0 ? [ox - .35, oa - .05, ox, ob + .05] : [ox, oa - .05, ox + .35, ob + .05]});
+
+  // the sun's maps of the house, drawn once, at load: what the sun sees, and what is over each point
   const sunCam = new THREE.OrthographicCamera(-8.5, 8.5, 8.5, -8.5, .5, 70), topCam = new THREE.OrthographicCamera(-9.5, 9.5, 9.5, -9.5, L.uCN.value, L.uCF.value);
   const BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), DEPTH = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, colorWrite: false});
   const bake = () => {
     house.updateMatrixWorld(true);
-    const m = house.localToWorld(new THREE.Vector3(.4, 2.6, 1.2));
+    const m = house.localToWorld(V(.4, 2.6, 1.2));
     sunCam.position.copy(m).addScaledVector(SUN, 35); sunCam.lookAt(m); sunCam.updateMatrixWorld();
     topCam.up.set(0, 0, -1); topCam.position.set(m.x, L.uTopY.value, m.z); topCam.lookAt(m.x, 0, m.z); topCam.updateMatrixWorld();
     sunCam.layers.set(1); topCam.layers.set(1);
     L.uSunM.value.copy(BIAS).multiply(sunCam.projectionMatrix).multiply(sunCam.matrixWorldInverse);
     L.uCoverM.value.copy(BIAS).multiply(topCam.projectionMatrix).multiply(topCam.matrixWorldInverse);
-    const keep = renderer.getRenderTarget(), bg = F.background; F.background = null; F.overrideMaterial = DEPTH;
-    for (const [rt, cam] of [[rtSun, sunCam], [rtTop, topCam]]) { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(F, cam); }
-    renderer.setRenderTarget(keep); F.overrideMaterial = null; F.background = bg; L.uLit.value = 1;
+    const keep = renderer.getRenderTarget(), bgc = scene.background; scene.background = null; scene.overrideMaterial = DEPTH;
+    for (const [rt, cam] of [[rtSun, sunCam], [rtTop, topCam]]) { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); }
+    renderer.setRenderTarget(keep); scene.overrideMaterial = null; scene.background = bgc; L.uLit.value = 1;
   };
-  const drawField = () => {
-    sky.position.copy(camera.position);
-    renderer.render(F, camera);
-    if (ST.state !== 'wall') return;
-    const ac = renderer.autoClear, bg = scene.background; renderer.autoClear = false; scene.background = null;
-    for (const m of loose) { m.userData.wasOn = m.visible; m.visible = false; }
-    // (over the field as through a window: whatever of the field lies in that view, a blade of grass leaning into it
-    // included, is behind the building's picture)
-    renderer.clearDepth();
-    renderer.clippingPlanes = cut; renderer.render(scene, camera); renderer.clippingPlanes = [];
-    for (const m of loose) m.visible = m.userData.wasOn;
-    scene.background = bg; renderer.autoClear = ac;
-  };
-  const end = back => {
-    if (ST.state === 'done') return;
-    FX.render = FX.walkIn = FX.pickPool = null; FX.view.y = 0; renderer.clippingPlanes = [];
-    if (back) { const s = ST.from; me.x = s.x; me.z = s.z; me.yaw = s.yaw; me.pitch = s.pitch; lookFrom = performance.now(); lookSkip = true; lastPt = null; }
-    ST.state = 'done'; loose = []; pool = []; LOG.push('home field: back' + (back ? '' : ' (taken elsewhere)'));
-    // not needed again: let it go
-    setTimeout(() => { for (const m of own) m.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); rtSun.dispose(); rtTop.dispose(); DEPTH.dispose(); }, 1500);
-  };
-  FX.tick.push(dt => {
-    if (ST.state === 'done') return;
-    if (ST.state === 'idle') {
-      // read up close long enough: the building goes
-      if (curSpace !== sp || dwell.id !== o.id || dwell.t < o.hold || boardIsOpen || mapOpen()) return;
-      if (offOf(camera.position.x, camera.position.z) > (o.near || 2.6)) return;
-      ST.from = {x: me.x, z: me.z, yaw: me.yaw, pitch: me.pitch}; ST.lx = me.x; ST.lz = me.z; ST.gone = 0;
-      bake(); freeze();
-      loose = []; pool = [];
-      const bb = new THREE.Box3(), c = V(0, 0, 0);
-      scene.traverse(m => {
-        const mats = m.material ? [].concat(m.material) : [];
-        if (mats.some(q => q.isShaderMaterial && !q.clipping)) loose.push(m);
-      });
-      for (const m of PICK.concat(BLOCKERS)) {
-        if (!m.geometry) continue; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-        bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); if (inside(bb.getCenter(c))) pool.push(m);
-      }
-      FX.render = drawField; FX.walkIn = walkIn; FX.pickPool = () => ST.state === 'wall' ? pool : [];
-      ST.state = 'wall'; LOG.push(`home field: begun (${loose.length} left out, ${pool.length} to pick)`);
-      return;
+  // drawn while it can be seen: from the room, or from the room its doorway is in while that doorway is in the view (the
+  // view as it will be drawn this frame, a little wider, so that the field is there before the doorway is)
+  const eye = new THREE.PerspectiveCamera(); eye.rotation.order = camera.rotation.order;
+  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), [d0, d1] = o.door, dz = sp.r[1];
+  const doorBox = new THREE.Box3(V(d0 - .5, 0, dz - .8), V(d1 + .5, 3.3, dz + .3)), dc = [(d0 + d1) / 2, dz];
+  FX.tick.push(() => {
+    let on = curSpace === sp;
+    if (!on && curSpace === o.from && Math.hypot(me.x - dc[0], me.z - dc[1]) < 18) {
+      eye.projectionMatrix.copy(camera.projectionMatrix);
+      eye.position.set(me.x, EYE + groundAt(me.x, me.z), me.z); eye.rotation.set(clamp(me.pitch, -1.25, 1.25), me.yaw, 0); eye.updateMatrixWorld();
+      pm.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
+      on = frustum.intersectsBox(doorBox);
     }
-    // carried elsewhere at once (the plan, the list): the field ends, there
-    if (ST.state !== 'fall' && Math.hypot(me.x - ST.lx, me.z - ST.lz) > 1.5) { end(false); return; }
-    ST.lx = me.x; ST.lz = me.z;
-    if (ST.state === 'wall' && !boardIsOpen) {
-      // what was in view, and where the hole will be, both out of sight a moment: the building is gone, the hole there
-      ST.gone = !inView(held) && !inView(pitBox) ? ST.gone + dt : 0;
-      if (ST.gone > .1) { pit.visible = true; G.uHole.value.set(hc[0], hc[1], HR); ST.state = 'field'; loose = []; LOG.push('home field: the building gone'); }
-    }
-    if (ST.state === 'field' && Math.hypot(me.x - hc[0], me.z - hc[1]) < HR - .2) { ST.state = 'fall'; ST.ft = 0; ST.fx = me.x; ST.fz = me.z; ST.fading = false; }
-    if (ST.state === 'fall') {
-      // down: drawn to its middle as one goes, into the dark, and back
-      ST.ft += dt; const k = Math.min(1, ST.ft / .5);
-      me.x = lerp(ST.fx, hc[0], k * k); me.z = lerp(ST.fz, hc[1], k * k); ST.lx = me.x; ST.lz = me.z;
-      if (!REDUCED) FX.view.y = -Math.min(2.2, 4.9 * ST.ft * ST.ft);   // (never further than into the top of it, however slow the frames)
-      if (ST.ft >= .3 && !ST.fading) {
-        ST.fading = true; const f = $('#fade'); f.style.background = '#0b0b0b';
-        fadeDo(() => end(true)); setTimeout(() => { f.style.background = ''; }, 800);
-      }
-    }
+    root.visible = on;
   });
+  // the sun's maps made now, while the page loads (the rest is made ready with the whole building: warmUp in the engine)
+  root.visible = true; bake(); root.visible = false;
+  return {root, house};
 }
 
 
@@ -5983,6 +5942,30 @@ function draw() {
   for (const p of passes) { if (p.scene) p.scene.value = postRT.texture; renderer.render(p.quad, postCam); }
   renderer.autoClear = ac;
 }
+// everything drawn once before the visit, so that nothing is first sent to the card, or first made ready, when it comes into
+// view (where it would stall a step): the whole building into one pixel of the screen, every thing in it shown and nothing
+// culled (mirrors and water aside: they draw the building again), then put back as it was; and the programs for the
+// building drawn into a picture of its own, as a mirror draws it and as the passes that bend the picture ask for it
+async function warmUp() {
+  const shown = [], hid = [], culled = [];
+  scene.traverse(o => {
+    if (o.isReflector) { if (o.visible) { hid.push(o); o.visible = false; } return; }
+    if (!o.visible) { shown.push(o); o.visible = true; }
+    if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+  });
+  renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
+  try { renderer.render(scene, camera); } finally {
+    renderer.setScissorTest(false);
+    for (const o of shown) o.visible = false;
+    for (const o of hid) o.visible = true;
+    for (const o of culled) o.frustumCulled = true;
+  }
+  for (const p of FX.post) renderer.compile(p.quad, postCam);
+  const rt = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  renderer.setRenderTarget(rt);   // (what is to be made is settled as the call is made; then the screen is the target again)
+  let done; try { done = renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(null); rt.dispose(); }
+  await done;
+}
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   advance(dt);
@@ -6006,6 +5989,7 @@ function frame(now) {
     for (const s of SURFS) if (s.pos && s.level < MID_K) { setLevel(s, MID_K); renderer.initTexture(s.mid); if (++nb % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
     for (const s of SURFS) if (s.pos && HI_N < HI_MAX && Math.max(0, Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius) < hiNear()) { setLevel(s, HI_K); renderer.initTexture(s.hi); }
     try { renderer.compile(scene, camera); } catch (e) { console.warn(e); }
+    try { await warmUp(); } catch (e) { console.warn(e); }
     const rep = runChecks();
     console.info('[exhibition check]', JSON.stringify(rep));
     $('#sLoad').textContent = '';
