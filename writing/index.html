@@ -612,9 +612,10 @@ function stage() {
   // 642 (at the author's word): out of its room's open side a wide field, a fence across the opening, and far off
   // across the field the house, alone (its field was once a place the building turned into while one read it: no more).
   // The field lies along the building's own side (wall) and away south-east (land), the house out in the open there, where
-  // the author marked it (about twice as far as it first stood): over rooms that are out of sight from the room, which are
-  // not drawn while the field is seen (cut; short of the room's own walls)
-  if (SP.HF) makeFieldRoom({sp: SP.HF, face: 'E', from: SP.G2, door: [26.7, 28.2], house: [78.3, 81.9], turn: .6,
+  // the author marked it (about twice as far as it first stood, and then a little further round to the east, as the author
+  // marked it again): over rooms that are out of sight from the room, which are not drawn while the field is seen (cut;
+  // short of the room's own walls)
+  if (SP.HF) makeFieldRoom({sp: SP.HF, face: 'E', from: SP.G2, door: [26.7, 28.2], house: [91.7, 63.5], turn: .6,
     land: [[31.6, 31.1, 112, 112], [43.7, 20.0, 112, 31.1]], wall: {z: 31.1, x0: 31.6, x1: 43.7, h: 5.0},
     cut: [[31.95, 31.4, 112, 36.25], [31.62, 36.25, 112, 112], [43.75, 20.05, 112, 31.15]]});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
