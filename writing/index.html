@@ -284,9 +284,9 @@ const SPACES = [
   // 301, at the author's word: a room of its own off the walk, a bed in it and a pair of shoes in the bed's middle; and
   // 302 on the wall one came in through, on the doorway's right as one looks back at it. Off the walk's bare south wall
   // at its west end, across from the way in from the crater (so that the walk's north wall has no more doorways than it
-  // had). At the author's word the room reaches less far west of its doorway and further east, the doorway staying put;
-  // so as not to run into 592-2's room it is no deeper than to that room's north wall
-  {key: 'BD',  kind: 'white', r: [16.0, 6.9, 21.5, 10.0],   h: 3.0, bay: 'MW'},
+  // had). At the author's word a small room: 1.6 m of wall either side of the doorway (302 given only the width of its
+  // words and the mould round them), and no deeper than to 592-2's room's north wall
+  {key: 'BD',  kind: 'white', r: [16.0, 6.9, 20.4, 10.0],   h: 3.0, bay: 'MW'},
   {key: 'MC',  kind: 'dusk',  r: [34.9, 0, 42.9, 10],       h: 7.0},  // the moon over still water: 263, and 263-2 in the water
   {key: 'B',   kind: 'black', r: [35.5, 10.3, 37.9, 19.3],  h: 2.8},  // the black spread, pages 18-19
   {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-32, round two free walls
@@ -383,11 +383,10 @@ const RUNS = [
   ['MW', 'W', 6.3, 3.7, [10]],
   ['MW', 'S', 22.5, 19.2, [11]],
   // 12, at the author's word: 373 at eye level, as the others hang (set flush left); 301 in a room of its own off the
-  // walk, over a bed; and 302 in that room on the wall one came in through, on the longer stretch right of the doorway
-  // (seen from inside). 373 drawn on towards 663, at the author's word, to stand as far from it as the walk's others do
+  // walk, over a bed; and 302 in that room on the wall one came in through, right of the doorway (seen from inside). 373 drawn on towards 663, at the author's word, to stand as far from it as the walk's others do
   ['MW', 'N', 21.2, 24.2, [{ids: '373'}]],
   ['BD', 'S', 20.1, 16.3, [{ids: '301'}]],
-  ['BD', 'N', 18.95, 21.45, [{ids: '302'}]],
+  ['BD', 'N', 18.85, 20.35, [{ids: '302'}]],
   ['MW', 'S', 25.85, 22.5, [{ids: '650'}]],
   ['MW', 'N', 24.2, 27.45, [{ids: '663'}]],
   ['MW', 'S', 29.05, 25.85, [{ids: '234'}]],
@@ -808,7 +807,8 @@ const PAGE = {
   // 650's orbital: its two rings are made in the room (stage), a ball of glass; their place on the wall kept
   13: {drop: [0, 1], artBox: [257, 416, 353, 512]},
   // mould: the soft grey bloom low on the left, measured from the book's page, thinning into the wall. It goes with 302,
-  // the words it lies under, now that the page's pieces hang apart (and the book's picture of it, whose reach it keeps)
+  // the words it lies under, now that the page's pieces hang apart. At the author's word cropped to the short wall it
+  // hangs on: it thins out within the run's own width (itemSurface keeps it to the slot), past the words' darkest part
   12: {owner: '302', artOwner: '302', wide: 130, down: 40, art(g, B) { bookTone(g, B); }},
   // the horizon between the two pieces of 15 is the sea's and the sky's: it goes with 386
   15: {artOwner: '386'},
