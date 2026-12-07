@@ -228,7 +228,9 @@ const KINDS = {
 // nothing round it on any side, the poem along its ground in one line, a syllable at a time, each upright to one facing
 // back the way one came (the first syllable nearest the doorway), so that one reads it stepping backwards. Where the poem
 // has its mountain the strip rises high; past it, it comes down again, and at its far end is the doorway into the next
-// room (the walk's next bay). (Along it: s is measured on the ground from the doorway, u level; the strip runs west.)
+// room (the walk's next bay). (Along it: s is measured on the ground from the doorway, u level. It runs straight south,
+// out of the first bay's south wall and into the second bay's north wall: the rooms from the second bay on stand beyond
+// its far end, moved DZ south of where they stood when the first bay opened into the second, at the author's word.)
 const STRIP = (() => {
   const t = (WK['540'] || {text: ''}).text, PEAK = 74;   // (PEAK: the syllable it is highest under)
   // the type: EW across the strip; drawn LONG times longer along it, as words painted on a road are, so that seen from
@@ -244,12 +246,20 @@ const STRIP = (() => {
   for (let i = 1; i <= N; i++) { const dh = h(i * DS) - h((i - 1) * DS); U[i] = U[i - 1] + Math.sqrt(Math.max(0, DS * DS - dh * dh)); }
   const uOf = q => { const k = clamp(q / DS, 0, N), i = Math.min(N - 1, Math.floor(k)); return lerp(U[i], U[i + 1], k - i); };
   const sOf = u => { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (U[m] <= u) a = m; else b = m; } return (a + clamp((u - U[a]) / Math.max(1e-6, U[b] - U[a]), 0, 1)) * DS; };
-  return {t, EW, LONG, GL, adv, at, lead, end, top, h, uOf, sOf, Ue: U[N], x0: 0, zc: 29.65, W: 1.6, ground: u => h(sOf(Math.max(0, u)))};
+  // o: where it leaves the first bay (the middle of its near end), dir: the way it runs; side: how far the open round it
+  // reaches to either side, to the right and left of one facing back along it (short on the east, clear of the room
+  // beyond the second bay's west wall, whose north wall comes a little nearer than the bay's)
+  const o = [3.6, 31.3], dir = [0, 1];
+  return {t, EW, LONG, GL, adv, at, lead, end, top, h, uOf, sOf, Ue: U[N], o, dir, W: 1.6, side: [-24, 9.0 - o[0]],
+    ground: u => h(sOf(Math.max(0, u))), along: (x, z) => (x - o[0]) * dir[0] + (z - o[1]) * dir[1]};
 })();
+// how far south the rooms from the walk's second bay on were moved, to stand beyond the strip's far end (above): its
+// length and a wall, so that the strip runs into the second bay's north wall
+const DZ = 26.4;
 
 // the back cover's cut can open: the stretch of the wall round it (along it from, to; from the floor to over the top) is
 // made on its own, either side of the wall, so that the cut can part through it (stage)
-const BACK_CUT = {hole: [22.3, 24.75, 0, 9], open: 7, opening: 5};   // (seconds looked at before it parts; seconds it takes)
+const BACK_CUT = {hole: [22.3 + DZ, 24.75 + DZ, 0, 9], open: 7, opening: 5};   // (seconds looked at before it parts; seconds it takes)
 
 // every space as its inner rectangle [x0, z0, x1, z1] in metres (x east, z south), with its ceiling height.
 // One way through: each room has one door in and one door out, the way out past the last piece in it. The large rooms are
@@ -269,28 +279,27 @@ const SPACES = [
   {key: 'RN',  kind: 'dim',   r: [8.6, 19.6, 14.3, 25.0],   h: 3.0},  // 291: the room with the light off, rain beyond the window
   {key: 'LW',  kind: 'well',  r: [8.6, 14.0, 14.3, 19.3],   h: 9.0, closed: true}, // the light well: seen, not entered
   {key: 'G3b', kind: 'white', r: [7.5, 25.3, 12.5, 30.6],   h: 3.6},  // pages 43-45
-  {key: 'RL',  kind: 'hall',  r: [0.3, 28.3, 4.3, 43.0],    h: 3.2},  // a walk round screens: pages 46-49
-  {key: 'SB',  kind: 'void',  r: [STRIP.x0 - STRIP.Ue, STRIP.zc - STRIP.W / 2, STRIP.x0, STRIP.zc + STRIP.W / 2], h: 6, noWalls: true, noCeil: true, bay: 'RL',
-   ground: x => STRIP.ground(STRIP.x0 - x)},  // 540: the band, out in the open from the walk's first bay
-  // the doorway at its far end, into the walk's next bay: its threshold (out at the strip's end) and its other side (off
-  // the bay's east wall) are one way through; stepping into either one comes out of the other (stage)
-  {key: 'SX',  kind: 'hall',  r: [STRIP.x0 - STRIP.Ue - 3.1, STRIP.zc - .7, STRIP.x0 - STRIP.Ue - .3, STRIP.zc + .7], h: 2.9, bay: 'RL'},
-  {key: 'RX',  kind: 'hall',  r: [4.6, 32.3, 7.4, 33.7], h: 2.9, bay: 'RL'},
-  {key: 'R2',  kind: 'red',   r: [4.6, 34.0, 9.1, 43.0],    h: 3.3},  // page 50
-  {key: 'G4a', kind: 'white', r: [9.4, 30.9, 21.4, 43.0],   h: 4.2},  // pages 51-60, in three lanes
-  {key: 'C',   kind: 'court', r: [24.0, 31.2, 31.4, 40.7],  h: 7.5},  // pages 61-62, round a drum
-  {key: 'G4b', kind: 'white', r: [34.0, 30.9, 44.0, 38.0],  h: 4.0},  // pages 63-68, either side of a free wall
-  {key: 'WR',  kind: 'white', r: [34.0, 38.3, 44.0, 44.5],  h: 3.4},  // 675-3, across a film of water
-  {key: 'EM',  kind: 'white', r: [44.3, 38.3, 48.3, 44.5],  h: 3.4},  // 680, embers
-  {key: 'K',   kind: 'black', r: [44.3, 30.9, 53.6, 38.0],  h: 6.0},  // page 71
-  {key: 'E',   kind: 'white', r: [44.3, 25.1, 50.3, 30.6],  h: 3.4},  // pages 76-77
-  {key: 'V2',  kind: 'red',   r: [50.6, 22.0, 54.6, 27.0],  h: 3.3, holes: {E: [BACK_CUT.hole]}},  // the back cover: the end
+  // a walk round screens: pages 46-49. Its first bay (RK) opens onto 540's strip, and the strip into the rest of it
+  {key: 'RK',  kind: 'hall',  r: [0.3, 28.3, 4.3, 31.0],    h: 3.2},
+  {key: 'SB',  kind: 'void',  r: [STRIP.o[0] - STRIP.W / 2, STRIP.o[1], STRIP.o[0] + STRIP.W / 2, STRIP.o[1] + STRIP.Ue], h: 6, noWalls: true, noCeil: true,
+   ground: (x, z) => STRIP.ground(STRIP.along(x, z))},  // 540: the band, out in the open between the walk's first bay and its second
+  // (from here on, every room stands DZ south of where it stood: beyond the strip's far end)
+  {key: 'RL',  kind: 'hall',  r: [0.3, 31.3 + DZ, 4.3, 43.0 + DZ], h: 3.2},
+  {key: 'R2',  kind: 'red',   r: [4.6, 34.0 + DZ, 9.1, 43.0 + DZ],    h: 3.3},  // page 50
+  {key: 'G4a', kind: 'white', r: [9.4, 30.9 + DZ, 21.4, 43.0 + DZ],   h: 4.2},  // pages 51-60, in three lanes
+  {key: 'C',   kind: 'court', r: [24.0, 31.2 + DZ, 31.4, 40.7 + DZ],  h: 7.5},  // pages 61-62, round a drum
+  {key: 'G4b', kind: 'white', r: [34.0, 30.9 + DZ, 44.0, 38.0 + DZ],  h: 4.0},  // pages 63-68, either side of a free wall
+  {key: 'WR',  kind: 'white', r: [34.0, 38.3 + DZ, 44.0, 44.5 + DZ],  h: 3.4},  // 675-3, across a film of water
+  {key: 'EM',  kind: 'white', r: [44.3, 38.3 + DZ, 48.3, 44.5 + DZ],  h: 3.4},  // 680, embers
+  {key: 'K',   kind: 'black', r: [44.3, 30.9 + DZ, 53.6, 38.0 + DZ],  h: 6.0},  // page 71
+  {key: 'E',   kind: 'white', r: [44.3, 25.1 + DZ, 50.3, 30.6 + DZ],  h: 3.4},  // pages 76-77
+  {key: 'V2',  kind: 'red',   r: [50.6, 22.0 + DZ, 54.6, 27.0 + DZ],  h: 3.3, holes: {E: [BACK_CUT.hole]}},  // the back cover: the end
   // behind the back cover, through its cut once it has opened (and not on the plan): a white room, where the diary hangs
   // (pages 72-75, read last), and a dim door out of it that ends the visit where it began
-  {key: 'HW',  kind: 'bright', r: [54.9, 19.9, 61.9, 27.0],  h: 3.6, hidden: true, holes: {W: [BACK_CUT.hole]}},
-  {key: 'HX',  kind: 'shade',  r: [59.9, 27.3, 61.5, 28.6],  h: 2.5, hidden: true},
+  {key: 'HW',  kind: 'bright', r: [54.9, 19.9 + DZ, 61.9, 27.0 + DZ],  h: 3.6, hidden: true, holes: {W: [BACK_CUT.hole]}},
+  {key: 'HX',  kind: 'shade',  r: [59.9, 27.3 + DZ, 61.5, 28.6 + DZ],  h: 2.5, hidden: true},
   // and the same dim door out of the back cover's room itself, for whoever does not find the white room
-  {key: 'VX',  kind: 'shade',  r: [52.65, 27.3, 54.25, 28.6], h: 2.5},
+  {key: 'VX',  kind: 'shade',  r: [52.65, 27.3 + DZ, 54.25, 28.6 + DZ], h: 2.5},
 ];
 
 // doorways: [north/west space, south/east space, 'ns' (in a wall running east-west) or 'ew', from, to, height, only-in-the-full-build]
@@ -300,12 +309,13 @@ const DOORS = [
   ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6],
   ['MC', 'B', 'ns', 35.8, 37.6, 2.4], ['B', 'G2', 'ns', 35.8, 37.6, 2.4],
   ['RR', 'G2', 'ns', 26.8, 28.4, 2.8], ['RA', 'RR', 'ew', 10.8, 12.4, 2.6], ['RA', 'G3a', 'ns', 21.2, 22.8, 2.8],
-  ['RN', 'G3a', 'ew', 19.95, 21.55, 2.6], ['RN', 'G3b', 'ns', 9.2, 10.8, 2.6], ['RL', 'G3b', 'ew', 28.6, 30.2, 2.8],
-  ['SB', 'RL', 'ew', STRIP.zc - .6, STRIP.zc + .6, 2.8], ['SX', 'SB', 'ew', STRIP.zc - .5, STRIP.zc + .5, 2.6], ['RL', 'RX', 'ew', 32.5, 33.5, 2.6],   // (540: out, and in again)
-  ['RL', 'R2', 'ew', 39.6, 41.4, 3.0], ['R2', 'G4a', 'ew', 34.5, 36.1, 2.8], ['G4a', 'C', 'ew', 38.6, 40.2, 2.8],
-  ['C', 'G4b', 'ew', 31.5, 33.1, 2.8], ['G4b', 'WR', 'ns', 34.4, 36.0, 2.6], ['WR', 'EM', 'ew', 42.4, 44.0, 2.6],
+  ['RN', 'G3a', 'ew', 19.95, 21.55, 2.6], ['RN', 'G3b', 'ns', 9.2, 10.8, 2.6], ['RK', 'G3b', 'ew', 28.6, 30.2, 2.8],
+  // 540: out of the first bay onto the strip, and off its far end into the second bay
+  ['RK', 'SB', 'ns', STRIP.o[0] - .6, STRIP.o[0] + .6, 2.8], ['SB', 'RL', 'ns', STRIP.o[0] - .6, STRIP.o[0] + .6, 2.8],
+  ['RL', 'R2', 'ew', 39.6 + DZ, 41.4 + DZ, 3.0], ['R2', 'G4a', 'ew', 34.5 + DZ, 36.1 + DZ, 2.8], ['G4a', 'C', 'ew', 38.6 + DZ, 40.2 + DZ, 2.8],
+  ['C', 'G4b', 'ew', 31.5 + DZ, 33.1 + DZ, 2.8], ['G4b', 'WR', 'ns', 34.4, 36.0, 2.6], ['WR', 'EM', 'ew', 42.4 + DZ, 44.0 + DZ, 2.6],
   ['K', 'EM', 'ns', 45.0, 46.6, 2.6], ['E', 'K', 'ns', 48.7, 50.3, 2.8],
-  ['E', 'V2', 'ew', 25.3, 26.9, 2.8],
+  ['E', 'V2', 'ew', 25.3 + DZ, 26.9 + DZ, 2.8],
   ['HW', 'HX', 'ns', 60.25, 61.15, 2.35],   // (into the white room there is no doorway: the back cover's cut opens into it, stage)
   ['V2', 'VX', 'ns', 53.0, 53.9, 2.35],
 ];
@@ -319,12 +329,12 @@ const PANELS = [
   {key: 'F2', in: 'G2',  r: [31.85, 24.6, 32.15, 30.6],   h: 3.4},
   {key: 'FE', in: 'G2',  r: [38.6, 25.0, 42.9, 25.3],     h: 3.4},
   {key: 'F3', in: 'G3a', r: [20.6, 19.6, 20.9, 26.0],     h: 3.3},
-  {key: 'L1', in: 'RL',  r: [0.3, 31.0, 4.3, 31.3],       h: 2.9},  // (wall to wall: from the first bay the way on is 540's strip)
-  {key: 'L2', in: 'RL',  r: [1.7, 35.0, 4.3, 35.3],       h: 2.9},
-  {key: 'L3', in: 'RL',  r: [0.3, 39.0, 2.9, 39.3],       h: 2.9},
-  {key: 'FA', in: 'G4a', r: [13.4, 30.9, 13.7, 39.5],     h: 3.6},
-  {key: 'FB', in: 'G4a', r: [17.4, 34.4, 17.7, 43.0],     h: 3.6},
-  {key: 'F6', in: 'G4b', r: [34.0, 34.5, 40.0, 34.8],     h: 3.2},
+  // (the first of the screens is the first bay's south wall now, the strip between it and the rest)
+  {key: 'L2', in: 'RL',  r: [1.7, 35.0 + DZ, 4.3, 35.3 + DZ],       h: 2.9},
+  {key: 'L3', in: 'RL',  r: [0.3, 39.0 + DZ, 2.9, 39.3 + DZ],       h: 2.9},
+  {key: 'FA', in: 'G4a', r: [13.4, 30.9 + DZ, 13.7, 39.5 + DZ],     h: 3.6},
+  {key: 'FB', in: 'G4a', r: [17.4, 34.4 + DZ, 17.7, 43.0 + DZ],     h: 3.6},
+  {key: 'F6', in: 'G4b', r: [34.0, 34.5 + DZ, 40.0, 34.8 + DZ],     h: 3.2},
 ];
 
 // the cover's white cut, made a doorway from the red room into the first white room:
@@ -389,41 +399,41 @@ const RUNS = [
   ['G3b', 'S', 12.2, 7.8, [44]],
   ['G3b', 'W', 28.3, 25.6, [45]],
   // the screens: a piece on each face, the way round them
-  ['L1', 'N', 2.85, .35, [{ids: '664'}]],                        // (540, the next, is the strip out through the wall: stage)
+  ['RK', 'S', 2.85, .35, [{ids: '664'}]],                        // (540, the next, is the strip out through the wall beside it: stage)
   ['L2', 'N', 4.25, 1.75, [{ids: '482Alter'}]],
   ['L2', 'S', 1.75, 4.25, [{ids: '503'}]],
   ['L3', 'N', 2.85, .35, [{page: 48, keep: true}]],
   ['RL', 'S', 4.0, .6, [49]],
-  ['R2', 'E', 36.6, 42.7, [50]],
+  ['R2', 'E', 36.6 + DZ, 42.7 + DZ, [50]],
   // pages 51-60: three lanes, a piece to each wall
   ['G4a', 'N', 9.7, 13.1, [{ids: '558'}]],
-  ['G4a', 'W', 34.2, 31.2, [{ids: '398'}]],
-  ['FA', 'W', 31.2, 39.2, [{ids: '639'}]],
-  ['G4a', 'W', 42.7, 36.4, [{ids: '668'}]],
+  ['G4a', 'W', 34.2 + DZ, 31.2 + DZ, [{ids: '398'}]],
+  ['FA', 'W', 31.2 + DZ, 39.2 + DZ, [{ids: '639'}]],
+  ['G4a', 'W', 42.7 + DZ, 36.4 + DZ, [{ids: '668'}]],
   ['G4a', 'S', 13.1, 9.7, [53]],
   ['G4a', 'S', 17.1, 14.0, [54]],
-  ['FA', 'E', 39.2, 31.2, [{page: 55, keep: true}]],
-  ['FB', 'W', 34.7, 42.7, [56]],
+  ['FA', 'E', 39.2 + DZ, 31.2 + DZ, [{page: 55, keep: true}]],
+  ['FB', 'W', 34.7 + DZ, 42.7 + DZ, [56]],
   ['G4a', 'N', 14.0, 17.1, [{ids: '677'}]],
   ['G4a', 'N', 18.0, 21.1, [{ids: '257'}]],
-  ['FB', 'E', 42.7, 34.7, [58]],
-  ['G4a', 'E', 31.2, 38.3, [59]],
+  ['FB', 'E', 42.7 + DZ, 34.7 + DZ, [58]],
+  ['G4a', 'E', 31.2 + DZ, 38.3 + DZ, [59]],
   ['G4a', 'S', 21.1, 18.0, [60]],
   // pages 63-68: either side of the free wall
   ['G4b', 'N', 34.3, 41.9, [63, 64]],                           // (short of the corner, where 665's table stands)
   ['F6', 'N', 39.7, 34.3, [{page: 65, off: .02, y: 1.0}]],    // its cracks lie over a mirror, the mirror at the height of a face
-  ['G4b', 'E', 31.2, 37.7, [{ids: '665'}, {ids: '291-2'}]],
+  ['G4b', 'E', 31.2 + DZ, 37.7 + DZ, [{ids: '665'}, {ids: '291-2'}]],
   ['G4b', 'S', 43.7, 36.3, [{ids: '686'}]],
-  ['G4b', 'W', 37.7, 35.1, [68]],
-  ['WR', 'E', 38.3, 42.4, [{page: 69}]],                        // from the corner to the door: its water goes on round the room
-  ['EM', 'E', 38.6, 44.2, [{page: 70, keep: true}]],
+  ['G4b', 'W', 37.7 + DZ, 35.1 + DZ, [68]],
+  ['WR', 'E', 38.3 + DZ, 42.4 + DZ, [{page: 69}]],                        // from the corner to the door: its water goes on round the room
+  ['EM', 'E', 38.6 + DZ, 44.2 + DZ, [{page: 70, keep: true}]],
   ['K', 'N', 44.6, 48.3, [71]],
-  ['E', 'W', 30.3, 25.4, [76]],
+  ['E', 'W', 30.3 + DZ, 25.4 + DZ, [76]],
   ['E', 'N', 44.6, 50.0, [77]],
   // the diary, in the white room behind the back cover (read last, after it): from the cut, left along the far wall and
   // round the corner, to the dim door
   ['HW', 'N', 55.2, 61.6, [72, 73]],
-  ['HW', 'E', 20.2, 26.7, [74, 75]],
+  ['HW', 'E', 20.2 + DZ, 26.7 + DZ, [74, 75]],
 ];
 // 241 hangs from the ceiling over its crater, on a board, facing the edge one stands on
 const SIGNS = [
@@ -437,7 +447,7 @@ const DRESSED = new Set(['VE', 'G1W', 'TWW', 'MTN', 'MTE', 'MTS', 'MTW', 'WHW', 
 // the title page faces the cut, on the free wall in the first room
 const TITLE_WALL = {x: 9.0, d: .2, zc: 4.95};
 // pages 61-62 (종륜) go round a drum in the court, the first page towards the way in
-const DRUM = {x: 27.7, z: 35.95, r: 1.2, h: 7.5, to: [24.0, 39.4]};
+const DRUM = {x: 27.7, z: 35.95 + DZ, r: 1.2, h: 7.5, to: [24.0, 39.4 + DZ]};
 
 // what the rooms hold besides the walls: weather, water, things in the air (fx.js makes them)
 function stage() {
@@ -460,25 +470,25 @@ function stage() {
   if (f558) makeTube({fr: f558, y: 2.25, len: 1.2});
   const f686 = pieceFrame('686');
   if (f686) makePlasters({fr: f686, at: [[.62, 1.5, .72, 2], [.62, 1.5, -.72, 0], [-.6, 1.34, .08, 1], [.08, 1.75, -.15, 1], [-.2, 1.13, 1.35, 0]]});
-  if (SP.K) makeChair({x: 51.2, z: 34.6, yaw: -1.3, s: 4.2, desk: true, grey: true});   // (grey: felt, blindfolded, not seen)
+  if (SP.K) makeChair({x: 51.2, z: 34.6 + DZ, yaw: -1.3, s: 4.2, desk: true, grey: true});   // (grey: felt, blindfolded, not seen)
   // 639: above its words a face, large, a dummy's, set into the wall, every opening open; a vapour goes through it, in at
   // an ear, out at the eyes, up the nose and out of the mouth
   const f639 = pieceFrame('639');
   if (f639) makeHead({fr: f639, u: 0, y: 2.5, sink: .03, s: 4.2, tilt: .2});
   // 397Alter: a thread across its room, from the middle of the north wall to the middle of the south, broken by whoever
   // goes through it on the way to the words
-  if (SP.R2) makeCutThread({sp: SP.R2, a: [6.85, 34.0], b: [6.85, 43.0], y: 1.15, id: '397Alter'});
+  if (SP.R2) makeCutThread({sp: SP.R2, a: [6.85, 34.0 + DZ], b: [6.85, 43.0 + DZ], y: 1.15, id: '397Alter'});
   // 679: on the floor, on the way from 686 to 666 (page 68), its lines across the way, each in its middle, set far apart
   // along it (read slowly, a line at a step or two)
-  if (SP.G4b) floorText({id: '679', from: [39.9, 36.4], dir: [-1, 0], lead: .38, centre: true, room: 'G4b'});
+  if (SP.G4b) floorText({id: '679', from: [39.9, 36.4 + DZ], dir: [-1, 0], lead: .38, centre: true, room: 'G4b'});
   // 665: read standing between two tables: on the left the things of worship, on the right the things of science
   // (both pushed up against the wall it hangs on)
   if (SP.G4b) {
     const X0 = 42.28, X1 = 43.98;
-    const ya = makeTable({x0: X0, z0: 31.3, x1: X1, z1: 32.0});
-    makeWorship({x0: X0, z0: 31.3, x1: X1, z1: 32.0, y: ya, room: 'G4b'});
-    const yb = makeTable({x0: X0, z0: 33.9, x1: X1, z1: 34.6});
-    makeScience({x0: X0, z0: 33.9, x1: X1, z1: 34.6, y: yb});
+    const ya = makeTable({x0: X0, z0: 31.3 + DZ, x1: X1, z1: 32.0 + DZ});
+    makeWorship({x0: X0, z0: 31.3 + DZ, x1: X1, z1: 32.0 + DZ, y: ya, room: 'G4b'});
+    const yb = makeTable({x0: X0, z0: 33.9 + DZ, x1: X1, z1: 34.6 + DZ});
+    makeScience({x0: X0, z0: 33.9 + DZ, x1: X1, z1: 34.6 + DZ, y: yb});
   }
   // 481: its stream (the book's three lines under the words, edge to edge) runs in a channel along the wall under the
   // words (a little nearer them than the book's lines, to be in sight while one reads), out of the left-hand wall and
@@ -487,12 +497,12 @@ function stage() {
   if (SP.RL && rv) makeRiver({id: '481', x0: SP.RL.r[2], x1: SP.RL.r[0], zWall: SP.RL.r[3], y: rv.y, room: 'RL'});
   // 540: the strip in the open, the poem along it to be read stepping backwards, the doorway to the next bay at its end
   // (the book's band of strokes over the poem, red, a gap, blue, is left off it: at the author's word)
-  if (SP.SB) makeStrip({id: '540', sp: SP.SB, st: STRIP, page: 46, room: 'SB', far: SP.SX, back: SP.RX, bay: SP.RL});
+  if (SP.SB) makeStrip({id: '540', sp: SP.SB, st: STRIP, page: 46, room: 'SB', from: SP.RK, to: SP.RL});
   // 676: a tug-of-war rope, broken, lying in two along the foot of the wall; and before it a pistol
   if (SP.G4a) {
     makeRope({pieces: [[[10.05, 42.62], [10.5, 42.5], [10.95, 42.66], [11.4, 42.58], [11.72, 42.45]],
-                       [[13.45, 42.7], [13.0, 42.79], [12.55, 42.63], [12.15, 42.69], [11.9, 42.52]]]});
-    makePistol({x: 11.55, z: 42.06, yaw: .55});
+                       [[13.45, 42.7], [13.0, 42.79], [12.55, 42.63], [12.15, 42.69], [11.9, 42.52]]].map(p => p.map(([x, z]) => [x, z + DZ]))});
+    makePistol({x: 11.55, z: 42.06 + DZ, yaw: .55});
   }
   const f243 = pieceFrame('243');
   if (f243) makeDrafts({fr: f243, n: 9, spread: 1.4});
@@ -592,7 +602,7 @@ function stage() {
   // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now)
   makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 24, page: 40});
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
-  if (SP.RL) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RL.h});
+  if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
   makeReaper({id: '321', near: 3, read: 2.5});
   // 538: the paper crane, hung by its neck from the ceiling, stirring a little in the air
@@ -3285,7 +3295,7 @@ function backCut(sp, face) {
 function openingCut(o) {   // {sp, to, outs (the dim rooms that end the visit), cut (what backCut made), hole: [from, to, ...] (the stretch made here), open, opening (s)}
   const fi = o.cut.fi, fiB = faceOf(o.to, 'W'), X0 = fi.fixed, X1 = fiB.fixed, [Z0, Z1] = o.hole, line = o.cut.line, M = line.length - 1, N = 64;
   // opened: its middle from over a tall man's head down to under the floor, leaning as the slit leans and bowed as it is
-  const P0 = [22.85, 3.0], P1 = [23.05, 1.3], P2 = [23.95, -.3], W1 = .6;
+  const P0 = [Z0 + .55, 3.0], P1 = [Z0 + .75, 1.3], P2 = [Z0 + 1.65, -.3], W1 = .6;   // (along the wall from the stretch's start)
   const bez = t => [(1 - t) ** 2 * P0[0] + 2 * t * (1 - t) * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * t * (1 - t) * P1[1] + t * t * P2[1]];
   const slit = t => { const k = clamp(t, 0, 1) * M, i = Math.min(M - 1, Math.floor(k)), f = k - i, a = line[i], b = line[i + 1]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
   // its outline at s (0 the slit, 1 open), round it as [along, height]: down one side, up the other; cut off at the floor
@@ -4267,9 +4277,13 @@ function makeRiver(o) {   // {id, x0 (the left end, as one faces the wall), x1, 
 // way one came, so read stepping backwards), rising where the poem has its mountain and coming down again to the doorway
 // at its far end. Round it all, the open: a closed box of its own pale, its two doorways the ways out. The far one leads
 // into the walk's next bay: stepping into its threshold one comes out of the doorway off that bay's east wall, and back.
-function makeStrip(o) {   // {id, sp, st (STRIP), page, room, far (the far doorway's threshold), back (its other side), bay}
-  const st = o.st, W = st.W, zc = st.zc, end = st.end, DEEP = 42, VOID = C(o.sp.th.fog[0]);
-  const X = q => st.x0 - st.uOf(q), Y = q => st.h(q);
+function makeStrip(o) {   // {id, sp, st (STRIP), page, room, from (the room it leaves), to (the room it runs into)}
+  const st = o.st, W = st.W, end = st.end, DEEP = 42, VOID = C(o.sp.th.fog[0]);
+  // u along it from its near end, c across it (to the right of one facing back along it), y up: to the world
+  const [ox, oz] = st.o, [dx, dz] = st.dir, rx = dz, rz = -dx;
+  const B = (u, y, c) => [ox + dx * u + rx * c, y, oz + dz * u + rz * c];
+  const PQ = (q, c, y) => B(st.uOf(q), y, c), Y = q => st.h(q);
+  const cOf = (x, z) => (x - ox) * rx + (z - oz) * rz;
   const qs = []; for (let q = 0; q < end - 1e-6; q += .05) qs.push(q); qs.push(end);
   const geo = (pos, uv, col, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g; };
   // a ribbon along the strip between two heights or two widths: rows of vertices, one row per sample
@@ -4286,13 +4300,13 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, far (the far doorw
     g.fillStyle = '#efeee9'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(70,68,62,.35)'; g.fillRect(0, 0, 1.5, h); g.fillRect(w - 1.5, 0, 1.5, h);
   });
-  const top = new THREE.Mesh(ribbon(qs, q => [[X(q), Y(q), zc + W / 2, 0, q / end], [X(q), Y(q), zc - W / 2, 1, q / end]]), new THREE.MeshBasicMaterial({map: topTex, side: THREE.DoubleSide}));
+  const top = new THREE.Mesh(ribbon(qs, q => [[...PQ(q, W / 2, Y(q)), 0, q / end], [...PQ(q, -W / 2, Y(q)), 1, q / end]]), new THREE.MeshBasicMaterial({map: topTex, side: THREE.DoubleSide}));
   scene.add(top);
-  // its sides, and its end: sheer, down into the pale below
+  // its sides: sheer, down into the pale below
   const DEPTHS = [0, 1.2, 4, 10, 22], sc = C(side), BELOW = C('#a3a19c'), shadeAt = d => sc.clone().lerp(BELOW, Math.pow(clamp(d / 22, 0, 1), .7));
   for (const sz of [-1, 1]) {
-    const z = zc + sz * W / 2;
-    scene.add(new THREE.Mesh(ribbon(qs.filter((q, i) => i % 2 === 0 || q === end), q => DEPTHS.map(d => [X(q), Y(q) - d, z, 0, 0, shadeAt(d)]).concat([[X(q), -DEEP, z, 0, 0, BELOW]])),
+    const c = sz * W / 2;
+    scene.add(new THREE.Mesh(ribbon(qs.filter((q, i) => i % 2 === 0 || q === end), q => DEPTHS.map(d => [...PQ(q, c, Y(q) - d), 0, 0, shadeAt(d)]).concat([[...PQ(q, c, -DEEP), 0, 0, BELOW]])),
       new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
   }
   // (its far end meets the doorway: no sheer end)
@@ -4319,16 +4333,16 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, far (the far doorw
         put(c, w / 2, cy(a + st.adv(c) / 2));
       });
     });
-    // (the canvas's top towards the doorway behind, east; its right on the right of one facing that way, south)
+    // (the canvas's top towards the doorway behind; its right on the right of one facing that way)
     const list = qs.filter(q => q > s0 && q < s1); list.unshift(s0); list.push(s1);
-    const m = new THREE.Mesh(ribbon(list, q => [[X(q), Y(q) + .004, zc + lane / 2, 1, (s1 - q) / (s1 - s0)], [X(q), Y(q) + .004, zc - lane / 2, 0, (s1 - q) / (s1 - s0)]]),
+    const m = new THREE.Mesh(ribbon(list, q => [[...PQ(q, lane / 2, Y(q) + .004), 1, (s1 - q) / (s1 - s0)], [...PQ(q, -lane / 2, Y(q) + .004), 0, (s1 - q) / (s1 - s0)]]),
       new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide}));
     scene.add(m); meshes.push(m);
   }
   // the open round it: a box closed on every side but its two doorways, coloured by the way one looks: its pale at the
   // level of the eye (the colour far things fade to), a little lighter above, darker below, deepest straight down. Its far
   // end stands at the strip's end, so that the doorway there stands in the open as the one it came out of does
-  const d = DOOR_LIST.find(q => (q.a === o.sp || q.b === o.sp) && q.a !== o.far && q.b !== o.far), dF = DOOR_LIST.find(q => q.a === o.far && q.b === o.sp);
+  const doorTo = r => DOOR_LIST.find(q => (q.a === o.sp && q.b === r) || (q.b === o.sp && q.a === r)), d = doorTo(o.from), dF = doorTo(o.to);
   const mat = new THREE.ShaderMaterial({uniforms: {uH: {value: VOID}, uZ: {value: C('#e9e8e4')}, uN: {value: C('#9a9893')}}, side: THREE.DoubleSide,
     vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform vec3 uH, uZ, uN; varying vec3 vW;
@@ -4338,45 +4352,28 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, far (the far doorw
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`});
-  // (kept clear of the rooms whose walls stand on its lines: the cover's room, whose west wall lies on the near end's line
-  // up to z 8.5; its colour is the way one looks, not where, so how far off its sides are does not show)
-  const bx0 = X(end), bx1 = st.x0, bz0 = Math.max(zc - 24, 9.2), bz1 = zc + 24, by0 = -70, by1 = 30;
-  const quad = (A, B, Cc, D) => { const m = new THREE.Mesh(geo([...A, ...B, ...Cc, ...D], null, null, [0, 1, 2, 0, 2, 3]), mat); scene.add(m); };
-  quad([bx0, by0, bz0], [bx1, by0, bz0], [bx1, by1, bz0], [bx0, by1, bz0]);   // either side
-  quad([bx0, by0, bz1], [bx1, by0, bz1], [bx1, by1, bz1], [bx0, by1, bz1]);
-  quad([bx0, by1, bz0], [bx1, by1, bz0], [bx1, by1, bz1], [bx0, by1, bz1]);   // above, below
-  quad([bx0, by0, bz0], [bx1, by0, bz0], [bx1, by0, bz1], [bx0, by0, bz1]);
+  // (its sides kept clear of the rooms by it (st.side); its colour is the way one looks, not where, so how far off they
+  // are does not show)
+  const u0 = 0, u1 = st.Ue, [c0, c1] = st.side, by0 = -70, by1 = 30;
+  const quad = (A, Bb, Cc, D) => { const m = new THREE.Mesh(geo([...A, ...Bb, ...Cc, ...D], null, null, [0, 1, 2, 0, 2, 3]), mat); scene.add(m); };
+  for (const c of [c0, c1]) quad(B(u1, by0, c), B(u0, by0, c), B(u0, by1, c), B(u1, by1, c));   // either side
+  for (const y of [by0, by1]) quad(B(u1, y, c0), B(u0, y, c0), B(u0, y, c1), B(u1, y, c1));   // above, below
   // either end, round its doorway (the far end at the level the strip comes down to there)
-  const endWall = (x, dd, y0) => {
-    const f = dd ? dd.f : zc - .6, tt = dd ? dd.t : zc + .6, dh = y0 + (dd ? dd.h : 2.8);
-    quad([x, by0, bz0], [x, by0, bz1], [x, y0, bz1], [x, y0, bz0]);
-    quad([x, dh, bz0], [x, dh, bz1], [x, by1, bz1], [x, by1, bz0]);
-    quad([x, y0, bz0], [x, y0, f], [x, dh, f], [x, dh, bz0]);
-    quad([x, y0, tt], [x, y0, bz1], [x, dh, bz1], [x, dh, tt]);
+  const endWall = (u, dd, y0) => {
+    const ends = dd ? (dd.dir === 'ns' ? [cOf(dd.f, dd.p0), cOf(dd.t, dd.p0)] : [cOf(dd.p0, dd.f), cOf(dd.p0, dd.t)]) : [-.6, .6];
+    const lo = Math.min(...ends), hi = Math.max(...ends), dh = y0 + (dd ? dd.h : 2.8);
+    quad(B(u, by0, c0), B(u, by0, c1), B(u, y0, c1), B(u, y0, c0));
+    quad(B(u, dh, c0), B(u, dh, c1), B(u, by1, c1), B(u, by1, c0));
+    quad(B(u, y0, c0), B(u, y0, lo), B(u, dh, lo), B(u, dh, c0));
+    quad(B(u, y0, hi), B(u, y0, c1), B(u, dh, c1), B(u, dh, hi));
   };
-  endWall(bx1, d, 0); endWall(bx0, dF, Y(end));
+  endWall(u0, d, 0); endWall(u1, dF, Y(end));
   // read from a little on along it, facing back towards the doorway; anywhere on it is the piece
   const surf = makeSurf({w: lane, h: end, room: o.room, whole: true, flat: true, draw() {}});
   surf.pieces = [{id: o.id, box: [0, 0, 1, 1]}]; surf.mesh = meshes[0] || top;
   for (const m of meshes.concat([top])) { m.userData.surf = surf; PICK.push(m); }
-  TARGETS.push({id: o.id, surf, x: X(t0), z: zc, nx: -1, nz: 0, y: .3, w: lane, h: .3, page: o.page, floor: true});
-  // the far doorway: a step into its threshold and one comes out of its other side, off the next bay's east wall, facing
-  // into the bay; and the same the other way, out onto the strip's end facing back along it
-  if (o.far && o.back && o.bay) {
-    const F = o.far.r, B = o.back.r, IN = .8;
-    // one comes out beside the way back, facing the bay's next piece (482Alter, on the bay's far side)
-    const toBay = {x: o.bay.r[2] - 1.3, z: (B[1] + B[3]) / 2 - .3, yaw: Math.PI}, toStrip = {x: X(end) + .6, z: zc, yaw: -Math.PI / 2};
-    const ways = [{from: [F[0], F[1], F[2] - IN, F[3]], to: toBay}, {from: [B[0] + IN, B[1], B[2], B[3]], to: toStrip}];
-    WARPS.push(...ways);   // (the checks walk through them too)
-    let going = false;
-    FX.tick.push(() => {
-      if (going || !started) return;
-      const w = ways.find(q => me.x >= q.from[0] && me.x <= q.from[2] && me.z >= q.from[1] && me.z <= q.from[3]);
-      if (!w) return;
-      going = true;
-      fadeDo(() => { me.x = w.to.x; me.z = w.to.z; me.yaw = w.to.yaw; enterSpace(spaceAt(me.x, me.z)); lastPt = null; going = false; });
-    });
-  }
+  const [tx, , tz] = PQ(t0, 0, 0);
+  TARGETS.push({id: o.id, surf, x: tx, z: tz, nx: dx, nz: dz, y: .3, w: lane, h: .3, page: o.page, floor: true});
   return {surf, top};
 }
 
