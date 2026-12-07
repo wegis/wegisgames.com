@@ -1,0 +1,119 @@
+/* 게임 — Wegis's Infinite War Simulator, in the game's own colours (as the front page's game door):
+   the olive dark of its maps, the brass of its interface. Laid out as the literature page is. */
+:root {
+  --bg: #1b1f17;
+  --deep: #141811;
+  --panel: #232a1e;
+  --line: #3a4230;
+  --text: #e9e3d2;
+  --muted: #b3ad9c;
+  --brass: #c9a45c;
+  --brass-hi: #e0c07e;
+  --sans: "Noto Sans KR", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --pad: clamp(20px, 6vw, 96px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; color: var(--text); background: var(--bg); font: 16px/1.75 var(--sans); word-break: keep-all; }
+a { color: inherit; }
+img, video { display: block; }
+a:focus-visible, button:focus-visible, .track:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+/* top */
+.top { display: flex; align-items: center; gap: 18px; max-width: 1360px; margin: 0 auto; padding: 22px var(--pad) 0; font-size: 14.5px; }
+.top a { text-decoration: none; }
+.top a:hover { color: var(--brass-hi); }
+.top nav { margin-left: auto; display: flex; gap: 20px; }
+
+/* cover: the trailer and screenshots on the left, the title above and the stores below on the right */
+.cover {
+  display: grid; grid-template-columns: minmax(0, 840px) minmax(300px, 1fr); grid-template-rows: 1fr auto;
+  grid-template-areas: "post title" "post caption"; column-gap: clamp(32px, 4.6vw, 72px);
+  max-width: 1360px; margin: 0 auto; padding: clamp(36px, 5vw, 64px) var(--pad) clamp(56px, 8vw, 104px);
+}
+.side { display: contents; }
+.post { grid-area: post; min-width: 0; }
+h1 { grid-area: title; align-self: start; margin: -.1em 0 0; font: 700 clamp(64px, 8.4vw, 128px)/1 var(--sans); letter-spacing: -.02em; }
+.caption { grid-area: caption; align-self: end; border-top: 1px solid var(--line); padding-top: 22px; }
+.caption h2 { margin: 0 0 6px; font: 700 clamp(21px, 1.9vw, 25px)/1.3 var(--sans); letter-spacing: -.005em; }
+.caption .tag { margin: 0 0 4px; color: var(--brass); font-weight: 500; }
+.caption .meta { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+/* the two stores, each with its price */
+.stores { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
+.stores a { display: flex; align-items: center; gap: 14px; padding: 13px 16px 13px 18px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; background: var(--panel); transition: border-color .2s, background .2s; }
+.stores a:hover { border-color: var(--brass); background: #29311f; }
+.stores .store { font-weight: 700; white-space: nowrap; }
+.stores .price { margin-left: auto; color: var(--brass); font-weight: 700; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stores .price small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 3px; }
+.stores svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s, transform .2s; }
+.stores a:hover svg { stroke: var(--brass); transform: translateX(2px); }
+
+/* carousel: the trailer first, then the screenshots */
+.track {
+  display: flex; aspect-ratio: 16 / 9; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  background: #000; border-radius: 8px;
+}
+.track::-webkit-scrollbar { display: none; }
+.track > * { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; background: #000; scroll-snap-align: start; scroll-snap-stop: always; }
+.track img { object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.dots { display: flex; flex-wrap: wrap; margin-right: auto; }
+.dots button { width: 22px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(233, 227, 210, .3); transition: background .2s; }
+.dots button.video::before { width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 4.5px 0 4.5px 8px; border-color: transparent transparent transparent rgba(233, 227, 210, .3); transition: border-color .2s; }
+.dots button.on::before { background: var(--brass); }
+.dots button.video.on::before { background: none; border-left-color: var(--brass); }
+.dots button:hover::before { background: rgba(233, 227, 210, .7); }
+.dots button.video:hover::before { background: none; border-left-color: rgba(233, 227, 210, .7); }
+.where { min-width: 3.6em; margin-right: 6px; text-align: right; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prev, .next { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .2s, color .2s, border-color .2s; }
+.prev svg, .next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.prev:hover:not(:disabled), .next:hover:not(:disabled) { background: var(--brass); border-color: var(--brass); color: var(--bg); }
+.prev:disabled, .next:disabled { opacity: .35; cursor: default; }
+
+/* about: the store's own description */
+.about { background: var(--deep); border-top: 1px solid var(--line); }
+.about > * { max-width: 1360px; margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
+.about h2 { margin: 0 auto; padding-top: clamp(48px, 7vw, 96px); padding-bottom: 18px; font: 700 13px var(--sans); letter-spacing: .14em; color: var(--muted); }
+.text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(28px, 6vw, 96px); padding-bottom: clamp(56px, 8vw, 112px); }
+.lead { position: sticky; top: 36px; align-self: start; margin: 0; font-size: clamp(19px, 1.75vw, 22px); line-height: 1.85; }
+.long { font-size: 15.5px; line-height: 1.8; color: #d9d3c2; }
+.long p { margin: 0 0 1.05em; }
+.long .first { font-weight: 700; color: var(--brass); font-size: 17px; }
+.long strong { color: var(--text); }
+.long ul { margin: 0 0 1.05em; padding-left: 1.2em; }
+.long li { margin-bottom: .35em; }
+.long li::marker { color: var(--brass); }
+.long hr { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0; }
+
+/* back */
+.back { max-width: 1360px; margin: 0 auto; padding: clamp(48px, 7vw, 96px) var(--pad) 40px; }
+.where-else { display: flex; flex-wrap: wrap; gap: 24px clamp(40px, 8vw, 120px); margin: 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.where-else dt { font-size: 14px; letter-spacing: .06em; color: var(--muted); }
+.where-else dd { margin: 4px 0 0; font-size: clamp(19px, 2vw, 23px); }
+.where-else a { text-decoration: none; }
+.where-else a:hover { color: var(--brass-hi); }
+.fine { margin: clamp(48px, 7vw, 80px) 0 0; font-size: 13px; color: var(--muted); }
+.fine a { text-decoration: none; }
+.fine a:hover { color: var(--brass-hi); }
+
+@media (max-width: 980px) {
+  .cover { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "title" "post" "caption"; row-gap: 26px; }
+  h1 { margin: 0; }
+  .caption { margin-top: 10px; }
+  .stores { grid-template-columns: 1fr 1fr; }
+  .text { grid-template-columns: 1fr; }
+  .lead { position: static; }
+}
+@media (max-width: 560px) {
+  .stores { grid-template-columns: 1fr; }
+  .dots { flex-wrap: nowrap; }
+  .dots button { width: 16px; }
+  .top { font-size: 13.5px; gap: 12px; }
+  .top nav { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots button::before, .prev, .next, .stores a, .stores svg { transition: none; }
+}
