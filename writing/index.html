@@ -107,6 +107,16 @@ body.touch #bdForm input,body.touch #bdForm textarea{font-size:16px}
 .bd-list .who{display:flex;gap:10px;align-items:baseline;font:500 12.5px var(--sans)}
 .bd-list .when{font:400 11px var(--sans);opacity:.45}
 .bd-list .txt{margin-top:4px;font:400 14px/1.75 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
+/* on a phone: the board takes what can be seen of the screen (above the keyboard while it is up), from the top down */
+body.touch #board{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+body.touch #board .card{width:min(560px,100%);max-height:100%}
+body.touch .bd-head{padding:10px 8px 4px 14px;align-items:center}
+body.touch #bdClose{padding:10px 8px;opacity:.75}
+body.touch #bdForm{padding:2px 14px 10px;gap:6px}
+body.touch #bdForm input{max-width:none;padding:7px 10px}
+body.touch #bdForm textarea{min-height:58px;resize:none;padding:7px 10px}
+body.touch .bd-list{padding:2px 14px 12px}
+body.touch .bd-list li{padding:10px 0}
 #start .how .cm{display:none}
 body.cmt #start .how .cm{display:inline}
 #fail{z-index:30;background:#f2f1ed}
@@ -150,7 +160,7 @@ body.cmt #start .how .cm{display:inline}
     <div class="bd-head"><h2 id="bdHead"><span class="no" id="bdNo"></span><span class="ft" id="bdFt"></span></h2><button class="x" id="bdClose">닫기 ✕</button></div>
     <form id="bdForm" autocomplete="off">
       <input id="bdName" maxlength="20" placeholder="이름" aria-label="이름">
-      <textarea id="bdText" maxlength="500" rows="3" placeholder="댓글" aria-label="댓글"></textarea>
+      <textarea id="bdText" maxlength="500" rows="2" placeholder="댓글" aria-label="댓글"></textarea>
       <div class="bd-row"><span class="bd-msg" id="bdMsg" role="status"></span><span class="bd-n" id="bdN">0/500</span><button id="bdSend" type="submit">남기기</button></div>
     </form>
     <ol class="bd-list" id="bdList"></ol>
@@ -5890,18 +5900,38 @@ function openBoard(id) {
   $('#bdNo').textContent = String(pageOf(id)); $('#bdFt').textContent = w.title || w.text.split('\n').find(l => l.trim()) || '';
   $('#bdName').value = store.get(LS.name, ''); $('#bdText').value = ''; $('#bdN').textContent = `0/${TEXT_MAX}`;
   $('#bdList').textContent = ''; bdMsg('불러오는 중…'); $('#bdSend').disabled = false;
-  const B = $('#board'); B.inert = false; B.classList.remove('hidden');
+  const B = $('#board'); B.inert = false; B.classList.remove('hidden'); fitView();
   if (!TOUCH) ($('#bdName').value ? $('#bdText') : $('#bdName')).focus({preventScroll: true});
   loadComments();
 }
 function closeBoard(relock) {
   if (!boardIsOpen) return;
+  const B = $('#board');
+  if (document.activeElement && B.contains(document.activeElement)) document.activeElement.blur();   // (the keyboard goes down)
   boardIsOpen = false; boardSeq++;
   if (boardView) { me.yaw = boardView.yaw; me.pitch = boardView.pitch; boardView = null; }
-  const B = $('#board'); B.classList.add('hidden'); B.inert = true;
-  if (document.activeElement && B.contains(document.activeElement)) document.activeElement.blur();
-  cv.focus(); if (relock) lockPointer();
+  B.classList.add('hidden'); B.inert = true;
+  cv.focus({preventScroll: true}); if (relock) lockPointer();
+  // (again once the keyboard has gone down: it may leave the page scrolled as it goes)
+  fitView(); for (const t of [250, 600, 1200]) setTimeout(() => { if (!boardIsOpen) { fitView(); resize(); } }, t);
 }
+// On a phone the keyboard comes up over the lower part of the screen, and the browser may scroll the page to keep the
+// field being written in in sight. So the board is kept to what can be seen (the visual viewport: below it, the keyboard),
+// and once the board is closed any scroll the page was left with is undone, so that nothing held to the screen (the
+// joystick at its foot) is left off it
+const VV = window.visualViewport;
+function fitView() {
+  const B = $('#board');
+  if (boardIsOpen && TOUCH && VV) { B.style.setProperty('--vvt', VV.offsetTop + 'px'); B.style.setProperty('--vvh', VV.height + 'px'); return; }
+  if (boardIsOpen) return;
+  B.style.removeProperty('--vvt'); B.style.removeProperty('--vvh');
+  const se = document.scrollingElement || document.documentElement;
+  if (scrollX || scrollY || se.scrollTop || se.scrollLeft || document.body.scrollTop || document.body.scrollLeft) {
+    scrollTo(0, 0); se.scrollTop = se.scrollLeft = 0; document.body.scrollTop = document.body.scrollLeft = 0;
+  }
+}
+if (VV) { VV.addEventListener('resize', fitView); VV.addEventListener('scroll', fitView); }
+addEventListener('scroll', fitView);
 $('#bdClose').addEventListener('click', () => closeBoard(true));
 $('#board').addEventListener('pointerdown', e => { if (e.target.id === 'board') closeBoard(true); });
 $('#bdText').addEventListener('input', () => { $('#bdN').textContent = `${$('#bdText').value.length}/${TEXT_MAX}`; });
