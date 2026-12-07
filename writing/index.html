@@ -3262,11 +3262,14 @@ function makeTube(o) {   // {fr, y, len}
   tg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const tubeMat = new THREE.MeshBasicMaterial({color: '#f6faff', vertexColors: true, fog: false});
   const tube = new THREE.Mesh(tg, tubeMat); tube.position.set(0, y, .045); g.add(tube);
-  // its light on the wall about it
+  // its light on the wall about it: an ellipse centred on the tube, gone softly to nothing before the edges of what it is
+  // drawn on (it was set off to the right and cut by them, at the author's word no edge should show)
   const glowTex = canvasTex(256, 128, (c, w, h) => {
-    const gr = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, h / 2);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    c.save(); c.scale(w / h, 1); c.translate(-(w - h) / 2 * h / w, 0); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.restore();
+    c.save(); c.scale(w / h, 1);
+    const gr = c.createRadialGradient(h / 2, h / 2, 2, h / 2, h / 2, h / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.4)'); gr.addColorStop(.6, 'rgba(255,255,255,.2)');
+    gr.addColorStop(.8, 'rgba(255,255,255,.07)'); gr.addColorStop(.92, 'rgba(255,255,255,.015)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, h, h); c.restore();
   });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(L + 1.4, 1.5), new THREE.MeshBasicMaterial({map: glowTex, color: '#eef6ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending}));
   glow.position.set(0, y, .003); g.add(glow);
