@@ -222,6 +222,7 @@ const KINDS = {
   void:  {wall: '#efeeea', floor: '#eeede8', ceil: '#dedcd7', fog: ['#dedcd7', .011]},   // (the open: nothing but its own pale)
   bright:{wall: '#ffffff', floor: '#f6f6f4', ceil: '#ffffff', fog: ['#fefefd', .02], pale: true},   // (the white room behind the back cover: hardly a shadow in it)
   shade: {wall: '#55524e', floor: '#3b3936', ceil: '#4a4845', fog: ['#34322f', .05], dark: true},  // (the dim door out of it)
+  field: {wall: '#f2f1ed', floor: '#d6d3cb', ceil: '#f7f7f5', fog: ['#e5e8e2', .010]},   // (out of doors: 642's field, in the field's own haze; its floor only the doorway's sill)
 };
 
 // 540 (page 46): the band, a passage. Out of the first bay of the walk round the screens: a long strip out in the open with
@@ -273,9 +274,10 @@ const SPACES = [
   {key: 'MC',  kind: 'dusk',  r: [34.9, 0, 42.9, 10],       h: 7.0},  // the moon over still water: 263, and 263-2 in the water
   {key: 'B',   kind: 'black', r: [35.5, 10.3, 37.9, 19.3],  h: 2.8},  // the black spread, pages 18-19
   {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-32, round two free walls
-  // 642 (at the author's word): a room of its own off the west room of G2, as the crater is 241's; its east side open from
-  // floor to ceiling onto a field, a fence across it (a bay: in from G2 and out to it again)
-  {key: 'HF',  kind: 'white', r: [26.3, 30.9, 31.6, 35.9],  h: 3.6, bay: 'G2', holes: {E: [[31.15, 35.75, 0, 9]]}},
+  // 642's field (at the author's word), off the west room of G2, 642 itself on the wall beside its doorway: out through the
+  // doorway one is in the field at once, in a piece of it fenced round (a bay: in from G2 and out to it again). No walls,
+  // no ceiling, no floor: the field is made in the room (stage)
+  {key: 'HF',  kind: 'field', r: [23.5, 30.9, 31.6, 37.6],  h: 3.6, bay: 'G2', noWalls: true, noCeil: true},
   {key: 'RR',  kind: 'red',   r: [26.3, 10.3, 33.6, 19.3],  h: 5.2},  // 592
   {key: 'RA',  kind: 'red',   r: [20.7, 10.3, 26.0, 19.3],  h: 3.0},  // 592-2, only after 592
   {key: 'G3a', kind: 'white', r: [14.6, 19.6, 26.0, 30.6],  h: 4.2},  // pages 36-41, in two rooms
@@ -382,12 +384,12 @@ const RUNS = [
   ['G2', 'E', 25.6, 30.3, [{ids: 'untitled'}, {ids: '684'}]],
   ['G2', 'S', 42.6, 32.45, [{ids: '306'}, 25, 26]],
   ['F2', 'E', 30.3, 24.9, [27]],
-  ['G2', 'N', 30.6, 33.65, [[28, 29]]],                         // (midway between the doorways into RR and B)
-  // pages 30-32: down the west room of G2 and up to the way out; 33 in its own room off it
+  ['G2', 'N', 32.45, 35.5, [[28, 29]]],
+  // pages 30-33: round the west room of G2; 33 beside the doorway out into its field
   ['F2', 'W', 24.9, 30.3, [{ids: '488'}]],
-  ['G2', 'S', 29.85, 28.3, [{ids: '327'}]],                     // (where it hung, short of the doorway into 642's room)
+  ['G2', 'N', 28.7, 31.55, [{ids: '327'}]],                     // (beside the doorway into RR)
   ['G2', 'W', 30.3, 19.9, [{ids: '678'}, {ids: '538'}, {page: 32, keep: true}]],
-  ['HF', 'S', 31.1, 27.6, [33]],                                 // facing the way in, the field open on its left
+  ['G2', 'S', 30.9, 28.3, [33]],                                // (short of the doorway into its field)
   ['RR', 'N', 26.6, 33.3, [34]],
   ['RA', 'W', 18.9, 12.9, [35]],
   // pages 36-41: the east room of G3a, then round the free wall into the west room
@@ -445,9 +447,9 @@ const SIGNS = [
 ];
 // faces that hold no piece but are given to something else on purpose: the cut, the title page, the crater's room, the
 // whale's room; the dark of the black rooms (the black spread's corridor, and the room the chair stands in); the evening
-// over the moon's water; 69's water round its room; the back cover's cut; 642's room's open side, onto its field
+// over the moon's water; 69's water round its room; the back cover's cut
 const DRESSED = new Set(['VE', 'G1W', 'TWW', 'MTN', 'MTE', 'MTS', 'MTW', 'WHW', 'WHE', 'WHS', 'BW', 'KE', 'KS', 'KW',
-  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E', 'HFE']);
+  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E']);
 // the title page faces the cut, on the free wall in the first room
 const TITLE_WALL = {x: 9.0, d: .2, zc: 4.95};
 // pages 61-62 (종륜) go round a drum in the court, the first page towards the way in
@@ -609,15 +611,16 @@ function stage() {
   // 525: its ring on a round table in the west room of G3a, turning (it hung on the wall behind, which is bare now); a
   // turn in 4 s (24 s at first, then 8 s: each time faster at the author's word)
   makeTurnTable({id: '525', x: 18.4, z: 28.2, r: .7, ring: .56, y: .76, face: [0, -1], period: 4, page: 40});
-  // 642 (at the author's word): out of its room's open side a wide field, a fence across the opening, and far off
-  // across the field the house, alone (its field was once a place the building turned into while one read it: no more).
-  // The field lies along the building's own side (wall) and away south-east (land), the house out in the open there, where
-  // the author marked it (about twice as far as it first stood, and then a little further round to the east, as the author
-  // marked it again): over rooms that are out of sight from the room, which are not drawn while the field is seen (cut;
-  // short of the room's own walls)
-  if (SP.HF) makeFieldRoom({sp: SP.HF, face: 'E', from: SP.G2, door: [26.7, 28.2], house: [91.7, 63.5], turn: .6,
-    land: [[31.6, 31.1, 112, 112], [43.7, 20.0, 112, 31.1]], wall: {z: 31.1, x0: 31.6, x1: 43.7, h: 5.0},
-    cut: [[31.95, 31.4, 112, 36.25], [31.62, 36.25, 112, 112], [43.75, 20.05, 112, 31.15]]});
+  // 642 (at the author's word): out of the doorway, a field at once, the piece of it one stands in fenced round (pen), and
+  // far off across it the house, alone (its field was once a place the building turned into while one read it: no more;
+  // then a room whose side opened onto it). The field lies along the building's own south side (wall, the doorway in it)
+  // and away south from it (land), the house out in the open straight ahead of one coming out of the doorway, as far off as
+  // the author last had it: over rooms that are out of sight from there, which are not drawn while the field is seen (cut:
+  // all of the field but the pen)
+  if (SP.HF) { const [px0, pz0, px1, pz1] = SP.HF.r;
+    makeFieldRoom({sp: SP.HF, pen: true, from: SP.G2, door: [26.7, 28.2], house: [27.5, 104.75], turn: .6,
+      land: [[-62, pz0, 112, 130], [43.7, 20.0, 112, pz0]], wall: {z: pz0, x0: .3, x1: 43.7, h: 5.0, door: [26.7, 28.2, 2.8]},
+      cut: [[-62, pz0 + .05, px0 - .05, 130], [px1 + .05, pz0 + .05, 112, 130], [px0 - .05, pz1 + .05, px1 + .05, 130], [43.75, 20.05, 112, pz0 + .05]]}); }
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
@@ -4505,7 +4508,8 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, from (the room it 
 }
 
 /* ----- 642 (at the author's word): its own room, as the crater is 241's, open on one side onto a wide field, a fence
-   across the opening; far off across the field a house of two floors stands alone. The field is seen only, never walked:
+   across the opening; or (pen) the field itself straight out of a doorway, the piece of it one stands in fenced round;
+   far off across the field a house of two floors stands alone. Beyond the fence the field is seen only, never walked:
    a box closed round it, coloured by the way one looks (the sky above the horizon; below it the field's ground, where the
    look would meet it), so that it goes on out of sight; inside the box the near ground, the grass and the house, and along
    one side the building's own wall. It is drawn only while it can be seen: from the room, or into it through its doorway */
@@ -4826,9 +4830,13 @@ function makeCabin(U) {
   return {mesh, foot: [-HX - EXT - .1, 5.35, -HZ - EXT - .1, PD1 + .7]};
 }
 
-function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its doorway is in), door: [from, to] (along that wall), house: [x, z], turn, land: [[x0, z0, x1, z1], ...], wall: {z, x0, x1, h}}
-  const sp = o.sp, fi = faceInfo(sp, o.face), [oa, ob] = sp.holes[o.face][0], ox = fi.fixed, LAND = o.land, W = o.wall, TOP = 30;
-  const V = (x, y, z) => new THREE.Vector3(x, y, z), O = [ox, (oa + ob) / 2];   // (the middle of the opening)
+function makeFieldRoom(o) {   // {sp, face (its open side) or pen (sp is itself in the field, fenced round), from (the room its doorway is in), door: [from, to] (along that wall), house: [x, z], turn, land: [[x0, z0, x1, z1], ...], wall: {z, x0, x1, h, door?: [from, to, height]}, cut}
+  const sp = o.sp, pen = !!o.pen, LAND = o.land, W = o.wall, TOP = 30;
+  // (a room open on one side: the opening, its line, its middle. In the field itself (pen): no opening; the middle of the
+  // piece of field one stands in)
+  const fi = pen ? null : faceInfo(sp, o.face), [oa, ob] = pen ? [0, 0] : sp.holes[o.face][0], ox = pen ? NaN : fi.fixed;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), O = pen ? [(sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2] : [ox, (oa + ob) / 2];
+  const inPen = (x, z, m = 0) => pen && x > sp.r[0] - m && x < sp.r[2] + m && z > sp.r[1] - m && z < sp.r[3] + m;
   const root = new THREE.Group(); root.visible = false; scene.add(root);
   const HAZE = C('#e5e8e2');
   // where the house stands, and how it is turned: its porch towards the opening, a little round, so that the gable shows too
@@ -4925,9 +4933,12 @@ function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its d
         #include <colorspace_fragment>
       }`})));
   // the building's own wall along the field, white, in the sun (the room's doorway into it is in another wall)
-  const wn = Math.sign(O[1] - W.z) || 1, wg = new THREE.BufferGeometry();   // (it faces the field)
-  wg.setAttribute('position', new THREE.Float32BufferAttribute(wn > 0 ? [W.x0, 0, W.z, W.x1, 0, W.z, W.x1, W.h, W.z, W.x0, 0, W.z, W.x1, W.h, W.z, W.x0, W.h, W.z]
-    : [W.x0, 0, W.z, W.x1, W.h, W.z, W.x1, 0, W.z, W.x0, 0, W.z, W.x0, W.h, W.z, W.x1, W.h, W.z], 3));
+  const wn = Math.sign(O[1] - W.z) || 1, wg = new THREE.BufferGeometry(), wp = [];   // (it faces the field; the doorway in it, if it has one)
+  const [wd0, wd1, wdh] = W.door || [W.x1, W.x1, 0];
+  for (const [a0, a1, y0, y1] of W.door ? [[W.x0, wd0, 0, W.h], [wd1, W.x1, 0, W.h], [wd0, wd1, wdh, W.h]] : [[W.x0, W.x1, 0, W.h]])
+    wp.push(...(wn > 0 ? [a0, y0, W.z, a1, y0, W.z, a1, y1, W.z, a0, y0, W.z, a1, y1, W.z, a0, y1, W.z]
+      : [a0, y0, W.z, a1, y1, W.z, a1, y0, W.z, a0, y0, W.z, a0, y1, W.z, a1, y1, W.z]));
+  wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
   root.add(new THREE.Mesh(wg, new THREE.ShaderMaterial({uniforms: {...G, uC: {value: C(sp.th.wall)}, uN: {value: V(0, 0, wn)}}, vertexShader: VS,
     fragmentShader: `uniform float uFogD; uniform vec3 uFog, uC, uN; varying vec3 vW; ${FIELD_LIGHT}
       void main() {
@@ -4963,14 +4974,20 @@ function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its d
   const R = 15, NB = TOUCH ? 20000 : 48000, BW = TOUCH ? 1.8 : 1, NF = TOUCH ? 9000 : 26000, RF = 90, NT = NB + NF;
   const iP = new Float32Array(NT * 3), iS = new Float32Array(NT * 4), iK = new Float32Array(NT);
   let nb = 0, bx0 = 1e9, bz0 = 1e9, bx1 = -1e9, bz1 = -1e9;
+  // (which way out from the middle, and how far: before the opening, or all round in the field itself; and where a clump
+  // may stand: on the field, beyond the opening (in the field itself, in the pen too), off the foot of the building's wall
+  // (a hand further off in the field itself, so that no blade leans through it), and off the house and its worn earth)
+  const way = rnd => pen ? rnd() * 6.2832 : (rnd() - .5) * Math.PI;
+  const outAt = (a, r) => pen ? [O[0] + Math.cos(a) * r, O[1] + Math.sin(a) * r] : [O[0] + Math.cos(a) * r * -fi.nx, O[1] + Math.sin(a) * r];
+  const clear = (x, z) => inLand(x, z) && (pen || x * -fi.nx >= ox * -fi.nx + .05) && !(x > W.x0 && x < W.x1 && Math.abs(z - W.z) < (pen ? .2 : .06)) && !inHouse(x, z, .05);
   // (the far grass first, into the back of the buffers, from NB on, with its own random numbers: the near grass, below,
   // comes out as it was)
   const gf = seeded(643);
   for (let nf = NB; nf < NT;) {
-    const r = lerp(9, RF, gf()), a = (gf() - .5) * Math.PI, k = Math.pow(r / 11, .75);   // (as many at each distance: fewer to the m² further out)
+    const r = lerp(9, RF, gf()), a = way(gf), k = Math.pow(r / 11, .75);   // (as many at each distance: fewer to the m² further out)
     if (gf() > Math.min(1, (r - 9) / 6, (RF - r) / 25)) continue;   // (coming in as the near grass thins; thinning out at the end)
-    const x = O[0] + Math.cos(a) * r * -fi.nx, z = O[1] + Math.sin(a) * r;
-    if (!inLand(x, z) || x * -fi.nx < ox * -fi.nx + .05 || (x > W.x0 && x < W.x1 && Math.abs(z - W.z) < .06) || inHouse(x, z, .05) || gf() < worn(x, z) * 1.05) continue;
+    const [x, z] = outAt(a, r);
+    if (!clear(x, z) || gf() < worn(x, z) * 1.05) continue;
     const side = fromSide(x, z); if (side < 3) continue;
     const n = 3 + Math.floor(gf() * 3), ch = (.8 + gf() * .45) * Math.min(1, .4 + .6 * (side - 3) / 3), spread = (.09 + gf() * .19) * k, cs = gf();
     for (let i = 0; i < n && nf < NT; i++, nf++) {
@@ -4983,17 +5000,18 @@ function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its d
   }
   while (nb < NB) {
     let x, z, far;
-    if (gr() < .86) {   // before the opening, all the way thick to 6 m, then thinning to none at R
-      const r = R * Math.sqrt(gr()), a = (gr() - .5) * Math.PI;
+    if (gr() < .86) {   // before the opening (round the pen), all the way thick to 6 m, then thinning to none at R
+      const r = R * Math.sqrt(gr()), a = way(gr);
       if (gr() > (r < 6 ? 1 : 1 - (r - 6) / (R - 6))) continue;
-      x = O[0] + Math.cos(a) * r * -fi.nx; z = O[1] + Math.sin(a) * r; far = r > 9;
+      [x, z] = outAt(a, r); far = r > 9;
     } else {            // round the house
       const r = Math.sqrt(lerp(3.5 * 3.5, 13 * 13, gr())), a = gr() * 6.2832;
       x = hp[0] + Math.cos(a) * r; z = hp[1] + Math.sin(a) * r; far = true;
     }
-    if (!inLand(x, z) || x * -fi.nx < ox * -fi.nx + .05 || (x > W.x0 && x < W.x1 && Math.abs(z - W.z) < .06) || inHouse(x, z, .05) || gr() < worn(x, z) * 1.05) continue;
+    if (!clear(x, z) || gr() < worn(x, z) * 1.05) continue;
     const side = fromSide(x, z); if (side < 3) continue;
-    const n = far ? 3 + Math.floor(gr() * 3) : 7 + Math.floor(gr() * 9), ch = (.8 + gr() * .45) * Math.min(1, .4 + .6 * (side - 3) / 3), spread = .09 + gr() * .19, cs = gr();
+    // (inside the fence, where one walks, it is lower: about the knee)
+    const n = far ? 3 + Math.floor(gr() * 3) : 7 + Math.floor(gr() * 9), ch = (.8 + gr() * .45) * Math.min(1, .4 + .6 * (side - 3) / 3) * (inPen(x, z) ? .55 : 1), spread = .09 + gr() * .19, cs = gr();
     for (let i = 0; i < n && nb < NB; i++, nb++) {
       const b = gr() * 6.2832, rr = spread * Math.sqrt(gr()), seed = gr() < .03, px = x + Math.cos(b) * rr, pz = z + Math.sin(b) * rr;
       iP.set([px, pz, gr() * 6.2832], nb * 3);
@@ -5051,14 +5069,33 @@ function makeFieldRoom(o) {   // {sp, face (its open side), from (the room its d
     side: THREE.DoubleSide})));
 
   // the fence across the opening, on the room's floor: weathered posts and two rails (and one keeps a step back from it)
-  const fx = ox + fi.nx * .13, wood = ['#8d7f6c', '#857766', '#93846f'], NP = Math.max(2, Math.round((ob - oa) / 1.5) + 1), fence = [];
-  for (let i = 0; i < NP; i++) {
-    const m = litMesh(new THREE.BoxGeometry(.09, 1.12, .09), wood[i % 3], {ambient: .72}); m.position.set(fx, .56, lerp(oa + .07, ob - .07, i / (NP - 1))); scene.add(m); fence.push(m);
+  const wood = ['#8d7f6c', '#857766', '#93846f'], fence = [];
+  if (pen) {
+    // in the field itself: round the piece of it one stands in, from the building's wall and back to it (where one stops
+    // is the edge of the room, a step short of it), the rails on the outer side of the posts
+    const [x0, z0, x1, z1] = sp.r, sides = [[[x0, z0 + .06], [x0, z1], [-1, 0]], [[x0, z1], [x1, z1], [0, 1]], [[x1, z1], [x1, z0 + .06], [1, 0]]];
+    let np = 0;
+    sides.forEach(([[ax, az], [bx, bz], [ux, uz]], si) => {
+      const L = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round(L / 1.6) + 1);
+      for (let i = si ? 1 : 0; i < n; i++) {   // (a corner post once)
+        const m = litMesh(new THREE.BoxGeometry(.09, 1.12, .09), wood[np++ % 3], {ambient: .72});
+        m.position.set(lerp(ax, bx, i / (n - 1)), .56, lerp(az, bz, i / (n - 1))); scene.add(m); fence.push(m);
+      }
+      for (const [y, k] of [[.5, 1], [.98, 2]]) {
+        const along = Math.abs(bx - ax) > Math.abs(bz - az), m = litMesh(new THREE.BoxGeometry(along ? L + .09 : .05, .1, along ? .05 : L + .09), wood[k], {ambient: .72});
+        m.position.set((ax + bx) / 2 + ux * .07, y, (az + bz) / 2 + uz * .07); scene.add(m); fence.push(m);
+      }
+    });
+  } else {
+    const fx = ox + fi.nx * .13, NP = Math.max(2, Math.round((ob - oa) / 1.5) + 1);
+    for (let i = 0; i < NP; i++) {
+      const m = litMesh(new THREE.BoxGeometry(.09, 1.12, .09), wood[i % 3], {ambient: .72}); m.position.set(fx, .56, lerp(oa + .07, ob - .07, i / (NP - 1))); scene.add(m); fence.push(m);
+    }
+    for (const [y, k] of [[.5, 1], [.98, 2]]) {
+      const m = litMesh(new THREE.BoxGeometry(.05, .1, ob - oa), wood[k], {ambient: .72}); m.position.set(fx - fi.nx * .07, y, O[1]); scene.add(m); fence.push(m);
+    }
+    OBST.push({box: fi.nx < 0 ? [ox - .35, oa - .05, ox, ob + .05] : [ox, oa - .05, ox + .35, ob + .05]});
   }
-  for (const [y, k] of [[.5, 1], [.98, 2]]) {
-    const m = litMesh(new THREE.BoxGeometry(.05, .1, ob - oa), wood[k], {ambient: .72}); m.position.set(fx - fi.nx * .07, y, O[1]); scene.add(m); fence.push(m);
-  }
-  OBST.push({box: fi.nx < 0 ? [ox - .35, oa - .05, ox, ob + .05] : [ox, oa - .05, ox + .35, ob + .05]});
 
   // the building where the field lies (o.cut: rooms out of sight beyond the room's walls, but where the field now goes on):
   // while the field is seen, not drawn there. The walls and the floors are each one for the whole building, so they are
@@ -5342,15 +5379,18 @@ function hangTitlePage() {
 const SIGN_LIST = [];
 function buildSigns() {
   for (const sg of (typeof SIGNS === 'undefined' ? [] : SIGNS)) {
-    const {ns, ids} = hangingOf(sg.hang), n = ns[0], P = pageModel(n, 0, ids, {art: false}), sp = spaceAt(sg.x, sg.z);
+    // (sg.art: the page's own drawings on the board too, as on a wall)
+    const {ns, ids} = hangingOf(sg.hang), n = ns[0], P = pageModel(n, 0, ids, sg.art ? {} : {art: false}), sp = spaceAt(sg.x, sg.z);
     if (!sp || !P.pieces.length) continue;
     let X0 = 1e9, X1 = -1e9, Y0 = 1e9, Y1 = -1e9;
     for (const pc of P.pieces) { X0 = Math.min(X0, pc.box[0]); X1 = Math.max(X1, pc.box[2]); Y0 = Math.min(Y0, pc.box[1]); Y1 = Math.max(Y1, pc.box[3]); }
+    for (const ar of P.art) { X0 = Math.min(X0, Math.max(-3, ar.box[0])); X1 = Math.max(X1, Math.min(PAGE_W + 3, ar.box[2])); Y0 = Math.min(Y0, Math.max(-3, ar.box[1])); Y1 = Math.max(Y1, Math.min(PAGE_H + 3, ar.box[3])); }
     const m = sg.margin ?? 46; X0 -= m; X1 += m; Y0 -= m * .9; Y1 += m * .9;
     const w = (X1 - X0) * S, h = (Y1 - Y0) * S, d = sg.d ?? .028, cy = sg.y ?? WORDS_AT, [nx, nz] = sg.n, top = sg.top ?? sp.h;
     const paper = sg.paper || '#f8f7f3';
     const surf = makeSurf({w, h, draw(g, kpm) {
       const k = kpm * S; g.fillStyle = paper; g.fillRect(0, 0, w * kpm, h * kpm);
+      if (P.art.length) { g.setTransform(k, 0, 0, -k, -X0 * k, Y1 * k); drawArt(g, k, P); g.setTransform(1, 0, 0, 1, 0, 0); }
       drawText(g, k, X0, Y1, P);
     }});
     // the board: the page's white, a hair thick; its edges a little darker
@@ -5358,9 +5398,22 @@ function buildSigns() {
     const body = litMesh(new THREE.BoxGeometry(w, h, d), '#eeece6', {ambient: .8}); board.add(body);
     board.position.set(sg.x, cy, sg.z); board.rotation.y = yaw; scene.add(board); BLOCKERS.push(body);
     hangSurface({nx, nz}, sp, sg.x, sg.z, cy, surf, d / 2 + .0015);
-    // two cables from the ceiling to its top corners, each through a small fitting
-    const tx = Math.cos(yaw), tz = -Math.sin(yaw), cab = new THREE.LineBasicMaterial({color: '#7d7c78'});
-    for (const k of [-1, 1]) {
+    const tx = Math.cos(yaw), tz = -Math.sin(yaw);
+    if (sg.stand) {
+      // standing out of doors: on two posts of weathered wood behind it, from the ground to a little over its top, and not
+      // to be walked through
+      const pw = .09, ph = cy + h / 2 + .1, back = d / 2 + pw / 2, ex = [];
+      for (const k of [-1, 1]) {
+        const ax = sg.x + tx * k * (w / 2 - .14) - nx * back, az = sg.z + tz * k * (w / 2 - .14) - nz * back;
+        const post = litMesh(new THREE.BoxGeometry(pw, ph, pw), k < 0 ? '#8d7f6c' : '#857766', {ambient: .72});
+        post.position.set(ax, ph / 2, az); post.rotation.y = yaw; scene.add(post); BLOCKERS.push(post);
+        for (const s of [-1, 1]) ex.push([sg.x + tx * k * w / 2 + nx * s * (back + pw / 2), sg.z + tz * k * w / 2 + nz * s * (back + pw / 2)]);
+      }
+      OBST.push({box: [Math.min(...ex.map(p => p[0])) - .02, Math.min(...ex.map(p => p[1])) - .02, Math.max(...ex.map(p => p[0])) + .02, Math.max(...ex.map(p => p[1])) + .02]});
+    }
+    // hanging: two cables from the ceiling to its top corners, each through a small fitting
+    const cab = new THREE.LineBasicMaterial({color: '#7d7c78'});
+    for (const k of sg.stand ? [] : [-1, 1]) {
       const ax = sg.x + tx * k * (w / 2 - .07), az = sg.z + tz * k * (w / 2 - .07);
       const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(ax, cy + h / 2, az), new THREE.Vector3(ax, top, az)]), cab); scene.add(ln);
       const clip = litMesh(new THREE.CylinderGeometry(.007, .007, .045, 10), '#a3a29d', {ambient: .7}); clip.position.set(ax, cy + h / 2 + .022, az); scene.add(clip);
@@ -5712,7 +5765,7 @@ function drawMap() {
   // walls first as the outline of every space, then the floors and doorways over them
   m.fillStyle = '#151515';
   for (const s of ON_MAP) { if (s.noWalls) continue; const [x0, z0, x1, z1] = MAP_R(s); m.fillRect(x0 - T, z0 - T, x1 - x0 + 2 * T, z1 - z0 + 2 * T); }
-  const floorOf = s => ({black: '#3a3636', crater: '#3a3636', red: '#e2381f', hall: '#efeeea', dim: '#8f8c87', shade: '#6d6a66', well: '#a7acaf', dusk: '#cdd0d4', void: '#d3d1cb'})[s.kind] || '#fbfbf9';
+  const floorOf = s => ({black: '#3a3636', crater: '#3a3636', red: '#e2381f', hall: '#efeeea', dim: '#8f8c87', shade: '#6d6a66', well: '#a7acaf', dusk: '#cdd0d4', void: '#d3d1cb', field: '#c3cc9a'})[s.kind] || '#fbfbf9';
   for (const s of ON_MAP) { const [x0, z0, x1, z1] = MAP_R(s); m.fillStyle = s.kind === 'crater' ? '#1d1a1a' : floorOf(s); m.fillRect(x0, z0, x1 - x0, z1 - z0); }
   for (const s of ON_MAP) if (s.kind === 'crater' && s.floorR) { const [x0, z0, x1, z1] = s.floorR; m.fillStyle = floorOf(s); m.fillRect(x0, z0, x1 - x0, z1 - z0); }
   for (const d of DOORS_ON_MAP) { m.fillStyle = floorOf(d.a.kind === 'hall' ? d.b : d.a); if (d.dir === 'ns') m.fillRect(d.f, d.p0 - .02, d.t - d.f, d.p1 - d.p0 + .04); else m.fillRect(d.p0 - .02, d.f, d.p1 - d.p0 + .04, d.t - d.f); }
