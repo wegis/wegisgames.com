@@ -626,15 +626,25 @@ function stage() {
   // then a room whose side opened onto it). The field lies along the building's own south side (wall, the doorway in it)
   // and away south from it (land), the house out in the open straight ahead of one coming out of the doorway, as far off as
   // the author last had it: over rooms that are out of sight from there, which are not drawn while the field is seen (cut:
-  // all of the field but the pen)
+  // all of the field but the pen). Past the building's west corner the field goes on round it (land a little way north),
+  // so that what is seen past the corner, along the wall, is grass and not the ground bare to a ruled line
   if (SP.HF) { const [px0, pz0, px1, pz1] = SP.HF.r;
     makeFieldRoom({sp: SP.HF, pen: true, from: SP.G2, door: [26.7, 28.2], house: [27.5, 104.75], turn: .6,
-      land: [[-62, pz0, 112, 130], [43.7, 20.0, 112, pz0]], wall: {z: pz0, x0: .3, x1: 43.7, h: 5.0, door: [26.7, 28.2, 2.8]},
+      land: [[-62, pz0, 112, 130], [43.7, 20.0, 112, pz0], [-62, 10.0, .3, pz0]], wall: {z: pz0, x0: .3, x1: 43.7, h: 5.0, door: [26.7, 28.2, 2.8]},
       cut: [[-62, pz0 + .05, px0 - .05, 130], [px1 + .05, pz0 + .05, 112, 130], [px0 - .05, pz1 + .05, px1 + .05, 130], [43.75, 20.05, 112, pz0 + .05]]}); }
   // 664: earth spread over the floor before it, a thin stream falling on it from the ceiling and going into it
   if (SP.RK) makeSoil({id: '664', u: .15, len: 3.2, depth: 2.0, crest: .3, hmax: .22, fall: [1.0, .55], top: SP.RK.h});
   // 321: read up close, someone is standing at the wall on one's left, and goes back into it (once in a visit)
   makeReaper({id: '321', near: 3, read: 2.5});
+  // 'untitled' (at the author's word): read, an eye comes up out of the floor under one's feet and one stands on its pupil;
+  // stepped down off it, it goes back down and is gone
+  // (at the author's word the whole eye 60 cm across, its pupil and iris as an eye's are to it; it comes up till half of it
+  // is out of the floor, so that one stands on its pupil 30 cm up)
+  makeEyeRise({id: 'untitled', read: 1.6, near: 3.8, R: .3, top: .3, pupil: .21, iris: .46, off: .45});
+  // nabi (at the author's word): a grey butterfly over where the book draws its pin, pinned as one is kept, the book's pin
+  // made real and (at the author's word) put in straight, through the thorax into the wall
+  const nb = pageSpot(56, 57.5, 448, 'nabi');
+  if (nb) makeSpecimen({at: nb, off: .035, head: .072, r: .007});   // (its head the size a pin's is beside a butterfly this size)
   // 650's orbital (at the author's word): the book's large ring a ball of clear glass, where the book draws it, hung on a
   // thread a hand out from the wall; in it, where the small ring is, someone curled up
   const ob = pageSpot(13, 305, 464, '650');
@@ -797,10 +807,14 @@ const PAGE = {
   38: {grade: ['649', '#8d8c86', '#151515', t => Math.pow(Math.sin(Math.min(1, t / .47) * Math.PI / 2), 1.3)], up: 320, wide: 170, art(g, B) { bookTone(g, B, {top: 16, inset: 100}); }},
   // a drop and its rings: made in the room (stage), a real drop into a basin
   45: {drop: [0, 1, 2, 3, 4, 5, 6]},
-  // 292 sits in a red band at the foot of the page: the band comes down to the floor
+  // 503's red line: from the floor up, and (at the author's word) on past the page's edge as it goes, to the wall's top
+  47: {toEdge: true, owner: '503'},
+  // 292 sits in a red band at the foot of the page: the band comes down to the wall's darker foot
   48: {},
   // 안개: the mist of the book's page, measured from it: deepest at the top right and in the lower corners, light behind the words
   55: {wide: 120, up: 120, down: 40, art(g, B) { bookTone(g, B); }},
+  // nabi: the pin is made in the room (stage), with the butterfly on it
+  56: {drop: [0, 1]},
   // 683: the pills, as the book draws them; the last cell torn open
   64: {pills: true, skipArt: true},
   // 258: the book's cracks are the mirror's own (stage: makeBrokenMirror), not drawn over it
@@ -1436,6 +1450,9 @@ function extensionsFor(P, yFloor, yCeil, slotL, slotR) {
         if (y >= PAGE_H - 3 && dy > .7) out.push({p0: [x, y], p1: [x + dx * (yCeil - y) / dy, yCeil], a, up: 1});
         else if (y <= 3 && dy < -.7) out.push({p0: [x, y], p1: [x + dx * (yFloor - y) / dy, yFloor], a, down: 1});
         else if (lx <= 3 && dx < -.6) out.push({p0: [x, y], p1: [slotL, y + dy * (slotL - x) / dx], a, fade: 1, flat: !!P.spec.wrap});
+        else if (lx >= PAGE_W - 3 && dx > .6 && P.spec.toEdge && dy > 0) {   // (503: on, as it goes, to the edge of the wall, its top or its end)
+          const t = Math.min((slotR - x) / dx, (yCeil - y) / dy); out.push({p0: [x, y], p1: [x + dx * t, y + dy * t], a, edge: 1});
+        }
         else if (lx >= PAGE_W - 3 && dx > .6) out.push({p0: [x, y], p1: [slotR, y + dy * (slotR - x) / dx], a, fade: 1, flat: !!P.spec.wrap});
       }
     }
@@ -1555,7 +1572,8 @@ function itemSurface(run, it) {
   }
   // the rule of p17, the horizon of p15 and the like: drawn as far as the page's share of the wall
   for (const e of ext) {
-    if (e.fade) { X0 = Math.min(X0, e.p1[0]); X1 = Math.max(X1, e.p1[0]); }
+    if (e.fade || e.edge) { X0 = Math.min(X0, e.p1[0]); X1 = Math.max(X1, e.p1[0]); }
+    if (e.edge) Y1 = Math.max(Y1, e.p1[1]);
     if (e.up) Y1 = Math.max(Y1, yCeil); if (e.down) Y0 = Math.min(Y0, yFloor);
   }
   for (const x of extra) { if (x.water) { Y0 = yFloor; X0 = Math.min(X0, slotL); X1 = Math.max(X1, slotR); } if (x.clipTop) Y1 = Math.max(Y1, yCeil); }
@@ -1571,8 +1589,9 @@ function itemSurface(run, it) {
     const k = kpm * S;
     for (const P of it.models) {
       g.setTransform(k, 0, 0, -k, (P.dx - X0) * k, Y1 * k);
-      // 48: the red band at the foot of the page reaches the floor
-      if (P.n === 48) for (const {a} of P.art) { if (!a || !a.fill || a.fill === 'none') continue; const b = artBox(a); if (b[1] < 3) { g.fillStyle = a.fill; g.fillRect(b[0], yFloor, b[2] - b[0], b[3] - yFloor); } }
+      // 48: the red band at the foot of the page reaches down to the wall's own darker foot, which goes on across under it
+      // (at the author's word: the band over it, to the floor, was too much)
+      if (P.n === 48) for (const {a} of P.art) { if (!a || !a.fill || a.fill === 'none') continue; const b = artBox(a), y0 = yFloor + .09 / S; if (b[1] < 3) { g.fillStyle = a.fill; g.fillRect(b[0], y0, b[2] - b[0], b[3] - y0); } }
       if (P.spec.art) { g.save(); P.spec.art(g, {img: pageImg(P.n), n: P.n, x0: X0 - P.dx, x1: X1 - P.dx, y0: Y0, y1: Y1}); g.restore(); }
       drawArt(g, k, P);
     }
@@ -2198,6 +2217,250 @@ function makeReaper(o) {   // {id, near (m: how close one must have read it), re
     }
   });
   return fig;
+}
+/* ----- 'untitled' (p. 23, at the author's word): read for a moment, an eye comes up out of the floor under one's feet, its
+   pupil straight up under them, and one is lifted on it as it rises, standing on the pupil; once one has stepped down off
+   it, it goes back down into the floor by itself and is gone. A ball (at the author's word 60 cm across) that comes up
+   till half of it is out; where walls are near, none of it shows beyond them (it is
+   drawn only over the floor one could walk to from where it came up). It comes again only after one has looked away */
+function makeEyeRise(o) {   // {id, read (s looked at first), near (m), R (the ball's radius), top (how high its pupil comes), pupil, iris (angles from the pupil's middle), off (m: how far from its middle one has stepped down)}
+  const t = TARGETS.find(q => q.id === o.id); if (!t) return null;
+  const home = spaceAt(t.x + t.nx * .5, t.z + t.nz * .5); if (!home) return null;
+  const R = o.R || 3, TOP = o.top || 1, cyTop = TOP - R, cyLow = -R - .04;
+  const capAt = y => y > -R ? Math.sqrt(R * R - y * y) : 0;   // (how far out from its middle it meets the floor)
+  // where it may show: a map of the floor round where it came up, in the walls' own squares, of what lies in a straight line
+  // from there with no wall between (so that nothing of it comes out on the far side of a wall, under it)
+  const CELL = .1, SHW = Math.min(.45, R * .6), N = 2 * Math.ceil((R + SHW + .2) / CELL + 2), mask = new Uint8Array(N * N * 4);   // (SHW: its shade on the floor round it)
+  const mtex = new THREE.DataTexture(mask, N, N, THREE.RGBAFormat); mtex.magFilter = mtex.minFilter = THREE.NearestFilter; mtex.needsUpdate = true;
+  const U = {uMask: {value: mtex}, uMB: {value: new THREE.Vector3(0, 0, 1)}, uLight: {value: LIGHT}, uPup: {value: o.pupil || .26}, uIris: {value: o.iris || .58},
+    uC: {value: new THREE.Vector2()}, uCap: {value: 0},
+    uScl: {value: C('#ece7de')}, uVein: {value: C('#a63a3a')}, uIrA: {value: C('#3b2315')}, uIrB: {value: C('#7d4c27')}, uLimb: {value: C('#170d08')}};
+  const fillMask = (px, pz) => {
+    const x0 = Math.round(px / CELL) * CELL - N / 2 * CELL, z0 = Math.round(pz / CELL) * CELL - N / 2 * CELL;
+    const open = new Uint8Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const [gi_, gj_] = gi(x0 + (i + .5) * CELL, z0 + (j + .5) * CELL); open[j * N + i] = blocked(gi_, gj_) ? 0 : 1; }   // (the walls' own squares)
+    const at = (x, z) => { const i = Math.floor((x - x0) / CELL), j = Math.floor((z - z0) / CELL); return i >= 0 && j >= 0 && i < N && j < N && open[j * N + i]; };
+    mask.fill(0);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = x0 + (i + .5) * CELL, z = z0 + (j + .5) * CELL, d = Math.hypot(x - px, z - pz);
+      if (d > R + SHW + .2 || !open[j * N + i]) continue;   // (out past its shade, so that the shade fades out before the map ends)
+      let clear = true; for (let s = CELL; s < d && clear; s += CELL) clear = at(px + (x - px) * s / d, pz + (z - pz) * s / d);   // (no wall is thinner than three squares)
+      if (clear) mask.fill(255, (j * N + i) * 4, (j * N + i) * 4 + 4);
+    }
+    mtex.needsUpdate = true; U.uMB.value.set(x0, z0, N * CELL);
+  };
+  const MASKED = `uniform sampler2D uMask; uniform vec3 uMB;
+    bool outside(vec3 w) { vec2 m = (w.xz - uMB.xy) / uMB.z; return m.x < 0. || m.y < 0. || m.x > 1. || m.y > 1. || texture2D(uMask, m).r < .5; }`;
+  // the ball, only as much of it from the pupil out as can come above the floor (its pole, +y, the pupil's middle)
+  const geo = new THREE.SphereGeometry(R, 192, 56, 0, Math.PI * 2, 0, Math.min(Math.PI, Math.acos(clamp((R - TOP) / R, -1, 1)) + .06));
+  const eye = new THREE.Mesh(geo, new THREE.ShaderMaterial({uniforms: U,
+    vertexShader: `varying vec3 vL, vN, vW;
+      void main() { vL = normalize(position); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uLight, uScl, uVein, uIrA, uIrB, uLimb; uniform float uPup, uIris; varying vec3 vL, vN, vW; ${MASKED} ${GLSL_HASH}
+      float pn(vec2 p, float n) {   // (smooth noise going round without a seam: n squares to the round)
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float i0 = mod(i.x, n), i1 = mod(i.x + 1., n);
+        return mix(mix(h11(i0 + i.y * 157.), h11(i1 + i.y * 157.), f.x), mix(h11(i0 + i.y * 157. + 157.), h11(i1 + i.y * 157. + 157.), f.x), f.y); }
+      void main() {
+        if (vW.y < -.002 || outside(vW)) discard;
+        float th = acos(clamp(vL.y, -1., 1.)), a = atan(vL.z, vL.x) / 6.28318 + .5;   // (out from the pupil's middle; round it)
+        // the white: faint red threads running in from its edge towards the iris, wandering, finer ones off them, more of
+        // them further from the iris; a little warmer towards the floor
+        float far = smoothstep(uIris * 1.1, 1.45, th);   // (the threads stronger the further round towards the floor)
+        vec2 q1 = vec2(a * 60. + (pn(vec2(a * 24., th * 6.), 24.) - .5) * 1.2, th * 2.4);
+        vec2 q2 = vec2(a * 150. + (pn(vec2(a * 60., th * 12. + 3.), 60.) - .5) * 1.6, th * 5. + 7.);
+        float v1 = 1. - abs(pn(q1, 60.) * 2. - 1.), v2 = 1. - abs(pn(q2, 150.) * 2. - 1.);
+        float vein = smoothstep(.976, .996, v1) * .8 + smoothstep(.978, .997, v2) * .5 * smoothstep(.45, .7, pn(vec2(a * 40., th * 8. + 1.), 40.));
+        vec3 c = mix(uScl, uScl * vec3(1., .9, .86), far * .5);
+        c = mix(c, uVein, clamp(vein * far, 0., 1.) * .42);
+        // the iris: fibres running out from the pupil, darker hollows, a lighter ring near the pupil, dark at its rim
+        float u = clamp((th - uPup) / (uIris - uPup), 0., 1.);
+        float fib = pn(vec2(a * 140., u * 4.), 140.) * .55 + pn(vec2(a * 320., u * 9. + 3.), 320.) * .45;
+        float crypt = smoothstep(.62, .8, pn(vec2(a * 36., u * 5. + 11.), 36.)) * smoothstep(.15, .35, u) * (1. - smoothstep(.6, .8, u));
+        float ring = smoothstep(.2, .28, u + (pn(vec2(a * 18., 2.), 18.) - .5) * .08) * (1. - smoothstep(.3, .42, u));
+        vec3 ir = mix(uIrA, uIrB, clamp(fib * .8 + ring * .5, 0., 1.)) * (1. - crypt * .45);
+        ir = mix(ir, uLimb, smoothstep(.72, 1., u) * .85);
+        ir = mix(ir, uIrA * .5, 1. - smoothstep(0., .06, u));
+        c = mix(c, ir, 1. - smoothstep(uIris - .012, uIris + .02, th));
+        // the pupil
+        c = mix(c, vec3(.012, .01, .01), 1. - smoothstep(uPup - .006, uPup + .006, th));
+        // lit as the room's things are, and darker where it goes into the floor
+        vec3 N = normalize(vN);
+        c *= (.74 + .3 * max(dot(N, uLight), 0.)) * (.7 + .3 * smoothstep(0., .4, vW.y));
+        // wet: the room seen in it at a slant, and the light caught on it (on the clear front of it most)
+        vec3 V = normalize(vW - cameraPosition), Rf = reflect(V, N);
+        float F = .02 + .98 * pow(1. - max(dot(-V, N), 0.), 5.), cornea = 1. - smoothstep(uIris, uIris + .08, th);
+        c = mix(c, vec3(.86, .86, .84) * (.55 + .45 * smoothstep(-.2, .8, Rf.y)), F * (.35 + .3 * cornea));
+        float hl = max(dot(Rf, uLight), 0.);
+        c += vec3(1., .98, .95) * (pow(hl, 90.) * (.35 + .55 * cornea) + pow(hl, 12.) * .05 * cornea);
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`}));
+  eye.visible = false; scene.add(eye);
+  // where it comes through the floor: the floor's edge round it a dark seam, and a little shade just outside
+  const seam = new THREE.Mesh(new THREE.PlaneGeometry(2 * R + 1, 2 * R + 1), new THREE.ShaderMaterial({uniforms: U, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform vec2 uC; uniform float uCap; varying vec3 vW; ${MASKED}
+      void main() {
+        if (outside(vW)) discard;
+        float r = distance(vW.xz, uC), a = (1. - smoothstep(0., .025, abs(r - uCap))) * .55 + (1. - smoothstep(uCap, uCap + ${SHW.toFixed(3)}, r)) * step(uCap, r) * .16;
+        gl_FragColor = vec4(vec3(.05, .04, .04), a * smoothstep(0., .3, uCap));
+        #include <colorspace_fragment>
+      }`}));
+  seam.rotation.x = -Math.PI / 2; seam.visible = false; scene.add(seam);
+  // one is lifted by it: the floor under one's feet is the ball's top where one stands on it
+  let state = 'idle', k = 0, cx = 0, cz = 0, cy = cyLow, cyFrom = cyLow, armed = true, lastX = me.x, lastZ = me.z;
+  const lift = (x, z) => { if (state === 'idle') return 0; const d2 = (x - cx) ** 2 + (z - cz) ** 2; return d2 < R * R ? Math.max(0, cy + Math.sqrt(R * R - d2)) : 0; };
+  const own = home.ground; home.ground = (x, z) => Math.max(own ? own(x, z) : 0, lift(x, z));
+  const place = () => { eye.position.set(cx, cy, cz); U.uCap.value = capAt(cy); };
+  const end = () => { state = 'idle'; cy = cyLow; eye.visible = seam.visible = false; armed = false; };
+  const RISE = 3.2 / RATE, SINK = 2.8 / RATE;   // (with less motion asked for, more slowly)
+  FX.tick.push(dt => {
+    const jumped = Math.hypot(me.x - lastX, me.z - lastZ) > 1.5; lastX = me.x; lastZ = me.z;
+    if (state === 'idle') {
+      if (dwell.id !== o.id) armed = true;
+      if (armed && curSpace === home && dwell.id === o.id && dwell.t > (o.read || 1.6) && Math.hypot(me.x - t.x, me.z - t.z) < (o.near || 3.8)) {
+        cx = me.x; cz = me.z; fillMask(cx, cz); U.uC.value.set(cx, cz); seam.position.set(cx, .002, cz);
+        state = 'rising'; k = 0; cy = cyLow; place(); eye.visible = seam.visible = true;
+      }
+      return;
+    }
+    if (curSpace !== home || jumped) { end(); return; }   // (gone from the room, or taken elsewhere by the plan or the list)
+    if (state === 'rising') { k = Math.min(1, k + dt / RISE); cy = lerp(cyLow, cyTop, sstep(0, 1, k)); if (k >= 1) state = 'up'; }
+    if (state !== 'sinking' && Math.hypot(me.x - cx, me.z - cz) > Math.max(capAt(cy) + .05, o.off || 1.2)) { state = 'sinking'; k = 0; cyFrom = cy; }
+    if (state === 'sinking') { k = Math.min(1, k + dt / SINK); cy = lerp(cyFrom, cyLow, sstep(0, 1, k)); if (k >= 1) { end(); return; } }
+    place();
+  });
+  return eye;
+}
+/* ----- nabi (at the author's word): a real butterfly, grey, pinned over where the book draws its pin, as one is kept: the
+   pin made real (the book's red head, the dark shaft) and put in straight, square to the wall, through the thorax, its
+   head a little out in front of the wings. The butterfly a faded grey specimen, its wings spread flat as one is set,
+   raised off the wall on the pin, its shade on the wall under it. Built in cm, in the wall's frame */
+function makeSpecimen(o) {   // {at: pageSpot (where the thorax is), off (m: the thorax off the wall), head (m: the pin's head off the wall), r (m: its head's radius)}
+  const fi = o.at.fi, CM = .01, v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const n = v(fi.nx, 0, fi.nz), up = v(0, 1, 0), right = v(0, 0, 0).crossVectors(up, n).normalize();
+  const P = onFace(fi, o.at.a, o.at.y, o.off), off = o.off / CM;   // (the thorax; how far it is off the wall, cm)
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  g.matrix.makeBasis(right.clone().multiplyScalar(CM), up.clone().multiplyScalar(CM), n.clone().multiplyScalar(CM)).setPosition(P);
+  scene.add(g);
+  // lit as the room's things are: by the world's light, from the local normal
+  const toW = (x, y, z) => v(0, 0, 0).addScaledVector(right, x).addScaledVector(up, y).addScaledVector(n, z).normalize();
+  const shaded = (geo, colour, o2 = {}) => {
+    const nn = geo.attributes.normal, c = C(colour), col = [];
+    for (let i = 0; i < nn.count; i++) {
+      const N = toW(nn.getX(i), nn.getY(i), nn.getZ(i)), d = Math.max(0, N.dot(LIGHT)), k = (o2.amb ?? .6) + (o2.dif ?? .5) * d, s = o2.spec ? Math.pow(d, 28) * o2.spec : 0;
+      col.push(c.r * k + s, c.g * k + s, c.b * k + s);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true}));
+  };
+  // the wings, left half drawn and mirrored: fore over hind; a faded ash grey, darker at the base and in a band along the
+  // outer edges with pale spots inside it, the veins, two dark spots on each forewing and a small eye on each hindwing,
+  // dust over all, a fine pale fringe
+  const qp = (a, b, c, s) => [(1 - s) * (1 - s) * a[0] + 2 * (1 - s) * s * b[0] + s * s * c[0], (1 - s) * (1 - s) * a[1] + 2 * (1 - s) * s * b[1] + s * s * c[1]];
+  const WING = {
+    f: {out: [[-.45, .75], [-3.6, 3.7], [-8.3, 4.5]], edge: [[-8.3, 4.5], [-8.5, 1.9], [-6.0, -.35]], back: [[-6.0, -.35], [-3.1, -.75], [-.55, -.15]], base: [-.6, .25], mid: [-4.4, 2.0], ground: '#aaa7a0'},
+    h: {out: [[-.4, -.05], [-3.1, .35], [-5.5, .05]], edge: [[-5.5, .05], [-6.7, -3.0], [-4.3, -5.3]], back: [[-4.3, -5.3], [-2.3, -5.6], [-1.0, -3.4]], tail: [[-1.0, -3.4], [-.45, -2.2], [-.4, -.6]], base: [-.6, -.4], mid: [-3.0, -2.5], ground: '#a39f98'},
+  };
+  const outline = w => { const p = new Path2D(); p.moveTo(...w.out[0]); for (const s of [w.out, w.edge, w.back, w.tail].filter(Boolean)) p.quadraticCurveTo(...s[1], ...s[2]); p.closePath(); return p; };
+  const rnd = seeded(5656);
+  const paintWing = (c, w, kind) => {
+    const path = outline(w), [bx, by] = w.base, [mx, my] = w.mid;
+    c.save(); c.clip(path);
+    c.fillStyle = w.ground; c.fillRect(-10, -7, 11, 13);
+    // paler towards the front edge and the tip, where the scales are thinnest; dark at the base, the hairs there
+    const tip = kind === 'f' ? w.out[2] : w.edge[1], gl = c.createLinearGradient(bx, by, ...tip);
+    gl.addColorStop(0, 'rgba(236,233,227,0)'); gl.addColorStop(1, 'rgba(236,233,227,.22)'); c.fillStyle = gl; c.fillRect(-10, -7, 11, 13);
+    const gb = c.createRadialGradient(bx, by, 0, bx, by, 3.6); gb.addColorStop(0, 'rgba(58,55,51,.92)'); gb.addColorStop(.5, 'rgba(68,65,61,.36)'); gb.addColorStop(1, 'rgba(68,65,61,0)');
+    c.fillStyle = gb; c.fillRect(-10, -7, 11, 13);
+    // the veins: two out from the base round the cell, closed at its end, and from round the cell on out to the edge, each
+    // from the nearest place on the cell
+    const ax = mx - bx, ay = my - by, aL = Math.hypot(ax, ay), px = -ay / aL, py = ax / aL;
+    const E = [bx + ax * .66, by + ay * .66], U = [E[0] + px * .42, E[1] + py * .42], Lw = [E[0] - px * .42, E[1] - py * .42];
+    const cell = [[w.base, U], [U, Lw], [w.base, Lw]];
+    const near = ([x, y]) => { let best = null, bd = 1e9; for (const [a, b] of cell) { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), .3, 1), q = [a[0] + dx * t, a[1] + dy * t], d = Math.hypot(x - q[0], y - q[1]); if (d < bd) { bd = d; best = q; } } return best; };
+    c.strokeStyle = 'rgba(78,75,70,.62)'; c.lineWidth = .055; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(bx, by); c.lineTo(...U); c.lineTo(...Lw); c.closePath(); c.stroke();
+    const ends = kind === 'f' ? [...[.3, .5, .66, .82].map(s => qp(...w.out, s)), ...[0, .18, .36, .55, .74, .92].map(s => qp(...w.edge, s))] : [.04, .2, .38, .56, .72, .88].map(s => qp(...w.edge, s)).concat([qp(...w.back, .4)]);
+    for (const e of ends) { const s = near(e); c.beginPath(); c.moveTo(...s); c.quadraticCurveTo((s[0] + e[0]) / 2 + (rnd() - .5) * .35, (s[1] + e[1]) / 2 + (rnd() - .5) * .35, ...e); c.stroke(); }
+    if (kind === 'f') { const e = qp(...w.back, .25); c.beginPath(); c.moveTo(bx, by - .1); c.quadraticCurveTo((bx + e[0]) / 2, by - .25, ...e); c.stroke(); }
+    // the dark band along the outer edge, soft on its inner side, and the pale spots in it, worn and uneven
+    const edge = new Path2D(); edge.moveTo(...w.edge[0]); edge.quadraticCurveTo(...w.edge[1], ...w.edge[2]);
+    if (kind === 'f') { edge.moveTo(...qp(...w.out, .6)); edge.quadraticCurveTo(...qp(...w.out, .8), ...w.out[2]); }
+    for (let k = 0; k < 10; k++) { c.strokeStyle = `rgba(66,63,59,${k < 9 ? .055 : .4})`; c.lineWidth = 3.1 - k * .16; c.stroke(edge); }
+    for (let i = 1; i < 9; i++) {
+      const [x, y] = qp(...w.edge, i / 9 + (rnd() - .5) * .03), dx = mx - x, dy = my - y, L = Math.hypot(dx, dy), r = .1 + rnd() * .09;
+      c.fillStyle = `rgba(196,193,186,${.45 + rnd() * .3})`; c.beginPath(); c.ellipse(x + dx / L * .62, y + dy / L * .62, r * 1.25, r, Math.atan2(dy, dx) + Math.PI / 2, 0, 6.2832); c.fill();
+    }
+    // the eyes: one near the forewing's tip, two small on each hindwing, dark with a pale point and a faint pale ring;
+    // a smudge at the end of the forewing's cell
+    const eye = (x, y, r) => {
+      c.fillStyle = 'rgba(200,197,190,.35)'; c.beginPath(); c.arc(x, y, r * 1.45, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(48,45,42,.86)'; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(214,211,204,.8)'; c.beginPath(); c.arc(x + r * .12, y + r * .1, r * .26, 0, 6.2832); c.fill();
+    };
+    if (kind === 'f') { eye(-6.1, 2.75, .46); c.fillStyle = 'rgba(56,53,50,.45)'; c.beginPath(); c.ellipse(...E, .3, .2, .6, 0, 6.2832); c.fill(); }
+    else { eye(-4.05, -2.9, .34); eye(-3.15, -3.75, .24); }
+    // dust: the scales worn, lighter and darker
+    for (let i = 0; i < 1400; i++) { c.fillStyle = rnd() < .5 ? 'rgba(40,38,35,.07)' : 'rgba(235,232,226,.09)'; c.fillRect(-9 + rnd() * 9.2, -6 + rnd() * 11, .03 + rnd() * .07, .03 + rnd() * .07); }
+    // the fringe: fine hairs along the edge, grey and paler grey by turns
+    c.strokeStyle = 'rgba(118,115,109,.9)'; c.lineWidth = .17; c.stroke(edge);
+    c.setLineDash([.14, .2]); c.strokeStyle = 'rgba(178,175,168,.85)'; c.stroke(edge); c.setLineDash([]);
+    c.restore();
+    c.strokeStyle = 'rgba(70,67,63,.75)'; c.lineWidth = .04; c.stroke(path);
+  };
+  const X0 = -8.9, X1 = 8.9, Y0 = -5.9, Y1 = 5.1, PPC = 58;
+  const wingTex = canvasTex(Math.round((X1 - X0) * PPC), Math.round((Y1 - Y0) * PPC), c => {
+    c.setTransform(PPC, 0, 0, -PPC, -X0 * PPC, Y1 * PPC);
+    for (const sx of [1, -1]) { c.save(); c.scale(sx, 1); paintWing(c, WING.h, 'h'); paintWing(c, WING.f, 'f'); c.restore(); }
+  });
+  const wk = .86 + .24 * Math.max(0, n.dot(LIGHT));   // (the wings face the room as the wall does)
+  const wingMat = new THREE.MeshBasicMaterial({map: wingTex, alphaTest: .5, side: THREE.DoubleSide, color: new THREE.Color(wk, wk, wk)});
+  for (const sx of [-1, 1]) {   // each half its own, a little back towards the wall at its tip
+    const geo = new THREE.PlaneGeometry(X1, Y1 - Y0); geo.translate(sx * X1 / 2, (Y0 + Y1) / 2, 0);
+    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, sx < 0 ? uv.getX(i) * .5 : .5 + uv.getX(i) * .5);
+    const m = new THREE.Mesh(geo, wingMat); m.rotation.y = sx * .1; g.add(m);
+  }
+  // the body: thorax, abdomen, head and eyes, the feelers ending in clubs
+  const fur = '#57534e';
+  const thorax = shaded(new THREE.SphereGeometry(1, 24, 16), fur, {amb: .5, dif: .6}); thorax.scale.set(.62, 1.0, .55); thorax.position.set(0, .2, .3); g.add(thorax);
+  const abd = shaded(new THREE.LatheGeometry([[0, -.45], [.36, -.75], [.42, -1.5], [.37, -2.5], [.24, -3.3], [.08, -3.75], [0, -3.8]].map(([r, y]) => new THREE.Vector2(r, y)), 20), '#6b6762', {amb: .5, dif: .6});
+  abd.scale.set(1, 1, .9); abd.position.set(0, 0, .22); g.add(abd);
+  const head = shaded(new THREE.SphereGeometry(.45, 18, 12), fur, {amb: .5, dif: .6}); head.position.set(0, 1.35, .32); g.add(head);
+  for (const sx of [-1, 1]) {
+    const eyeM = shaded(new THREE.SphereGeometry(.22, 12, 8), '#2b2926', {amb: .55, dif: .5, spec: .35}); eyeM.position.set(sx * .3, 1.45, .45); g.add(eyeM);
+    const curve = new THREE.CatmullRomCurve3([v(sx * .15, 1.7, .45), v(sx * .55, 3.0, .5), v(sx * 1.3, 4.3, .5), v(sx * 1.85, 5.0, .48)]);
+    g.add(shaded(new THREE.TubeGeometry(curve, 28, .045, 6), '#34312d', {amb: .6, dif: .4}));
+    const club = shaded(new THREE.SphereGeometry(.12, 10, 8), '#34312d', {amb: .6, dif: .4}); club.scale.set(1, 1.9, 1); club.position.set(sx * 1.92, 5.12, .48); club.rotation.z = -sx * .55; g.add(club);
+  }
+  // the pin: the red head, the dark shaft straight through the thorax into the wall
+  const hL = v(0, .2, (o.head - o.off) / CM), tL = v(0, .2, -off), dir = tL.clone().sub(hL), len = dir.length();
+  const pinHead = shaded(new THREE.SphereGeometry((o.r || .007) / CM, 28, 20), RED, {amb: .62, dif: .45, spec: .55}); pinHead.position.copy(hL); g.add(pinHead);
+  const shaft = shaded(new THREE.CylinderGeometry(.16, .16, len + 1, 12), '#1f1e1d', {amb: .75, dif: .5, spec: .3});
+  shaft.quaternion.setFromUnitVectors(v(0, 1, 0), dir.clone().normalize()); shaft.position.copy(hL).addScaledVector(dir, (len + 1) / 2 / len); g.add(shaft);
+  // its shade on the wall: everything a little lower and to the side the further it is off the wall (softly, its edges
+  // laid over each other a little apart, which every browser draws)
+  const sh = v(-.35 * (Math.sign(LIGHT.dot(right)) || 1), -.75, 0), zw = -off,   // (away from the side the light comes from)
+     SX0 = -10.5, SX1 = 10.5, SY0 = -10, SY1 = 14, SP = 6;
+  const shadeTex = canvasTex(Math.round((SX1 - SX0) * SP), Math.round((SY1 - SY0) * SP), c => {
+    c.setTransform(SP, 0, 0, -SP, -SX0 * SP, SY1 * SP);
+    const taps = [[0, 0]]; for (let i = 0; i < 8; i++) taps.push([Math.cos(i * .785) * .45, Math.sin(i * .785) * .45]);
+    c.globalAlpha = 1 / taps.length * 1.6;
+    for (const [jx, jy] of taps) {
+      c.save(); c.translate(jx + sh.x * off, jy + sh.y * off); c.fillStyle = '#000';
+      for (const sx of [1, -1]) { c.save(); c.scale(sx, 1); c.fill(outline(WING.h)); c.fill(outline(WING.f)); c.restore(); }
+      c.beginPath(); c.ellipse(0, -1.2, .6, 2.6, 0, 0, 6.2832); c.fill();
+      c.restore();
+      // the pin's: from where it goes into the wall to its head's shade
+      const hx = hL.x + sh.x * (hL.z - zw) + jx, hy = hL.y + sh.y * (hL.z - zw) + jy;
+      c.strokeStyle = '#000'; c.lineWidth = .42; c.beginPath(); c.moveTo(tL.x + jx, tL.y + jy); c.lineTo(hx, hy); c.stroke();
+      c.beginPath(); c.arc(hx, hy, (o.r || .007) / CM, 0, 6.2832); c.fill();
+    }
+  });
+  const shadeM = new THREE.Mesh(new THREE.PlaneGeometry(SX1 - SX0, SY1 - SY0), new THREE.MeshBasicMaterial({map: shadeTex, transparent: true, opacity: .26, depthWrite: false}));
+  shadeM.position.set((SX0 + SX1) / 2, (SY0 + SY1) / 2, zw + .6); g.add(shadeM);   // (just before the page's own surface, which stands 4 mm off the wall)
+  g.updateMatrixWorld(true);
+  return g;
 }
 // 525: its ring of letters laid on a round table that turns, slowly enough to be read as it goes by. The ring is the
 // book's, letter for letter where and as turned as it prints them, but laid face up the other way about (each letter's
@@ -5419,9 +5682,19 @@ function buildDrum() {
     for (let i = 0; i < n.count; i++) { const k = .84 + .3 * Math.max(0, n.getX(i) * LIGHT.x + n.getZ(i) * LIGHT.z); col.push(c.r * k, c.g * k, c.b * k); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return geo;
   };
+  // (at the author's word) the drum with the words on it turns by itself, slowly, a third as fast as 525's table, the way
+  // that table turns (clockwise from above), so that the words come in from the right as one stands reading. Only the band
+  // with the words turns (the stone over and under it is the same all round); its light stays where the light comes from
   const NSEG = 8, sw = circ / NSEG, white = new THREE.MeshBasicMaterial({vertexColors: true}), segs = [];
+  const spin = new THREE.Group(); spin.position.set(DRUM.x, 0, DRUM.z); scene.add(spin);
+  const litL = {value: new THREE.Vector2(LIGHT.x, LIGHT.z)}, lit = sh => {
+    sh.uniforms.uLitL = litL;
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vLitN;\nvoid main() {\n\tvLitN = (modelMatrix * vec4(normal, 0.)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec2 vLitN;\nuniform vec2 uLitL;\nvoid main() {')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb *= .84 + .3 * max(0., dot(normalize(vLitN), uLitL));');
+  };
   for (let i = 0; i < NSEG; i++) {
-    const u0 = i * sw, th0 = thetaStart + u0 / R, thm = th0 + sw / 2 / R;
+    const u0 = i * sw, th0 = thetaStart + u0 / R;
     const surf = makeSurf({w: sw, h: bandH, room: 'C', draw(g, kpm) {
       g.fillStyle = PILLAR; g.fillRect(0, 0, sw * kpm, bandH * kpm);
       g.font = fnt(size * kpm, bold); g.fillStyle = ink;
@@ -5431,10 +5704,11 @@ function buildDrum() {
         for (const uu of [u, u - circ]) { const x = uu - u0; if (x > -a - .02 && x < sw + .02) g.fillText(text[j], x * kpm, base(s) * kpm); }
       }
     }});
-    const mat = surfMaterial(surf); mat.vertexColors = true;
-    const mesh = new THREE.Mesh(shadeCyl(new THREE.CylinderGeometry(R, R, bandH, 24, 1, true, th0, sw / R), '#ffffff'), mat);
-    mesh.position.set(DRUM.x, yBot + bandH / 2, DRUM.z); scene.add(mesh);
-    surf.pos = {x: DRUM.x + Math.sin(thm) * R, z: DRUM.z + Math.cos(thm) * R}; surf.radius = sw / 2; surf.mesh = mesh; surf.cyl = {R, th0, circ};
+    const mat = surfMaterial(surf); mat.onBeforeCompile = lit; mat.customProgramCacheKey = () => 'drum-lit';
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(R, R, bandH, 24, 1, true, th0, sw / R), mat);
+    mesh.position.set(0, yBot + bandH / 2, 0); spin.add(mesh);
+    // (each part's detail goes by the drum as a whole, as near as the drum is, since the parts go round)
+    surf.pos = {x: DRUM.x, z: DRUM.z}; surf.radius = R; surf.mesh = mesh; surf.cyl = {R, th0, circ}; surf.hiFree = true;
     surf.pieces = [{id: '667', box: [0, 0, sw / S, bandH / S]}];
     mesh.userData.surf = surf; PICK.push(mesh); BLOCKERS.push(mesh); segs.push(surf);
   }
@@ -5447,6 +5721,7 @@ function buildDrum() {
   const t0 = thetaStart + .45 / R;
   TARGETS.push({id: '667', surf: segs[0], x: DRUM.x + Math.sin(t0) * R, z: DRUM.z + Math.cos(t0) * R, nx: Math.sin(t0), nz: Math.cos(t0), y: yTop - pad - size, w: 1.1, h: .3, page: LL[0][8]});
   DRUM_SURF = segs[0];
+  FX.tick.push(() => { spin.rotation.y = -FX.t.value * RATE * 2 * Math.PI / 12; });   // (12 s a turn; 525's is 4)
   // the opening above it
   SKY = new THREE.Mesh(new THREE.CircleGeometry(2.4, 72), new THREE.MeshBasicMaterial({color: '#ffffff', fog: false}));
   SKY.rotation.x = Math.PI / 2; SKY.position.set(DRUM.x, sp.h - .01, DRUM.z); scene.add(SKY);
@@ -5639,32 +5914,33 @@ const MC = document.createElement('canvas').getContext('2d');
 // are ever read at the middle detail and seen to sharpen; one drawing per frame, the nearest first
 function setLevel(s, lvl) {
   const tex = lvl === HI_K ? 'hi' : lvl === MID_K ? 'mid' : 'lo';
-  if (!s[tex]) { s[tex] = bake(s, lvl); if (tex === 'hi') HI_N++; }
+  if (!s[tex]) { s[tex] = bake(s, lvl); if (tex === 'hi' && !s.hiFree) HI_N++; }
   setTex(s, s[tex]); s.level = lvl;
 }
-function dropLevel(s, tex) { if (!s[tex]) return; s[tex].dispose(); s[tex] = null; if (tex === 'hi') HI_N--; }
+// (hiFree: the drum's parts, small all together and going round together, are not counted against HI_MAX nor put back
+// to make room: they are let go only by distance, all at once, so none goes by blurred among the sharp)
+function dropLevel(s, tex) { if (!s[tex]) return; s[tex].dispose(); s[tex] = null; if (tex === 'hi' && !s.hiFree) HI_N--; }
 const LOD_B = new THREE.Vector2();
 const hiNear = () => { renderer.getDrawingBufferSize(LOD_B); return clamp(LOD_B.y * .046 / (2 * Math.tan(VFOV / 2) * 5) * 1.25, TOUCH ? 5 : 8, TOUCH ? 9 : 16); };
 function updateLOD() {
-  let best = null, bd = 1e9, bestLvl = 0;
-  const near = hiNear(), letGo = near + 2.5;
+  let hi = null, hd = 1e9, mid = null, md = 1e9;
+  const near = hiNear(), letGo = near + 2.5, dist = s => Math.max(0, Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius);
   for (const s of SURFS) {
     if (!s.pos) continue;
-    const d = Math.max(0, Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius);
-    const want = d < near ? HI_K : MID_K;
-    if (want > s.level) { const pr = d - (want === HI_K ? 100 : 0); if (pr < bd) { bd = pr; best = s; bestLvl = want; } }
+    const d = dist(s), want = d < near ? HI_K : MID_K;
+    if (want > s.level) { if (want === HI_K) { if (d < hd) { hd = d; hi = s; } } else if (d < md) { md = d; mid = s; } }
     // let go of the finest detail that is no longer near (a margin, so it does not flicker); the middle is kept
     if (s.level === HI_K && d > letGo) { setTex(s, s.mid || s.lo); s.level = s.mid ? MID_K : LO_K; dropLevel(s, 'hi'); }
     if (s.hi && s.level !== HI_K && d > letGo) dropLevel(s, 'hi');
   }
-  if (best) {
-    if (bestLvl === HI_K && HI_N >= HI_MAX) { // keep only the nearest fine ones
-      let far = null, fd = -1;
-      for (const s of SURFS) if (s.hi && s.pos) { const d = Math.hypot(s.pos.x - me.x, s.pos.z - me.z) - s.radius; if (d > fd) { fd = d; far = s; } }
-      if (far && fd > bd) { setTex(far, far.mid || far.lo); far.level = far.mid ? MID_K : LO_K; dropLevel(far, 'hi'); } else return;
-    }
-    setLevel(best, bestLvl);
+  // keep only the nearest fine ones: a nearer one takes the farthest one's place, if nearer by a margin (so that, with more
+  // near than there is room for, two about as near do not take turns, one drawn anew every frame); else the middle waits
+  if (hi && !hi.hiFree && HI_N >= HI_MAX) {
+    let far = null, fd = -1;
+    for (const s of SURFS) if (s.hi && s.pos && !s.hiFree) { const d = dist(s); if (d > fd) { fd = d; far = s; } }
+    if (far && fd > hd + 1) { setTex(far, far.mid || far.lo); far.level = far.mid ? MID_K : LO_K; dropLevel(far, 'hi'); } else hi = null;
   }
+  if (hi) setLevel(hi, HI_K); else if (mid) setLevel(mid, MID_K);
 }
 
 /* ================= state ================= */
