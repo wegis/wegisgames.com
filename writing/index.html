@@ -224,24 +224,27 @@ const KINDS = {
   shade: {wall: '#55524e', floor: '#3b3936', ceil: '#4a4845', fog: ['#34322f', .05], dark: true},  // (the dim door out of it)
 };
 
-// 540 (page 46): the band. A room of its own, off the walk round the screens: a long strip out in the open with nothing
-// round it on any side, the poem along its ground in one line, a syllable at a time and each upright to the one walking
-// it, read on the way. Where the poem has its mountain the strip rises high, and past it, a little lower, it stops short
-// over a drop. (Along it: s is measured on the ground from the doorway, u level; the strip runs west from the wall.)
+// 540 (page 46): the band, a passage. Out of the first bay of the walk round the screens: a long strip out in the open with
+// nothing round it on any side, the poem along its ground in one line, a syllable at a time, each upright to one facing
+// back the way one came (the first syllable nearest the doorway), so that one reads it stepping backwards. Where the poem
+// has its mountain the strip rises high; past it, it comes down again, and at its far end is the doorway into the next
+// room (the walk's next bay). (Along it: s is measured on the ground from the doorway, u level; the strip runs west.)
 const STRIP = (() => {
-  const t = (WK['540'] || {text: ''}).text, E = .28, lead = 1.8, tail = 1.3, PEAK = 74;   // (PEAK: the syllable it is highest under)
-  const adv = c => ' ,.'.includes(c) ? .5 * E : 1.06 * E;
+  const t = (WK['540'] || {text: ''}).text, PEAK = 74;   // (PEAK: the syllable it is highest under)
+  // the type: EW across the strip; drawn LONG times longer along it, as words painted on a road are, so that seen from
+  // standing a little off they keep their shape; a syllable a little more than its length on from the one before
+  const EW = .19, LONG = 1.45, GL = EW * LONG, lead = 1.8, tail = 1.9, flat = 1.7;   // (flat: level ground before the far doorway)
+  const adv = c => c === ' ' ? .5 * GL : ',.'.includes(c) ? .35 * GL : 1.1 * GL;
   const at = []; let s = lead; for (const c of t) { at.push(s); s += adv(c); }
   const end = s + tail, top = (at[PEAK] ?? s / 2) + adv(t[PEAK] || 'x') / 2;
-  // up the near side, slowly then steeply, to H; down the far side to a ledge, kept above the eye on the way up so that
-  // from the ledge the way back is out of sight
-  const H = 3.4, rise = 9.6, fall = 4.9, ledge = 1.6, cosk = k => (1 - Math.cos(Math.PI * k)) / 2;
-  const h = q => q <= top - rise ? 0 : q <= top ? H * cosk((q - top + rise) / rise) : q <= top + fall ? H - (H - ledge) * cosk((q - top) / fall) : ledge;
+  // up the near side, slowly then steeply, to H; down the far side to the level of the doorway
+  const H = 3.4, rise = 9.6, fall = Math.max(4, end - flat - top), cosk = k => (1 - Math.cos(Math.PI * k)) / 2;
+  const h = q => q <= top - rise ? 0 : q <= top ? H * cosk((q - top + rise) / rise) : q <= top + fall ? H * (1 - cosk((q - top) / fall)) : 0;
   const DS = .02, N = Math.ceil(end / DS), U = new Float32Array(N + 1);
   for (let i = 1; i <= N; i++) { const dh = h(i * DS) - h((i - 1) * DS); U[i] = U[i - 1] + Math.sqrt(Math.max(0, DS * DS - dh * dh)); }
   const uOf = q => { const k = clamp(q / DS, 0, N), i = Math.min(N - 1, Math.floor(k)); return lerp(U[i], U[i + 1], k - i); };
   const sOf = u => { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (U[m] <= u) a = m; else b = m; } return (a + clamp((u - U[a]) / Math.max(1e-6, U[b] - U[a]), 0, 1)) * DS; };
-  return {t, E, adv, at, lead, end, top, h, uOf, sOf, Ue: U[N], x0: 0, zc: 33.15, W: 1.6, ground: u => h(sOf(Math.max(0, u)))};
+  return {t, EW, LONG, GL, adv, at, lead, end, top, h, uOf, sOf, Ue: U[N], x0: 0, zc: 29.65, W: 1.6, ground: u => h(sOf(Math.max(0, u)))};
 })();
 
 // the back cover's cut can open: the stretch of the wall round it (along it from, to; from the floor to over the top) is
@@ -268,7 +271,11 @@ const SPACES = [
   {key: 'G3b', kind: 'white', r: [7.5, 25.3, 12.5, 30.6],   h: 3.6},  // pages 43-45
   {key: 'RL',  kind: 'hall',  r: [0.3, 28.3, 4.3, 43.0],    h: 3.2},  // a walk round screens: pages 46-49
   {key: 'SB',  kind: 'void',  r: [STRIP.x0 - STRIP.Ue, STRIP.zc - STRIP.W / 2, STRIP.x0, STRIP.zc + STRIP.W / 2], h: 6, noWalls: true, noCeil: true, bay: 'RL',
-   ground: x => STRIP.ground(STRIP.x0 - x)},  // 540: the band, out in the open off the walk round the screens (in and back the same way)
+   ground: x => STRIP.ground(STRIP.x0 - x)},  // 540: the band, out in the open from the walk's first bay
+  // the doorway at its far end, into the walk's next bay: its threshold (out at the strip's end) and its other side (off
+  // the bay's east wall) are one way through; stepping into either one comes out of the other (stage)
+  {key: 'SX',  kind: 'hall',  r: [STRIP.x0 - STRIP.Ue - 3.1, STRIP.zc - .7, STRIP.x0 - STRIP.Ue - .3, STRIP.zc + .7], h: 2.9, bay: 'RL'},
+  {key: 'RX',  kind: 'hall',  r: [4.6, 32.3, 7.4, 33.7], h: 2.9, bay: 'RL'},
   {key: 'R2',  kind: 'red',   r: [4.6, 34.0, 9.1, 43.0],    h: 3.3},  // page 50
   {key: 'G4a', kind: 'white', r: [9.4, 30.9, 21.4, 43.0],   h: 4.2},  // pages 51-60, in three lanes
   {key: 'C',   kind: 'court', r: [24.0, 31.2, 31.4, 40.7],  h: 7.5},  // pages 61-62, round a drum
@@ -294,7 +301,8 @@ const DOORS = [
   ['MC', 'B', 'ns', 35.8, 37.6, 2.4], ['B', 'G2', 'ns', 35.8, 37.6, 2.4],
   ['RR', 'G2', 'ns', 26.8, 28.4, 2.8], ['RA', 'RR', 'ew', 10.8, 12.4, 2.6], ['RA', 'G3a', 'ns', 21.2, 22.8, 2.8],
   ['RN', 'G3a', 'ew', 19.95, 21.55, 2.6], ['RN', 'G3b', 'ns', 9.2, 10.8, 2.6], ['RL', 'G3b', 'ew', 28.6, 30.2, 2.8],
-  ['SB', 'RL', 'ew', 32.55, 33.75, 2.8], ['RL', 'R2', 'ew', 39.6, 41.4, 3.0], ['R2', 'G4a', 'ew', 34.5, 36.1, 2.8], ['G4a', 'C', 'ew', 38.6, 40.2, 2.8],
+  ['SB', 'RL', 'ew', STRIP.zc - .6, STRIP.zc + .6, 2.8], ['SX', 'SB', 'ew', STRIP.zc - .5, STRIP.zc + .5, 2.6], ['RL', 'RX', 'ew', 32.5, 33.5, 2.6],   // (540: out, and in again)
+  ['RL', 'R2', 'ew', 39.6, 41.4, 3.0], ['R2', 'G4a', 'ew', 34.5, 36.1, 2.8], ['G4a', 'C', 'ew', 38.6, 40.2, 2.8],
   ['C', 'G4b', 'ew', 31.5, 33.1, 2.8], ['G4b', 'WR', 'ns', 34.4, 36.0, 2.6], ['WR', 'EM', 'ew', 42.4, 44.0, 2.6],
   ['K', 'EM', 'ns', 45.0, 46.6, 2.6], ['E', 'K', 'ns', 48.7, 50.3, 2.8],
   ['E', 'V2', 'ew', 25.3, 26.9, 2.8],
@@ -311,7 +319,7 @@ const PANELS = [
   {key: 'F2', in: 'G2',  r: [31.85, 24.6, 32.15, 30.6],   h: 3.4},
   {key: 'FE', in: 'G2',  r: [38.6, 25.0, 42.9, 25.3],     h: 3.4},
   {key: 'F3', in: 'G3a', r: [20.6, 19.6, 20.9, 26.0],     h: 3.3},
-  {key: 'L1', in: 'RL',  r: [0.3, 31.0, 2.9, 31.3],       h: 2.9},
+  {key: 'L1', in: 'RL',  r: [0.3, 31.0, 4.3, 31.3],       h: 2.9},  // (wall to wall: from the first bay the way on is 540's strip)
   {key: 'L2', in: 'RL',  r: [1.7, 35.0, 4.3, 35.3],       h: 2.9},
   {key: 'L3', in: 'RL',  r: [0.3, 39.0, 2.9, 39.3],       h: 2.9},
   {key: 'FA', in: 'G4a', r: [13.4, 30.9, 13.7, 39.5],     h: 3.6},
@@ -381,7 +389,7 @@ const RUNS = [
   ['G3b', 'S', 12.2, 7.8, [44]],
   ['G3b', 'W', 28.3, 25.6, [45]],
   // the screens: a piece on each face, the way round them
-  ['L1', 'N', 2.85, .35, [{ids: '664'}]],                        // (540, the next, is out through the wall: stage)
+  ['L1', 'N', 2.85, .35, [{ids: '664'}]],                        // (540, the next, is the strip out through the wall: stage)
   ['L2', 'N', 4.25, 1.75, [{ids: '482Alter'}]],
   ['L2', 'S', 1.75, 4.25, [{ids: '503'}]],
   ['L3', 'N', 2.85, .35, [{page: 48, keep: true}]],
@@ -477,8 +485,9 @@ function stage() {
   // away into the right; it runs while one reads, faster and faster
   const rv = pageSpot(49, 0, 358.9 - 50, '481');
   if (SP.RL && rv) makeRiver({id: '481', x0: SP.RL.r[2], x1: SP.RL.r[0], zWall: SP.RL.r[3], y: rv.y, room: 'RL'});
-  // 540: the strip in the open, the poem along it, the page's band of strokes (red, a gap, blue) across it
-  if (SP.SB) makeStrip({id: '540', sp: SP.SB, st: STRIP, page: 46, room: 'SB'});
+  // 540: the strip in the open, the poem along it to be read stepping backwards, the doorway to the next bay at its end
+  // (the book's band of strokes over the poem, red, a gap, blue, is left off it: at the author's word)
+  if (SP.SB) makeStrip({id: '540', sp: SP.SB, st: STRIP, page: 46, room: 'SB', far: SP.SX, back: SP.RX, bay: SP.RL});
   // 676: a tug-of-war rope, broken, lying in two along the foot of the wall; and before it a pistol
   if (SP.G4a) {
     makeRope({pieces: [[[10.05, 42.62], [10.5, 42.5], [10.95, 42.66], [11.4, 42.58], [11.72, 42.45]],
@@ -1201,6 +1210,7 @@ function openRect(x0, z0, x1, z1, v = 1) {
 }
 const OBST = [];
 const HIDDEN_WAYS = [];   // ways shut until something opens them ([x0, z0, x1, z1], walked as open by the checks)
+const WARPS = [];         // doorways that come out elsewhere ({from: [x0, z0, x1, z1], to: {x, z, yaw}}: a step into from, and one is at to)
 function buildWalk() {
   for (const s of SPACE_LIST) if (!s.closed) openRect(...s.r);
   for (const d of DOOR_LIST) { if (d.dir === 'ns') openRect(d.f, d.p0 - .05, d.t, d.p1 + .05); else openRect(d.p0 - .05, d.f, d.p1 + .05, d.t); }
@@ -4253,11 +4263,11 @@ function makeRiver(o) {   // {id, x0 (the left end, as one faces the wall), x1, 
 }
 
 // 540: the band. Its space has no walls; this makes what it stands on: a strip out in the open, its sides going down
-// into the pale below, the poem along its ground in one line (a syllable at a time, each upright to the one walking it,
-// read on the way), rising where the poem has its mountain and stopping short over a drop. The strokes the book draws
-// over the poem (red, a gap, then blue, as wide as the words) run along it in the same order, across its ground either
-// side of the words. Round it all, the open: a closed box of its own pale, the doorway the one way out.
-function makeStrip(o) {   // {id, sp, st (STRIP), page, room}
+// into the pale below, the poem along its ground in one line (a syllable at a time, each upright to one facing back the
+// way one came, so read stepping backwards), rising where the poem has its mountain and coming down again to the doorway
+// at its far end. Round it all, the open: a closed box of its own pale, its two doorways the ways out. The far one leads
+// into the walk's next bay: stepping into its threshold one comes out of the doorway off that bay's east wall, and back.
+function makeStrip(o) {   // {id, sp, st (STRIP), page, room, far (the far doorway's threshold), back (its other side), bay}
   const st = o.st, W = st.W, zc = st.zc, end = st.end, DEEP = 42, VOID = C(o.sp.th.fog[0]);
   const X = q => st.x0 - st.uOf(q), Y = q => st.h(q);
   const qs = []; for (let q = 0; q < end - 1e-6; q += .05) qs.push(q); qs.push(end);
@@ -4268,17 +4278,13 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room}
     list.forEach((q, i) => { const r = row(q); n = r.length; for (const p of r) { pos.push(p[0], p[1], p[2]); uv.push(p[3], p[4]); const c = p[5] || VOID; col.push(c.r, c.g, c.b); } if (i) for (let k = 0; k < n - 1; k++) { const a = (i - 1) * n + k, b = i * n + k; idx.push(a, b, a + 1, a + 1, b, b + 1); } });
     return geo(pos, uv, col, idx);
   };
-  // the book's strokes, from the page, set along the line of the words (the band is as wide as the words on the page)
-  const rows = (LINES[o.id] || []).filter(r => r[8] === o.page), xa = Math.min(...rows.map(r => r[2])), xb = Math.max(...rows.map(r => r[4]));
-  const t0 = st.lead, tl = st.at.length ? st.at[st.at.length - 1] + st.adv(st.t[st.t.length - 1]) - t0 : 1, sPt = tl / Math.max(1, xb - xa);
-  const strokes = pageArt(o.page).filter(a => a.d && a.stroke).map(a => { const p = pointsOf(a.d); return p.length >= 2 && Math.abs(p[0][0] - p[1][0]) < .01 ? {s: t0 + (p[0][0] - xa) * sPt, w: Math.max(.03, (a.lw || .75) * sPt), c: a.stroke} : null; }).filter(Boolean);
-  const KT = 4096 / end, side = '#d6d4cd';
-  // its ground: the paper of the page, a fine dark line at each edge, the strokes across it up to a little short of the words
-  const lane = .44, tick = (W / 2 - lane / 2 - .07) / W;
-  const topTex = canvasTex(64, 4096, (g, w, h) => {
+  const rows = (LINES[o.id] || []).filter(r => r[8] === o.page);
+  const t0 = st.lead, tl = st.at.length ? st.at[st.at.length - 1] + st.adv(st.t[st.t.length - 1]) - t0 : 1, side = '#d6d4cd';
+  // its ground: the paper of the page, a fine dark line at each edge, nothing else
+  const lane = .44;
+  const topTex = canvasTex(64, 1024, (g, w, h) => {
     g.fillStyle = '#efeee9'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(70,68,62,.35)'; g.fillRect(0, 0, 1.5, h); g.fillRect(w - 1.5, 0, 1.5, h);
-    for (const k of strokes) { g.fillStyle = k.c; const y = (end - k.s) * KT, hw = Math.max(1, k.w * KT); g.fillRect(0, y - hw / 2, tick * w, hw); g.fillRect(w - tick * w, y - hw / 2, tick * w, hw); }
   });
   const top = new THREE.Mesh(ribbon(qs, q => [[X(q), Y(q), zc + W / 2, 0, q / end], [X(q), Y(q), zc - W / 2, 1, q / end]]), new THREE.MeshBasicMaterial({map: topTex, side: THREE.DoubleSide}));
   scene.add(top);
@@ -4289,38 +4295,40 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room}
     scene.add(new THREE.Mesh(ribbon(qs.filter((q, i) => i % 2 === 0 || q === end), q => DEPTHS.map(d => [X(q), Y(q) - d, z, 0, 0, shadeAt(d)]).concat([[X(q), -DEEP, z, 0, 0, BELOW]])),
       new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
   }
-  { const x = X(end), y = Y(end), p = [], c = [];
-    for (const d of DEPTHS) for (const sz of [-1, 1]) { p.push(x, y - d, zc + sz * W / 2); const k = shadeAt(d); c.push(k.r, k.g, k.b); }
-    p.push(x, -DEEP, zc - W / 2, x, -DEEP, zc + W / 2); c.push(BELOW.r, BELOW.g, BELOW.b, BELOW.r, BELOW.g, BELOW.b);
-    const idx = []; for (let i = 0; i < DEPTHS.length; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    scene.add(new THREE.Mesh(geo(p, null, c, idx), new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}))); }
-  // the poem: one line, a syllable at a time, each upright to the one walking it (its top the way one goes); a space is a
-  // half step; the stops sit by the syllable before them, to its right, as they do in a column of type; the dash turns
-  // with the line
+  // (its far end meets the doorway: no sheer end)
+  // the poem: one line, a syllable at a time, each upright to one facing back towards the doorway one came out of (its top
+  // that way), the first syllable nearest it: read top to bottom as a column of type is, the next syllable always the one
+  // nearer one's feet, so that one reads it stepping backwards. A space is a half step; the stops sit by the syllable before
+  // them, to its right, as they do in a column of type; the dash turns with the line. The letters are drawn LONG times
+  // longer along the ground than across, so that from standing they keep their shape
   const row0 = rows[0] || [0, 0, 0, 0, 0, 10, '#151515', 0], ink = typeof row0[6] === 'string' ? row0[6] : '#151515', bold = !!row0[7];
-  const KP = 360, E = st.E, SEG = 2040 / KP, meshes = [];
+  const KP = 720, EW = st.EW, LONG = st.LONG, GL = st.GL, SEG = 2040 / KP, meshes = [];
   for (let s0 = t0 - .2; s0 < t0 + tl + .2; s0 += SEG) {
     const s1 = Math.min(s0 + SEG, t0 + tl + .2), Hp = Math.round((s1 - s0) * KP), Wp = Math.round(lane * KP);
     const tex = canvasTex(Wp, Hp, (g, w, h) => {
-      g.clearRect(0, 0, w, h); g.fillStyle = ink; g.font = fnt(E * KP, bold); g.textAlign = 'center';
+      g.clearRect(0, 0, w, h); g.fillStyle = ink; g.font = fnt(EW * KP, bold); g.textAlign = 'center';
+      const cy = q => (q - s0) * KP;   // (down the canvas is on along the strip, away from the doorway)
+      const put = (c, x, y, rot) => { g.save(); g.translate(x, y); g.scale(1, LONG); if (rot) g.rotate(rot); g.fillText(c, 0, 0); g.restore(); };
       st.t.split('').forEach((c, i) => {
         if (c === ' ') return;
-        const a = st.at[i], cy = q => (s1 - q) * KP;
-        if (a > s1 + E || a + st.adv(c) < s0 - E) return;
-        if (c === ',' || c === '.') { g.textBaseline = 'alphabetic'; g.fillText(c, w / 2 + E * .32 * KP, cy(a + E * .2)); return; }
+        const a = st.at[i];
+        if (a > s1 + GL || a + st.adv(c) < s0 - GL) return;
+        if (c === ',' || c === '.') { g.textBaseline = 'alphabetic'; put(c, w / 2 + EW * .32 * KP, cy(a + GL * .2)); return; }
         g.textBaseline = 'middle';
-        if (c === '-' || c === '–' || c === '—') { g.save(); g.translate(w / 2, cy(a + st.adv(c) / 2)); g.rotate(Math.PI / 2); g.fillText(c, 0, 0); g.restore(); return; }
-        g.fillText(c, w / 2, cy(a + st.adv(c) / 2));
+        if (c === '-' || c === '–' || c === '—') { put(c, w / 2, cy(a + st.adv(c) / 2), Math.PI / 2); return; }
+        put(c, w / 2, cy(a + st.adv(c) / 2));
       });
     });
+    // (the canvas's top towards the doorway behind, east; its right on the right of one facing that way, south)
     const list = qs.filter(q => q > s0 && q < s1); list.unshift(s0); list.push(s1);
-    const m = new THREE.Mesh(ribbon(list, q => [[X(q), Y(q) + .004, zc + lane / 2, 0, (q - s0) / (s1 - s0)], [X(q), Y(q) + .004, zc - lane / 2, 1, (q - s0) / (s1 - s0)]]),
+    const m = new THREE.Mesh(ribbon(list, q => [[X(q), Y(q) + .004, zc + lane / 2, 1, (s1 - q) / (s1 - s0)], [X(q), Y(q) + .004, zc - lane / 2, 0, (s1 - q) / (s1 - s0)]]),
       new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide}));
     scene.add(m); meshes.push(m);
   }
-  // the open round it: a box closed on every side but the doorway it is come into by, coloured by the way one looks: its
-  // pale at the level of the eye (the colour far things fade to), a little lighter above, darker below, deepest straight down
-  const d = DOOR_LIST.find(q => q.a === o.sp || q.b === o.sp);
+  // the open round it: a box closed on every side but its two doorways, coloured by the way one looks: its pale at the
+  // level of the eye (the colour far things fade to), a little lighter above, darker below, deepest straight down. Its far
+  // end stands at the strip's end, so that the doorway there stands in the open as the one it came out of does
+  const d = DOOR_LIST.find(q => (q.a === o.sp || q.b === o.sp) && q.a !== o.far && q.b !== o.far), dF = DOOR_LIST.find(q => q.a === o.far && q.b === o.sp);
   const mat = new THREE.ShaderMaterial({uniforms: {uH: {value: VOID}, uZ: {value: C('#e9e8e4')}, uN: {value: C('#9a9893')}}, side: THREE.DoubleSide,
     vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform vec3 uH, uZ, uN; varying vec3 vW;
@@ -4330,25 +4338,45 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room}
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`});
-  // (no wider than keeps its wall back to the building clear of the rooms that stand on that line: the cover's room, whose
-  // west wall it would lie on; its colour is the way one looks, not where, so how far off its sides are does not show)
-  const bx0 = X(end) - 70, bx1 = st.x0, bz0 = zc - 24, bz1 = zc + 24, by0 = -70, by1 = 30;
+  // (kept clear of the rooms whose walls stand on its lines: the cover's room, whose west wall lies on the near end's line
+  // up to z 8.5; its colour is the way one looks, not where, so how far off its sides are does not show)
+  const bx0 = X(end), bx1 = st.x0, bz0 = Math.max(zc - 24, 9.2), bz1 = zc + 24, by0 = -70, by1 = 30;
   const quad = (A, B, Cc, D) => { const m = new THREE.Mesh(geo([...A, ...B, ...Cc, ...D], null, null, [0, 1, 2, 0, 2, 3]), mat); scene.add(m); };
-  quad([bx0, by0, bz0], [bx0, by1, bz0], [bx0, by1, bz1], [bx0, by0, bz1]);   // the far end
   quad([bx0, by0, bz0], [bx1, by0, bz0], [bx1, by1, bz0], [bx0, by1, bz0]);   // either side
   quad([bx0, by0, bz1], [bx1, by0, bz1], [bx1, by1, bz1], [bx0, by1, bz1]);
   quad([bx0, by1, bz0], [bx1, by1, bz0], [bx1, by1, bz1], [bx0, by1, bz1]);   // above, below
   quad([bx0, by0, bz0], [bx1, by0, bz0], [bx1, by0, bz1], [bx0, by0, bz1]);
-  const f = d ? d.f : zc - .6, tt = d ? d.t : zc + .6, dh = d ? d.h : 2.8;   // the wall it comes out of, round the doorway
-  quad([bx1, by0, bz0], [bx1, by0, bz1], [bx1, 0, bz1], [bx1, 0, bz0]);
-  quad([bx1, dh, bz0], [bx1, dh, bz1], [bx1, by1, bz1], [bx1, by1, bz0]);
-  quad([bx1, 0, bz0], [bx1, 0, f], [bx1, dh, f], [bx1, dh, bz0]);
-  quad([bx1, 0, tt], [bx1, 0, bz1], [bx1, dh, bz1], [bx1, dh, tt]);
-  // read from just in from the doorway, looking along it; anywhere on it is the piece
+  // either end, round its doorway (the far end at the level the strip comes down to there)
+  const endWall = (x, dd, y0) => {
+    const f = dd ? dd.f : zc - .6, tt = dd ? dd.t : zc + .6, dh = y0 + (dd ? dd.h : 2.8);
+    quad([x, by0, bz0], [x, by0, bz1], [x, y0, bz1], [x, y0, bz0]);
+    quad([x, dh, bz0], [x, dh, bz1], [x, by1, bz1], [x, by1, bz0]);
+    quad([x, y0, bz0], [x, y0, f], [x, dh, f], [x, dh, bz0]);
+    quad([x, y0, tt], [x, y0, bz1], [x, dh, bz1], [x, dh, tt]);
+  };
+  endWall(bx1, d, 0); endWall(bx0, dF, Y(end));
+  // read from a little on along it, facing back towards the doorway; anywhere on it is the piece
   const surf = makeSurf({w: lane, h: end, room: o.room, whole: true, flat: true, draw() {}});
   surf.pieces = [{id: o.id, box: [0, 0, 1, 1]}]; surf.mesh = meshes[0] || top;
   for (const m of meshes.concat([top])) { m.userData.surf = surf; PICK.push(m); }
-  TARGETS.push({id: o.id, surf, x: X(t0), z: zc, nx: 1, nz: 0, y: .95, w: lane, h: .3, page: o.page, floor: true});   // (y: so that one comes to it looking along it, not at one's feet)
+  TARGETS.push({id: o.id, surf, x: X(t0), z: zc, nx: -1, nz: 0, y: .3, w: lane, h: .3, page: o.page, floor: true});
+  // the far doorway: a step into its threshold and one comes out of its other side, off the next bay's east wall, facing
+  // into the bay; and the same the other way, out onto the strip's end facing back along it
+  if (o.far && o.back && o.bay) {
+    const F = o.far.r, B = o.back.r, IN = .8;
+    // one comes out beside the way back, facing the bay's next piece (482Alter, on the bay's far side)
+    const toBay = {x: o.bay.r[2] - 1.3, z: (B[1] + B[3]) / 2 - .3, yaw: Math.PI}, toStrip = {x: X(end) + .6, z: zc, yaw: -Math.PI / 2};
+    const ways = [{from: [F[0], F[1], F[2] - IN, F[3]], to: toBay}, {from: [B[0] + IN, B[1], B[2], B[3]], to: toStrip}];
+    WARPS.push(...ways);   // (the checks walk through them too)
+    let going = false;
+    FX.tick.push(() => {
+      if (going || !started) return;
+      const w = ways.find(q => me.x >= q.from[0] && me.x <= q.from[2] && me.z >= q.from[1] && me.z <= q.from[3]);
+      if (!w) return;
+      going = true;
+      fadeDo(() => { me.x = w.to.x; me.z = w.to.z; me.yaw = w.to.yaw; enterSpace(spaceAt(me.x, me.z)); lastPt = null; going = false; });
+    });
+  }
   return {surf, top};
 }
 
@@ -5112,14 +5140,18 @@ function runChecks() {
   // can every piece be reached on foot from where one starts? (a hidden way counted open, as it opens)
   const walkNow = walk.slice(); for (const w of HIDDEN_WAYS) openRect(...w);
   const seen = new Uint8Array(GW * GH), q = [];
+  // (a doorway that comes out elsewhere: from a cell inside it, the cell it comes out at)
+  const warpOf = c => { const x = GX0 + (c % GW + .5) * GRID, z = GZ0 + (((c / GW) | 0) + .5) * GRID; for (const w of WARPS) { const [x0, z0, x1, z1] = w.from; if (x >= x0 && x <= x1 && z >= z0 && z <= z1) { const [ti, tj] = gi(w.to.x, w.to.z); return tj * GW + ti; } } return -1; };
   const [si, sj] = gi(SPAWN.x, SPAWN.z); q.push(sj * GW + si); seen[sj * GW + si] = 1;
-  while (q.length) { const c = q.pop(), i = c % GW, j = (c / GW) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (blocked(ni, nj)) continue; const n = nj * GW + ni; if (seen[n]) continue; if (hitsAt(GX0 + (ni + .5) * GRID, GZ0 + (nj + .5) * GRID, PR * .95)) continue; seen[n] = 1; q.push(n); } }
+  while (q.length) { const c = q.pop(), i = c % GW, j = (c / GW) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (blocked(ni, nj)) continue; const n = nj * GW + ni; if (seen[n]) continue; if (hitsAt(GX0 + (ni + .5) * GRID, GZ0 + (nj + .5) * GRID, PR * .95)) continue; seen[n] = 1; q.push(n); }
+    const wn = warpOf(c); if (wn >= 0 && !seen[wn]) { seen[wn] = 1; q.push(wn); } }
   const far = [];
   for (const t of TARGETS) { const st = stanceFor(t); if (!st) { far.push(t.id + ' no place to stand'); continue; } const [i, j] = gi(st.x, st.z); if (!seen[j * GW + i]) far.push(t.id + ' out of reach'); }
   rep.reach = far;
   // how far one walks from the start to each place (on the same grid), and in which room each piece is read
   const dist = new Int32Array(GW * GH).fill(-1), fq = [sj * GW + si]; dist[fq[0]] = 0;
-  for (let h = 0; h < fq.length; h++) { const c = fq[h], i = c % GW, j = (c / GW) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (blocked(ni, nj)) continue; const n = nj * GW + ni; if (dist[n] >= 0 || !seen[n]) continue; dist[n] = dist[c] + 1; fq.push(n); } }
+  for (let h = 0; h < fq.length; h++) { const c = fq[h], i = c % GW, j = (c / GW) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (blocked(ni, nj)) continue; const n = nj * GW + ni; if (dist[n] >= 0 || !seen[n]) continue; dist[n] = dist[c] + 1; fq.push(n); }
+    const wn = warpOf(c); if (wn >= 0 && dist[wn] < 0 && seen[wn]) { dist[wn] = dist[c] + 1; fq.push(wn); } }
   const roomOf = {}, roomAt = {};
   // (a bay, entered from a room and left back into it, is read as part of that room)
   for (const t of TARGETS) { const st = stanceFor(t); if (!st) continue; const [i, j] = gi(st.x, st.z), sp = spaceAt(st.x, st.z); if (!sp || dist[j * GW + i] < 0) continue; const rk = sp.bay || sp.key; roomOf[t.id] = rk; roomAt[rk] = Math.min(roomAt[rk] ?? 1e9, dist[j * GW + i]); }
