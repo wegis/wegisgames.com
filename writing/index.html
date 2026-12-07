@@ -281,6 +281,7 @@ const SPACES = [
   {key: 'MT',  kind: 'crater',r: [-14.0, -58.5, 34.6, .2], h: 34, floorR: [-14.0, -3.0, 34.6, .2], mapR: [-14.0, -9.0, 34.6, .2], noCeil: true}, // 241: the crater, dark
   {key: 'MW',  kind: 'hall',  r: [14.9, 3.4, 34.6, 6.6],    h: 3.2},  // a walk towards the moon: pages 10-16, left and right in turn
   {key: 'WH',  kind: 'tide',  r: [29.9, .5, 34.6, 3.1],     h: 3.4, bay: 'MW'},  // 386: a room off the walk that fills while one reads (in from the walk, and out to it again)
+  {key: 'BD',  kind: 'white', r: [22.0, .5, 26.4, 3.1],     h: 3.0, bay: 'MW'},  // 301, at the author's word: a room of its own off the walk, a bed in it and a pair of shoes in the bed's middle
   {key: 'MC',  kind: 'dusk',  r: [34.9, 0, 42.9, 10],       h: 7.0},  // the moon over still water: 263, and 263-2 in the water
   {key: 'B',   kind: 'black', r: [35.5, 10.3, 37.9, 19.3],  h: 2.8},  // the black spread, pages 18-19
   {key: 'G2',  kind: 'white', r: [26.3, 19.6, 42.9, 30.6],  h: 4.4},  // pages 20-32, round two free walls
@@ -321,7 +322,7 @@ const SPACES = [
 // (where the two spaces lie apart, the doorway is a short passage between them)
 const DOORS = [
   ['MT', 'G1', 'ns', 9.5, 11.1, 2.9], ['MT', 'MW', 'ns', 17.4, 19.0, 2.9], ['MW', 'MC', 'ew', 3.7, 6.3, 2.9],
-  ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6],
+  ['WH', 'MW', 'ns', 30.6, 31.8, 2.6], ['WH', 'MW', 'ns', 33.2, 34.4, 2.6], ['BD', 'MW', 'ns', 23.8, 25.0, 2.6],
   ['MC', 'B', 'ns', 35.8, 37.6, 2.4], ['B', 'G2', 'ns', 35.8, 37.6, 2.4],
   ['G2', 'HF', 'ns', 26.7, 28.2, 2.8],
   ['RR', 'G2', 'ns', 26.8, 28.4, 2.8], ['RA', 'RR', 'ew', 10.8, 12.4, 2.6], ['RA', 'G3a', 'ns', 21.2, 22.8, 2.8],
@@ -364,9 +365,9 @@ const SPAWN = {x: 1.0, z: 4.7, yaw: -Math.PI / 2 + .19, pitch: .05}; // the cut 
 // a room's N wall west->east, E north->south, S east->west, W south->north (a free wall's faces the other way round).
 // A hanging is a page (5), a spread ([28, 29]), a page with options ({page, keep, art}) or pieces ({ids, ...}).
 // Each hangs with the middle of its words at eye level, unless kept where the book has it (keep): the black spread,
-// 48's band, and the pages whose soft tone was measured from the book at the book's height (12, 32, 38, 55, 70).
+// 48's band, and the pages whose soft tone was measured from the book at the book's height (32, 38, 55, 70).
 // A page that holds more than one piece is shared out, a piece to a wall, in the book's order (the upper one first),
-// unless its pieces belong together on it (12, 32, 48, 53, and the spreads).
+// unless its pieces belong together on it (32, 48, 53, and the spreads).
 const RUNS = [
   // the first room, behind the title page: round it, then along the far walls to the way out
   ['TW', 'E', 6.4, .8, [5]],
@@ -376,11 +377,14 @@ const RUNS = [
   // the walk to the moon: 10 at the end it starts from, then right and left in turn
   ['MW', 'W', 6.3, 3.7, [10]],
   ['MW', 'S', 22.5, 19.2, [11]],
-  ['MW', 'N', 19.4, 24.2, [{page: 12, keep: true}]],
+  // 12, at the author's word: 373 and 302 side by side at eye level, as the others hang (373 set flush left); 301 in a room
+  // of its own beside them, over a bed
+  ['MW', 'N', 19.2, 23.6, [{ids: '373'}, {ids: '302'}]],
+  ['BD', 'N', 22.3, 26.1, [{ids: '301'}]],
   ['MW', 'S', 25.85, 22.5, [{ids: '650'}]],
-  ['MW', 'N', 24.2, 27.45, [{ids: '663'}]],
+  ['MW', 'N', 25.2, 27.75, [{ids: '663'}]],
   ['MW', 'S', 29.05, 25.85, [{ids: '234'}]],
-  ['MW', 'N', 27.45, 30.5, [{ids: '658'}]],
+  ['MW', 'N', 27.75, 30.5, [{ids: '658'}]],
   ['MW', 'S', 31.95, 29.05, [{ids: '310-2'}]],
   ['WH', 'N', 30.1, 34.4, [{ids: '386'}]],                    // under its line, which the water rises to
   ['MW', 'S', 34.3, 31.95, [16]],
@@ -457,9 +461,9 @@ const SIGNS = [
 ];
 // faces that hold no piece but are given to something else on purpose: the cut, the title page, the crater's room, the
 // whale's room; the dark of the black rooms (the black spread's corridor, and the room the chair stands in); the evening
-// over the moon's water; 69's water round its room; the back cover's cut
+// over the moon's water; 69's water round its room; the back cover's cut; the walls round 301's bed
 const DRESSED = new Set(['VE', 'G1W', 'TWW', 'MTN', 'MTE', 'MTS', 'MTW', 'WHW', 'WHE', 'WHS', 'BW', 'KE', 'KS', 'KW',
-  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E']);
+  'MCN', 'MCS', 'MCW', 'WRN', 'WRS', 'WRW', 'V2E', 'BDE', 'BDW']);
 // the title page faces the cut, on the free wall in the first room
 const TITLE_WALL = {x: 9.0, d: .2, zc: 4.95};
 // pages 61-62 (종륜) go round a drum in the court, the first page towards the way in
@@ -679,6 +683,9 @@ function stage() {
   // 680: embers rising from the glow at the foot of its wall
   const t680 = TARGETS.find(t => t.id === '680');
   if (t680) makeEmbers({box: [t680.x - .35, t680.z - 1.1, t680.x - .05, t680.z + 1.1], y0: .05, y1: 2.6, n: 60});
+  // 301: a bed under its words, in a room of its own, a pair of shoes in its middle
+  const f301 = pieceFrame('301');
+  if (f301) makeBed({fr: f301});
 }
 
 // 553, set square as the user asked: its words broken into the book's number of lines as evenly as they go (between words
@@ -703,6 +710,13 @@ function squareUp(id) {
   const cuts = []; for (let k = n, j = N; k > 0; k--) { const i = from[k][j]; cuts.unshift([i, j]); j = i; }
   const W = Math.max(...cuts.map(([i, j]) => width(i, j)));
   LINES[id] = cuts.map(([i, j], k) => { const r = rs[k].slice(); r[0] = words[i].s; r[1] = words[j - 1].e; r[4] = r[2] + W; return r; });
+}
+// 373, at the author's word: every line from the same left edge (the book starts its stanzas further in, one and then
+// another), each as wide as the book prints it and where the book has it up and down
+function flushLeft(id) {
+  const L = LINES[id]; if (!L) return;
+  const x0 = {}; for (const r of L) x0[r[8]] = Math.min(x0[r[8]] ?? 1e9, r[2]);
+  LINES[id] = L.map(r => { const q = r.slice(), d = q[2] - x0[q[8]]; q[2] -= d; q[4] -= d; return q; });
 }
 
 /* ----- page by page: what the book does that plain text and paths do not carry ----- */
@@ -786,8 +800,9 @@ const PAGE = {
   }},
   // 650's orbital: its two rings are made in the room (stage), a ball of glass; their place on the wall kept
   13: {drop: [0, 1], artBox: [257, 416, 353, 512]},
-  // mould: the soft grey bloom low on the left, measured from the book's page, thinning into the wall
-  12: {wide: 130, down: 40, art(g, B) { bookTone(g, B); }},
+  // mould: the soft grey bloom low on the left, measured from the book's page, thinning into the wall. It goes with 302,
+  // the words it lies under, now that the page's pieces hang apart (and the book's picture of it, whose reach it keeps)
+  12: {owner: '302', artOwner: '302', wide: 130, down: 40, art(g, B) { bookTone(g, B); }},
   // the horizon between the two pieces of 15 is the sea's and the sky's: it goes with 386
   15: {artOwner: '386'},
   // 222 asks for a small space: one stands empty in the wall above it
@@ -3622,6 +3637,183 @@ function makeChair(o) {   // {x, z, yaw, s, desk, grey}
   }
 }
 
+// 301, at the author's word: a single bed under its words, its long side to the wall and its head to the left, made up (a
+// pillow at its head, a grey blanket over the rest hanging down its side, the sheet turned back over the blanket's top
+// edge), and a pair of shoes set side by side in its very middle, toes to the pillow, pressing into it a little.
+// (One does not get onto it: it stands in the way as any thing in a room does.)
+function makeBed(o) {   // {fr: pieceFrame of the words over it}
+  const fr = o.fr, BL = 1.96, BW = .94, WG = .03, LEG = .055;
+  const g = frameGroup(fr, 0, WG);   // x along the wall (the head at -x), z out from the wall, y up
+  const Y = new THREE.Vector3(0, 1, 0), L = LIGHT.clone().applyAxisAngle(Y, -fr.yaw);   // (the light, as the bed is turned)
+  const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  // shading baked into the vertices, the colour given or a colour for each place
+  const lit = (geo, col, amb = .58, side = THREE.FrontSide) => {
+    geo.computeVertexNormals();
+    const n = geo.attributes.normal, p = geo.attributes.position, base = typeof col === 'function' ? null : C(col), out = [];
+    for (let i = 0; i < n.count; i++) {
+      const c = base || col(p.getX(i), p.getY(i), p.getZ(i));
+      const k = amb + (1 - amb) * Math.max(0, n.getX(i) * L.x + n.getY(i) * L.y + n.getZ(i) * L.z);
+      out.push(c.r * k, c.g * k, c.b * k);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(out, 3));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true, side})); g.add(m); return m;
+  };
+  // a soft block (a superquadric): its faces flat, its edges rounded the more the nearer p, q are to 1
+  const soft = (w, h, d, p, q) => {
+    const geo = new THREE.SphereGeometry(1, 56, 36), a = geo.attributes.position, f = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    for (let i = 0; i < a.count; i++) a.setXYZ(i, f(a.getX(i), p) * w / 2, f(a.getY(i), q) * h / 2, f(a.getZ(i), p) * d / 2);
+    return geo;
+  };
+  const grid = (NI, NJ, at, flip) => {   // a sheet of (NI + 1) x (NJ + 1) points, at(i, j) -> [x, y, z]
+    const pos = [], idx = [];
+    for (let i = 0; i <= NI; i++) for (let j = 0; j <= NJ; j++) pos.push(...at(i, j));
+    for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { const a = i * (NJ + 1) + j, b = a + NJ + 1; if (flip) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+  };
+
+  // the frame, of an old warm wood: four posts (the head's taller), a board between each pair, a rail along each side
+  const box = (w, h, d, x, y, z, c = '#6c5543') => { const m = lit(new THREE.BoxGeometry(w, h, d), c, .5); m.position.set(x, y, z); return m; };
+  const x0 = -BL / 2, x1 = BL / 2, HEAD = .86, FOOTH = .66, R0 = .25, R1 = .37;
+  for (const z of [LEG / 2, BW - LEG / 2]) { box(LEG, HEAD, LEG, x0 + LEG / 2, HEAD / 2, z); box(LEG, FOOTH, LEG, x1 - LEG / 2, FOOTH / 2, z); }
+  box(.024, HEAD - .1 - R0, BW - LEG, x0 + LEG / 2, (HEAD - .1 + R0) / 2, BW / 2, '#7b6351');
+  box(.036, .06, BW - LEG, x0 + LEG / 2, HEAD - .07, BW / 2);
+  box(.024, FOOTH - .08 - R0, BW - LEG, x1 - LEG / 2, (FOOTH - .08 + R0) / 2, BW / 2, '#7b6351');
+  box(.036, .05, BW - LEG, x1 - LEG / 2, FOOTH - .065, BW / 2);
+  for (const z of [.02, BW - .02]) box(BL - 2 * LEG, R1 - R0, .028, 0, (R0 + R1) / 2, z);
+
+  // the mattress in its sheet, and the pillow
+  const mx0 = x0 + LEG, mx1 = x1 - LEG, mz0 = .012, mz1 = BW - .04, yB = .355, yT = .555, MZ = (mz0 + mz1) / 2;
+  lit(soft(mx1 - mx0, yT - yB, mz1 - mz0, .14, .2), '#f1efe9', .62).position.set((mx0 + mx1) / 2, (yB + yT) / 2, MZ);
+  const pl = lit(soft(.38, .15, .6, .5, .85), '#f4f2ed', .64); pl.position.set(mx0 + .24, yT + .052, MZ); pl.rotation.z = -.05;
+  const ps = blob(.46, .72, .22); ps.position.set(mx0 + .25, yT + .001, MZ + .02); g.add(ps);
+
+  // cloth lying over the mattress: at x along the bed, p across it from the wall, over its front edge and down its side,
+  // h above the mattress
+  const RHO = .035, HZ = mz1 - mz0 - RHO, ARC = Math.PI / 2 * RHO, DROP = .15, P1 = HZ + ARC + DROP;
+  const over = (x, p, h) => {
+    if (p <= HZ) return [x, yT + h, mz0 + p];
+    const q = p - HZ, r = RHO + h;
+    if (q <= ARC) { const a = q / RHO; return [x, yT - RHO + r * Math.cos(a), mz1 - RHO + r * Math.sin(a)]; }
+    // down the side, in soft folds that grow towards the hem
+    const f = (q - ARC) / DROP, w = Math.pow(f, 1.3);
+    return [x, yT - RHO - (q - ARC) + .005 * Math.pow(f, 3) * Math.sin(x * 37 + 1), mz1 + h + w * (.008 * Math.sin((x + .3) * 30) + .004 * Math.sin(x * 71 + 2))];
+  };
+  // the shoes: where they stand, side by side across the bed's middle, toes to the pillow (at the author's word), the
+  // right one on the right as one stands in them (towards the wall), and how they press in
+  const SHOES = [[-.072, -.06, 1], [.072, .05, -1]];   // [z from the middle, turn, mirror]
+  const dip = (x, z) => SHOES.reduce((s, [sz]) => s + Math.exp(-((x / .14) ** 2) - (((z - MZ - sz) / .055) ** 2)), 0);
+  const TH = .03, bx0 = mx0 + .5, BX1 = mx1;
+  const hBlanket = (x, p) => {
+    const top = p <= HZ;
+    let h = TH * (top ? .88 + .12 * Math.sin(Math.PI * p / HZ) : 1);
+    if (top) h += .003 * Math.sin(x * 23 + p * 7) - .012 * dip(x, mz0 + p);
+    return h * (1 - .8 * sm(BX1 - .05, BX1, x));   // (tucked in at the foot)
+  };
+  const shadeAt = (x, z) => 1 - .34 * SHOES.reduce((s, [sz]) => s + Math.exp(-(((x - .014) / .15) ** 2) - (((z - MZ - sz + .016) / .062) ** 2)), 0);
+  const grey = C('#8e908c'), NX = 120, NP = 60;
+  lit(grid(NX, NP, (i, j) => { const x = bx0 + (BX1 - bx0) * i / NX, p = P1 * j / NP; return over(x, p, hBlanket(x, p)); }),
+    (x, y, z) => grey.clone().multiplyScalar(z < mz1 - .01 && y > yT ? shadeAt(x, z) : 1), .55, THREE.DoubleSide);
+  // the sheet turned back over the blanket's top edge: round the edge and a hand's width along its top
+  const RF = (TH + .008) / 2, FN = 14, FL = .15, BN = 10;
+  const band = i => {   // -> [x, h]
+    if (i <= FN) { const a = -Math.PI / 2 + Math.PI * i / FN; return [bx0 - RF * Math.cos(a), .002 + RF + RF * Math.sin(a)]; }
+    const u = (i - FN) / BN; return [bx0 + FL * u, TH + .01 - .004 * sm(.7, 1, u)];
+  };
+  lit(grid(FN + BN, NP, (i, j) => { const [x, h] = band(i), p = P1 * j / NP; return over(x, p, h + (p <= HZ ? .003 * Math.sin(x * 23 + p * 7) : 0)); }), '#f2f0ea', .62, THREE.DoubleSide);
+
+  // the shoes: plain low shoes of a dark canvas on pale rubber soles, laced, worn (made toe along x, the outer side +z)
+  const SL = .265, yShoe = yT + .016;   // (the blanket's top is some 1.8 cm over the mattress where they stand)
+  const ease = (pts, t) => { for (let k = 1; k < pts.length; k++) if (t <= pts[k][0]) { const [t0, v0] = pts[k - 1], [t1, v1] = pts[k], u = (t - t0) / (t1 - t0); return v0 + (v1 - v0) * u * u * (3 - 2 * u); } return pts[pts.length - 1][1]; };
+  const WID = [[0, .066], [.22, .07], [.42, .072], [.7, .097], [.86, .092], [1, .074]];
+  const HGT = [[0, .068], [.12, .07], [.35, .078], [.5, .074], [.68, .06], [.85, .047], [.95, .032], [1, .014]];
+  const env = t => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * t - 1), 3.2)), 1 / 3.2);
+  const half = (t, s, k = 1) => ease(WID, t) / 2 * env(t) * (s > 0 ? 1.04 : .96) * k;   // s: -1 the inner side, +1 the outer
+  const mid = t => -.007 * sm(.55, 1, t), xs = t => (t - .5) * SL;
+  const lift = t => .014 * Math.pow(sm(.72, 1, t), 1.6), soleH = t => .03 - .008 * t, base = t => lift(t) + soleH(t);
+  const TA = .02, TB = .5, TM = (TA + TB) / 2, HW = (TB - TA) / 2, PHI = 1.12;
+  const phi = t => PHI * Math.sqrt(Math.max(0, 1 - ((t - TM) / HW) ** 2));
+  const surf = (t, th, out = 0) => {   // a point of the upper: t heel to toe, th from the inner side (0) over the top to the outer (pi)
+    const c = Math.cos(th), s = Math.max(0, Math.sin(th)), lat = -c;
+    return [xs(t), base(t) + (ease(HGT, t) + out) * Math.pow(s, .45), mid(t) + lat * (half(t, lat) + out)];
+  };
+  const NT = 76, NA = 16, T = i => .5 - .5 * Math.cos(Math.PI * i / NT);
+  const thAt = (t, j) => { const f = phi(t); return j <= NA ? (Math.PI / 2 - f) * j / NA : Math.PI / 2 + f + (Math.PI / 2 - f) * (j - NA - 1) / NA; };
+  const place = (geo, [sz, turn, m]) => {
+    if (m < 0) { const a = geo.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, -a.getZ(i)); const ix = geo.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } }
+    // toe along -x of the bed (to the pillow), the outer side to the wearer's right for the right shoe (the wall's side),
+    // turned out a little
+    geo.applyMatrix4(new THREE.Matrix4().makeTranslation(0, yShoe, MZ + sz).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2 + turn)).multiply(new THREE.Matrix4().set(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)));
+    return geo;
+  };
+  const upperGeo = () => {
+    const pos = [], idx = [], W = 2 * NA + 2;
+    for (let i = 0; i <= NT; i++) { const t = T(i); for (let j = 0; j < W; j++) pos.push(...surf(t, thAt(t, j))); }
+    for (let i = 0; i < NT; i++) for (let j = 0; j < W - 1; j++) {
+      if (j === NA && (phi(T(i)) > 1e-4 || phi(T(i + 1)) > 1e-4)) continue;   // the opening
+      const a = i * W + j, b = a + W; idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+  };
+  const loop = (k, y, n = 60) => {   // the outline round, outer side heel to toe and back along the inner: [x, y, z]
+    const pts = [];
+    const e = k > 1 ? .0035 : 0, sx = k > 1 ? 1.025 : 1;   // (the sole a little past the upper all round)
+    for (let i = 0; i <= n; i++) { const t = T(i * NT / n); pts.push([xs(t) * sx, y(t), mid(t) + half(t, 1, k) + e]); }
+    for (let i = n - 1; i > 0; i--) { const t = T(i * NT / n); pts.push([xs(t) * sx, y(t), mid(t) - half(t, -1, k) - e]); }
+    return pts;
+  };
+  const fan = (pts, up) => {   // a cap: a fan from the middle (facing up, or down)
+    const pos = [0, pts.reduce((s, p) => s + p[1], 0) / pts.length, 0], idx = [];
+    for (const p of pts) pos.push(...p);
+    for (let i = 0; i < pts.length; i++) { const a = 1 + i, b = 1 + (i + 1) % pts.length; if (up) idx.push(0, a, b); else idx.push(0, b, a); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+  };
+  const wall = (lo, hi) => {   // the sole's side, between two loops
+    const pos = [], idx = [], n = lo.length;
+    for (let i = 0; i < n; i++) pos.push(...lo[i], ...hi[i]);
+    for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+  };
+  const tube = (pts, r, closed) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), closed ? 90 : 14, r, 7, closed);
+  const merge = gs => {   // (one geometry of several, indexed)
+    const pos = [], idx = []; let o0 = 0;
+    for (const q of gs) { const a = q.attributes.position; for (let i = 0; i < a.count; i++) pos.push(a.getX(i), a.getY(i), a.getZ(i)); const ix = q.index ? q.index.array : [...Array(a.count).keys()]; for (const i of ix) idx.push(i + o0); o0 += a.count; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+  };
+  for (const S of SHOES) {
+    // the sole: its side and its top (the rim of it that shows round the upper)
+    const lo = loop(1.06, t => lift(t)), hi = loop(1.06, base);
+    lit(place(merge([wall(lo, hi), fan(hi, true), fan(lo, false)]), S), '#e7e3d9', .6);
+    // the upper, and inside it, through the opening, its dark lining and the insole
+    lit(place(upperGeo(), S), '#3a3c3e', .5);
+    lit(place(upperGeo(), S), '#242322', .85, THREE.BackSide);
+    lit(place(fan(loop(.9, t => base(t) + .006), true), S), '#6b655b', .7);
+    // the padded collar round the opening
+    const rim = [];
+    for (let i = 0; i <= NT; i++) { const t = T(i); if (phi(t) > 1e-4) rim.push(surf(t, thAt(t, NA))); }
+    for (let i = NT; i >= 0; i--) { const t = T(i); if (phi(t) > 1e-4) rim.push(surf(t, thAt(t, NA + 1))); }
+    lit(place(tube(rim, .0045, true), S), '#45474a', .55);
+    // the tongue, up out of the throat under the laces
+    lit(place(grid(10, 12, (i, j) => { const u = i / 10, t = TB + .03 - .13 * u, th = Math.PI / 2 + (j / 12 - .5) * 1.4, p = surf(Math.max(t, .3), th, -.004); return [xs(t), p[1] + .016 * u * u, p[2] * (1 - .25 * u)]; }, true), S), '#3f4143', .55, THREE.DoubleSide);
+    // the laces: five across the vamp, and a bow at the top
+    const laces = [];
+    for (const t of [.53, .572, .614, .656, .698]) { const pts = []; for (let k = 0; k <= 8; k++) pts.push(surf(t, Math.PI / 2 + (k / 8 - .5) * 1.2, .0035)); laces.push(tube(pts, .0026, false)); }
+    const top = surf(.53, Math.PI / 2, .006);
+    for (const s of [-1, 1]) {
+      const loopPts = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * Math.PI * 2; return [top[0] + .0072 * Math.sin(a) - .006, top[1] + .004 + .004 * Math.sin(a), top[2] + s * (.014 * (1 - Math.cos(a)) / 2 + .002)]; });
+      laces.push(tube(loopPts, .0024, true));
+      laces.push(tube([[top[0], top[1], top[2] + s * .002], [top[0] - .01, top[1] - .004, top[2] + s * .016], [top[0] - .016, top[1] - .016, top[2] + s * .03]], .0024, false));
+    }
+    lit(place(merge(laces), S), '#ebe8e0', .62);
+  }
+
+  // the bed's soft shadows: on the floor under it, and on the wall behind
+  const fs = blob(BL * 1.12, BW * 1.45, .42); fs.position.set(0, .002, BW / 2); g.add(fs);
+  const ws = blob(BL * 1.06, .62, .16); ws.rotation.set(0, 0, 0); ws.position.set(0, .45, -WG + .0025); g.add(ws);
+  // and it stands in the way
+  const a = fr.at(x0 - .02, 0, 0), b = fr.at(x1 + .02, 0, WG + BW + .02);
+  OBST.push({box: [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)]});
+}
+
 // 243: drafts, crumpled and thrown down at the foot of the wall
 function makeDrafts(o) {   // {fr, n, spread}
   const g = frameGroup(o.fr, 0), rnd = seeded(243);
@@ -5682,7 +5874,7 @@ function buildDrum() {
     for (let i = 0; i < n.count; i++) { const k = .84 + .3 * Math.max(0, n.getX(i) * LIGHT.x + n.getZ(i) * LIGHT.z); col.push(c.r * k, c.g * k, c.b * k); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return geo;
   };
-  // (at the author's word) the drum with the words on it turns by itself, slowly, a third as fast as 525's table, the way
+  // (at the author's word) the drum with the words on it turns by itself, slowly (a sixth as fast as 525's table), the way
   // that table turns (clockwise from above), so that the words come in from the right as one stands reading. Only the band
   // with the words turns (the stone over and under it is the same all round); its light stays where the light comes from
   const NSEG = 8, sw = circ / NSEG, white = new THREE.MeshBasicMaterial({vertexColors: true}), segs = [];
@@ -5721,7 +5913,7 @@ function buildDrum() {
   const t0 = thetaStart + .45 / R;
   TARGETS.push({id: '667', surf: segs[0], x: DRUM.x + Math.sin(t0) * R, z: DRUM.z + Math.cos(t0) * R, nx: Math.sin(t0), nz: Math.cos(t0), y: yTop - pad - size, w: 1.1, h: .3, page: LL[0][8]});
   DRUM_SURF = segs[0];
-  FX.tick.push(() => { spin.rotation.y = -FX.t.value * RATE * 2 * Math.PI / 12; });   // (12 s a turn; 525's is 4)
+  FX.tick.push(() => { spin.rotation.y = -FX.t.value * RATE * 2 * Math.PI / 24; });   // (24 s a turn, at the author's word half the 12 s it first had; 525's is 4)
   // the opening above it
   SKY = new THREE.Mesh(new THREE.CircleGeometry(2.4, 72), new THREE.MeshBasicMaterial({color: '#ffffff', fog: false}));
   SKY.rotation.x = Math.PI / 2; SKY.position.set(DRUM.x, sp.h - .01, DRUM.z); scene.add(SKY);
@@ -6513,6 +6705,7 @@ function frame(now) {
     await new Promise(r => setTimeout(r, 20));
     flowDiary();
     squareUp('553');
+    flushLeft('373');
     buildWorld();
     buildWalk();
     enterSpace(spaceAt(me.x, me.z)); scene.fog.color.copy(fogTarget.c); scene.fog.density = fogTarget.d;
