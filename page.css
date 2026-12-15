@@ -28,6 +28,8 @@ img { display: block; }
 .mark img { border-radius: 5px; }
 .bar h1 { margin: 0 0 0 auto; font: 400 16px var(--serif); }
 .bar .colon { color: var(--coral); margin: 0 .08em 0 .02em; }
+.bar .lang { font: 400 13px var(--label); color: #6d6d6d; text-decoration: none; }
+.bar .lang:hover { color: var(--coral); }
 
 /* the two doors */
 .doors { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 57px); min-height: calc(100svh - 57px); }

@@ -6,6 +6,10 @@
 <title>잘린 정신의 조각들 — 류정환 글 전시</title>
 <meta name="description" content="류정환의 짧은 글 94편을 책에 실린 모습 그대로 벽에 옮겨 둔, 걸어 다니며 읽는 3D 전시.">
 <meta name="theme-color" content="#d8361e">
+<link rel="alternate" hreflang="ko" href="https://wegisgames.com/writing/">
+<link rel="alternate" hreflang="en" href="https://wegisgames.com/en/writing/">
+<link rel="alternate" hreflang="x-default" href="https://wegisgames.com/en/writing/">
+<script>(function(){try{var h='ko',k='wegis-lang',q=/[?&]lang=(ko|en)\b/.exec(location.search),s=q?q[1]:localStorage.getItem(k);if(q)localStorage.setItem(k,q[1]);if(/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent))return;var n=(navigator.languages&&navigator.languages[0])||navigator.language||'',w=s||(/^ko\b/i.test(n)?'ko':'en');if(w!==h)location.replace('../en/writing/'+location.hash)}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -48,6 +52,8 @@ body.touch.started #joy{display:block}
 #start{background:linear-gradient(90deg,rgba(206,46,26,.78) 0%,rgba(206,46,26,.5) 34%,rgba(206,46,26,0) 62%);backdrop-filter:none;color:var(--red-ink);justify-content:flex-start;align-items:flex-end;padding:max(56px,env(safe-area-inset-top)) clamp(22px,6vw,96px) max(clamp(28px,9vh,96px),env(safe-area-inset-bottom))}
 #start .home{position:absolute;top:max(18px,env(safe-area-inset-top));left:clamp(22px,6vw,96px);font:500 12px var(--sans);letter-spacing:.06em;text-decoration:none;opacity:.75}
 #start .home:hover{opacity:1}
+#start .lang{position:absolute;top:max(18px,env(safe-area-inset-top));right:clamp(22px,6vw,96px);font:500 12px var(--sans);letter-spacing:.06em;text-decoration:none;opacity:.75}
+#start .lang:hover{opacity:1}
 #start .inner{width:min(440px,100%)}
 #start h1{font:400 clamp(30px,4.4vw,52px)/1.25 var(--serif);letter-spacing:.06em;word-break:keep-all}
 #start .by{margin-top:14px;font:400 14px/1 var(--serif);letter-spacing:.5em}
@@ -134,7 +140,7 @@ body.cmt #start .how .cm{display:inline}
 <div id="fade"></div>
 
 <div class="ov" id="start">
-  <a class="home" href="../">← 페이지: 웨기스</a>
+  <a class="home" href="../">← 페이지: 웨기스</a><a class="lang" href="../en/writing/" hreflang="en" lang="en" data-lang="en">English</a>
   <div class="inner">
     <h1>잘린 정신의 조각들</h1>
     <p class="by">류정환</p>
@@ -150,7 +156,7 @@ body.cmt #start .how .cm{display:inline}
 
 <div class="ov hidden" id="mapov" role="dialog" aria-modal="true" aria-label="도면과 목록">
   <div class="card">
-    <div class="map-head"><div><h2>도면 · 목록</h2><p>도면을 누르면 그 자리로 옮겨 갑니다. 목록에서 글을 누르면 그 글 앞에 섭니다. 숫자는 책의 쪽수이고, 붉은 숫자는 이미 읽은 글입니다.</p></div><div class="mh-r"><a class="x" href="../">← 페이지: 웨기스</a><button class="x" id="mapClose">닫기 ✕</button></div></div>
+    <div class="map-head"><div><h2>도면 · 목록</h2><p>도면을 누르면 그 자리로 옮겨 갑니다. 목록에서 글을 누르면 그 글 앞에 섭니다. 숫자는 책의 쪽수이고, 붉은 숫자는 이미 읽은 글입니다.</p></div><div class="mh-r"><a class="x" href="../">← 페이지: 웨기스</a><a class="x" href="../en/writing/" hreflang="en" lang="en" data-lang="en">English</a><button class="x" id="mapClose">닫기 ✕</button></div></div>
     <div class="map-body"><canvas id="mapcv"></canvas><div class="map-list" id="mapList"></div></div>
   </div>
 </div>
@@ -182,6 +188,8 @@ window.__fail = function (why) {
   f.classList.remove('hidden');
 };
 setTimeout(function () { if (!window.__booted) window.__fail('load'); }, 15000);
+// the other language, when chosen, stays chosen (on this site's every page)
+[].forEach.call(document.querySelectorAll('a[data-lang]'), function (a) { a.addEventListener('click', function () { try { localStorage.setItem('wegis-lang', a.getAttribute('data-lang')); } catch (e) {} }); });
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -193,6 +201,18 @@ const BOOK = {"lines":{"214-7":[[0,31,75.7,220.2,326.0,10.12,"#151515",0,6],[32,
 const TITLE = '잘린 정신의 조각들';
 const WK = {}; WORKS.forEach(w => WK[w.id] = w);
 const FULL = !!WK['261122'];       // (rooms and doorways marked full are built only where the diary is: now in both builds, and none is so marked)
+// the language of this page (set by the build): 'ko', the book's words; 'en', the pieces in English. EN (en only) holds
+// each piece's English by id, {text, title?, peak?}: it takes the place of the words here, the book's kept as w.ko, and
+// each piece is set where the book prints it, line for line (flowEnglish)
+const LANG = 'ko';
+const EN = null;
+if (EN) for (const w of WORKS) {
+  const e = EN[w.id]; if (!e) continue;
+  w.ko = w.text; w.text = e.text;
+  if (w.title != null) { w.koTitle = w.title; w.title = e.title || w.title; }
+  if (e.peak != null) w.peak = e.peak;
+  if (e.fit) w.fit = e.fit;
+}
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -243,12 +263,21 @@ const KINDS = {
 // out of the first bay's south wall and into the second bay's north wall: the rooms from the second bay on stand beyond
 // its far end, moved DZ south of where they stood when the first bay opened into the second, at the author's word.)
 const STRIP = (() => {
-  const t = (WK['540'] || {text: ''}).text, PEAK = 74;   // (PEAK: the syllable it is highest under)
+  const w540 = WK['540'] || {text: ''}, t = w540.text, PEAK = w540.peak ?? 74;   // (PEAK: the syllable it is highest under)
   // the type: EW across the strip; drawn LONG times longer along it, as words painted on a road are, so that seen from
   // standing a little off they keep their shape; a syllable a little more than its length on from the one before
   const EW = .19, LONG = 1.45, GL = EW * LONG, lead = 1.8, tail = 1.9, flat = 1.7;   // (flat: level ground before the far doorway)
-  const adv = c => c === ' ' ? .5 * GL : ',.'.includes(c) ? .35 * GL : 1.1 * GL;
-  const at = []; let s = lead; for (const c of t) { at.push(s); s += adv(c); }
+  let adv = c => c === ' ' ? .5 * GL : ',.'.includes(c) ? .35 * GL : 1.1 * GL;
+  const at = []; let s = lead, words = null, step = 0;
+  if (w540.ko != null) {
+    // in English a word at a time, each across the strip as a line of a column of type, evenly along a strip as long as
+    // the book's syllables make it (every letter of a word at the word's place)
+    let L = 0; for (const c of w540.ko) L += adv(c);
+    words = []; const re = /\S+/g; let m; while ((m = re.exec(t))) words.push({s: m.index, e: m.index + m[0].length, t: m[0]});
+    step = L / Math.max(1, words.length); adv = () => step;
+    let k = 0; for (let i = 0; i < t.length; i++) { while (k < words.length - 1 && i >= words[k + 1].s) k++; at.push(lead + k * step); }
+    s = lead + L;
+  } else for (const c of t) { at.push(s); s += adv(c); }
   const end = s + tail, top = (at[PEAK] ?? s / 2) + adv(t[PEAK] || 'x') / 2;
   // up the near side, slowly then steeply, to H; down the far side to the level of the doorway
   const H = 3.4, rise = 9.6, fall = Math.max(4, end - flat - top), cosk = k => (1 - Math.cos(Math.PI * k)) / 2;
@@ -261,7 +290,7 @@ const STRIP = (() => {
   // reaches to either side, to the right and left of one facing back along it (short on the east, clear of the room
   // beyond the second bay's west wall, whose north wall comes a little nearer than the bay's)
   const o = [3.6, 31.3], dir = [0, 1];
-  return {t, EW, LONG, GL, adv, at, lead, end, top, h, uOf, sOf, Ue: U[N], o, dir, W: 1.6, side: [-24, 9.0 - o[0]],
+  return {t, EW, LONG, GL, adv, at, words, step, lead, end, top, h, uOf, sOf, Ue: U[N], o, dir, W: 1.6, side: [-24, 9.0 - o[0]],
     ground: u => h(sOf(Math.max(0, u))), along: (x, z) => (x - o[0]) * dir[0] + (z - o[1]) * dir[1]};
 })();
 // how far south the rooms from the walk's second bay on were moved, to stand beyond the strip's far end (above): its
@@ -702,7 +731,7 @@ function squareUp(id) {
   }
   const cuts = []; for (let k = n, j = N; k > 0; k--) { const i = from[k][j]; cuts.unshift([i, j]); j = i; }
   const W = Math.max(...cuts.map(([i, j]) => width(i, j)));
-  LINES[id] = cuts.map(([i, j], k) => { const r = rs[k].slice(); r[0] = words[i].s; r[1] = words[j - 1].e; r[4] = r[2] + W; return r; });
+  LINES[id] = cuts.map(([i, j], k) => { const r = rs[k].slice(0, 10); r[0] = words[i].s; r[1] = words[j - 1].e; r[4] = r[2] + W; return r; });
 }
 
 /* ----- page by page: what the book does that plain text and paths do not carry ----- */
@@ -872,7 +901,7 @@ let FONT = SERIF_FB, FONT_OK = false;
 const uniq = s => [...new Set(s)].join('');
 async function loadFonts() {
   if (!document.fonts || !document.fonts.load) return;
-  const body = uniq(WORKS.map(w => w.text).join('') + '류정환'), bold = uniq(WORKS.map(w => w.title || '').join('') + TITLE);
+  const body = uniq(WORKS.map(w => w.text).join('') + (EN ? 'Ryu Jeonghwan' : '류정환')), bold = uniq(WORKS.map(w => w.title || '').join('') + TITLE);
   const req = [['400', body], ['700', bold]];
   await Promise.race([Promise.all(req.map(([w, t]) => document.fonts.load(`${w} 40px ${SERIF}`, t).catch(() => null))), new Promise(r => setTimeout(r, 9000))]);
   let ok = true;
@@ -902,7 +931,7 @@ function drawLine(g, k, X0, Y1, x, y, x1, s, bold, t, colour, o = {}) {
     return a + b;
   };
   const ws = words.map(wW), nat = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  const target = Math.max(px * .5, (x1 - x) * k);
+  const target = o.rag ? nat : Math.max(px * .5, (x1 - x) * k);   // (rag: an English line set as it falls, not to the book's width)
   let extraSp = 0, extraCh = 0, sx = 1;
   const diff = target - nat;
   if (diff < -.5) sx = target / nat;                       // a little wider than the book: squeeze to its width
@@ -1319,7 +1348,7 @@ function pieceBoxes(n) {
     let b = [1e9, 1e9, -1e9, -1e9];
     for (const r of rows) b = [Math.min(b[0], r[2]), Math.min(b[1], r[3] - r[5] * .3), Math.max(b[2], r[4]), Math.max(b[3], r[3] + r[5] * .85)];
     const tt = TITLES[id];
-    if (tt && rows.length && rows[0][8] === n) { const tw = WK[id].title.length * tt[2] * .95; b = [Math.min(b[0], tt[0]), Math.min(b[1], tt[1] - 3), Math.max(b[2], tt[0] + tw), Math.max(b[3], tt[1] + tt[2])]; }
+    if (tt && rows.length && rows[0][8] === n) { const tw = EN ? tt[4] - tt[0] : WK[id].title.length * tt[2] * .95; b = [Math.min(b[0], tt[0]), Math.min(b[1], tt[1] - 3), Math.max(b[2], tt[0] + tw), Math.max(b[3], tt[1] + tt[2])]; }
     if (id === '525') for (const [, x, y] of BOOK.ring525) b = [Math.min(b[0], x - 4), Math.min(b[1], y - 8), Math.max(b[2], x + 12), Math.max(b[3], y + 12)];
     if (b[0] > b[2]) continue;
     out.push({id, rows, box: b});
@@ -1489,7 +1518,7 @@ function drawText(g, k, X0, Y1, P) {
     for (const r of pc.rows) {
       const t = w.text.slice(r[0], r[1]);
       const col = Array.isArray(r[6]) ? r[6][0] : r[6];
-      const o = {mirror: r[9] === 'm', shadow: SHADOWED.has(pc.id), start: r[0]};
+      const o = {mirror: r[9] === 'm', shadow: SHADOWED.has(pc.id), start: r[0], rag: r[10] === 'rag'};
       if (grade) o.colourAt = i => { const t = clamp(i / w.text.length, 0, 1); return gradeColour(grade[1], grade[2], typeof grade[3] === 'function' ? grade[3](t) : grade[3] ? 1 - Math.pow(1 - t, grade[3]) : t); };
       drawLine(g, k, X0 - P.dx, Y1, r[2], r[3], r[4], r[5], r[7], t, col, o);
     }
@@ -1503,6 +1532,8 @@ function drawRing(g, k, X0, Y1, text) {
   }
 }
 // 683: twelve capsules in a blister, each holding two letters; the last cell torn open
+// (what each half of a capsule holds: a syllable each in the book; in English the two halves of a line, a space between)
+const pillHalves = t => EN ? t.trim().split(/\s+/) : [...t.replace(/\s/g, '')];
 function drawPills(g, k, X0, Y1, pc, text) {
   const X = x => (x - X0) * k, Y = y => (Y1 - y) * k, img = pageImg(64);
   const plate = img[0];
@@ -1532,7 +1563,7 @@ function drawPills(g, k, X0, Y1, pc, text) {
     g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(X(x0 + 5), Y(yT - 2.5), (w - 10) * k, 1.3 * k);
     g.restore();
     const row = rows[i]; if (!row) return;
-    const t = [...text.slice(row[0], row[1]).replace(/\s/g, '')];
+    const t = pillHalves(text.slice(row[0], row[1]));
     g.font = fnt(10.12 * k, false); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#fff3ee'; g.fillText(t[0] || '', X(cx - w / 4 - 1), Y(row[3]));
     g.fillStyle = '#151515'; g.fillText(t[1] || '', X(cx + w / 4 + 1), Y(row[3]));
@@ -4355,7 +4386,7 @@ function makeBlister(o) {   // {id, x, z (the card's middle), yaw, page, room}
     }
     const bub = new THREE.Mesh(tubeGeo(CR * 1.3, CPL - 2 * CR + CR * .6), bubble); bub.scale.set(1, .85, 1); bub.position.set(X(cx), T + CR * 1.05, Z(cy)); g.add(bub);
     const row = caps[i]; if (!row) return;
-    const t = [...w.text.slice(row[0], row[1]).replace(/\s/g, '')];
+    const t = pillHalves(w.text.slice(row[0], row[1]));
     const a = letter(t[0] || '', row[5], '#fff3ee'); a.position.set(X(cx - 52 / 4 - 1) - X(cx), CR * 1.02 + .0008, 0); cap.add(a);
     const z = letter(t[1] || '', row[5], '#151515'); z.position.set(X(cx + 52 / 4 + 1) - X(cx), CR * 1.03 + .0008, 0); cap.add(z);
   });
@@ -4830,12 +4861,21 @@ function makeStrip(o) {   // {id, sp, st (STRIP), page, room, from (the room it 
   // longer along the ground than across, so that from standing they keep their shape
   const row0 = rows[0] || [0, 0, 0, 0, 0, 10, '#151515', 0], ink = typeof row0[6] === 'string' ? row0[6] : '#151515', bold = !!row0[7];
   const KP = 720, EW = st.EW, LONG = st.LONG, GL = st.GL, SEG = 2040 / KP, meshes = [];
+  // (in English a word to a line, each across the lane: as large as the longest word lets it be, and no larger than the
+  // book's syllables)
+  let EWw = EW;
+  if (st.words) { const mg = document.createElement('canvas').getContext('2d'); mg.font = fnt(100, bold); const most = Math.max(...st.words.map(x => mg.measureText(x.t).width / 100)); EWw = Math.min(EW * .8, lane * .9 / most); }
   for (let s0 = t0 - .2; s0 < t0 + tl + .2; s0 += SEG) {
     const s1 = Math.min(s0 + SEG, t0 + tl + .2), Hp = Math.round((s1 - s0) * KP), Wp = Math.round(lane * KP);
     const tex = canvasTex(Wp, Hp, (g, w, h) => {
       g.clearRect(0, 0, w, h); g.fillStyle = ink; g.font = fnt(EW * KP, bold); g.textAlign = 'center';
       const cy = q => (q - s0) * KP;   // (down the canvas is on along the strip, away from the doorway)
       const put = (c, x, y, rot) => { g.save(); g.translate(x, y); g.scale(1, LONG); if (rot) g.rotate(rot); g.fillText(c, 0, 0); g.restore(); };
+      if (st.words) {
+        g.font = fnt(EWw * KP, bold); g.textBaseline = 'middle';
+        for (const wd of st.words) { const a = st.at[wd.s]; if (a > s1 + GL || a + st.step < s0 - GL) continue; put(wd.t, w / 2, cy(a + st.step / 2)); }
+        return;
+      }
       st.t.split('').forEach((c, i) => {
         if (c === ' ') return;
         const a = st.at[i];
@@ -5759,7 +5799,7 @@ function hangTitlePage() {
     const k = kpm * S;
     drawText(g, k, X0, Y1, P);
     drawLine(g, k, X0, Y1, tp.title[0], tp.title[1], tp.title[5], tp.title[2], tp.title[3], TITLE, tp.title[4]);
-    drawLine(g, k, X0, Y1, tp.author[0], tp.author[1], tp.author[5], tp.author[2], tp.author[3], '류 정 환', tp.author[4]);
+    drawLine(g, k, X0, Y1, tp.author[0], tp.author[1], tp.author[5], tp.author[2], tp.author[3], EN ? 'Ryu Jeonghwan' : '류 정 환', tp.author[4]);
   }});
   // the page sits facing the cut, read from it (north on the left)
   const zc = t.zc + ((X0 + X1) / 2 - PAGE_W / 2) * S;
@@ -5858,7 +5898,7 @@ function reflectInstead(water, srcId, id, yw, o = {}) {
     const k = kpm * S;
     for (const r of up) {
       g.save(); g.translate((r[2] + r[4] - 2 * X0) * k, 0); g.scale(-1, 1);
-      drawLine(g, k, X0, Y1, r[2], r[3], r[4], r[5], o.bold || r[7], w.text.slice(r[0], r[1]), tone(Array.isArray(r[6]) ? r[6][0] : r[6]), {start: r[0]});
+      drawLine(g, k, X0, Y1, r[2], r[3], r[4], r[5], o.bold || r[7], w.text.slice(r[0], r[1]), tone(Array.isArray(r[6]) ? r[6][0] : r[6]), {start: r[0], rag: r[10] === 'rag'});
       g.restore();
     }
   }});
@@ -5906,6 +5946,182 @@ function flowDiary() {
   for (const r of rows) (ON_PAGE[r[8]] = ON_PAGE[r[8]] || new Set()).add('261122');
 }
 const MC = document.createElement('canvas').getContext('2d');
+
+/* ================= the English (en only): each piece set where the book prints it, line for line ================= */
+// The n-th line of a piece's English goes where the book prints its n-th line: the same place, size, colour and page.
+// A line the book sets on one row is set there as it falls (not stretched to the book's width), from the same left edge,
+// or about the same middle, or to the same right edge, as that piece's lines go in the book. A line the book runs over
+// several rows is run over the same rows to the book's measure, and on under them at the same leading if the English is
+// longer, moving down what is under it on that page. A column of single letters stays a column. A piece whose lines would
+// pass the page's edge is set smaller, all of it alike (to .9), and a line still too long turns over under itself.
+const EN_L = 39.7, EN_R = 381;   // (the book's text block, from its left margin to the end of its full lines)
+function flowEnglish() {
+  if (!EN) return;
+  const meas = (t, size, bold) => { MC.font = fnt(100, bold); return MC.measureText(t).width / 100 * size; };
+  const split = s => { const out = []; let p = 0; for (const t of s.split('\n')) { out.push({s: p, e: p + t.length, t}); p += t.length + 1; } return out; };
+  const trim = l => { const a = l.t.length - l.t.trimStart().length, b = l.t.length - l.t.trimEnd().length; return {s: l.s + a, e: l.e - b, t: l.t.trim()}; };
+  const words = l => { const out = [], re = /\S+/g; let m; while ((m = re.exec(l.t))) out.push({s: l.s + m.index, e: l.s + m.index + m[0].length, t: m[0]}); return out; };
+  const median = v => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[s.length >> 1]; };
+  const made = [], pushes = [], unitLead = {};   // rows made {r, oy, unit, page}; pushes {page, y, h, x0, x1, unit}
+  let unitN = 0;
+  for (const w of WORKS) {
+    if (w.ko == null || !LINES[w.id]) continue;
+    const id = w.id, K = [...LINES[id]].sort((a, b) => a[0] - b[0]);
+    const KL = split(w.ko), EL = split(w.text);
+    if (w.fit && w.fit.free) {
+      // (lines of its own, the English's: each where the book has its line of that number, and the rest on down at the
+      // book's leading, from the same left edge)
+      const d = []; for (let i = 1; i < K.length; i++) if (K[i][8] === K[i - 1][8]) d.push(K[i - 1][3] - K[i][3]);
+      const lead = median(d) || K[0][5] * 1.7, sc = w.fit.scale || 1, out = []; let n = 0;
+      for (const l of EL) {
+        const t = trim(l); if (!t.t) continue;
+        const src = K[Math.min(n, K.length - 1)], r = src.slice(0, 10);
+        r[0] = t.s; r[1] = t.e; r[3] = n < K.length ? src[3] : src[3] - lead * (n - K.length + 1); r[5] = src[5] * sc; r[4] = r[2] + meas(t.t, r[5], !!r[7]); r[10] = 'rag';
+        out.push(r); n++;
+      }
+      LINES[id] = out; continue;
+    }
+    if (KL.length !== EL.length) LOG.push(`en ${id}: ${EL.length} lines, the book has ${KL.length}`);
+    const units = [];
+    KL.forEach((l, i) => {
+      const rows = K.filter(r => r[0] >= l.s && r[1] <= l.e); if (!rows.length) return;
+      const en = EL[i] && trim(EL[i]); if (!en || !en.t) { LOG.push(`en ${id}: line ${i} has no English`); return; }
+      const x0 = rows[0][2], col = rows.length > 1 && rows.every(r => Math.abs(r[2] - x0) < .6 && r[4] - r[2] < r[5] * 1.6);
+      units.push({rows, en, kind: col ? 'col' : rows.length > 1 ? 'block' : 'line', n: unitN++});
+    });
+    const size0 = K[0][5], bold = !!K[0][7];
+    // the room the lines have: the book's text block, or as far as the piece itself goes in the book
+    const LM = Math.min(EN_L, ...K.map(r => r[2])), RM = Math.max(EN_R, ...K.map(r => r[4]));
+    // how the book lines up the piece's one-row lines (page by page)
+    const alignOn = {};
+    for (const pg of new Set(units.filter(u => u.kind === 'line').map(u => u.rows[0][8]))) {
+      const rs = units.filter(u => u.kind === 'line' && u.rows[0][8] === pg).map(u => u.rows[0]);
+      const spread = f => { const v = rs.map(f); return Math.max(...v) - Math.min(...v); };
+      alignOn[pg] = (w.fit && w.fit.align) || (rs.length < 2 ? (rs[0][2] > 70 && Math.abs(rs[0][4] - EN_R) < 1.5 ? 'r' : rs[0][2] > 70 && Math.abs((rs[0][2] + rs[0][4]) / 2 - PAGE_W / 2) < 8 ? 'c' : 'l')
+        : spread(r => r[2]) < 1.5 ? 'l' : spread(r => (r[2] + r[4]) / 2) < 2 ? 'c' : spread(r => r[4]) < 1.5 ? 'r' : 'l');
+    }
+    // the size: the book's, or a little smaller where a line would pass the edge of that room
+    let f = 1;
+    for (const u of units) {
+      if (u.kind !== 'line') continue;
+      const r = u.rows[0], a = alignOn[r[8]], W = meas(u.en.t, r[5], !!r[7]);
+      const room = a === 'c' ? RM - LM : a === 'r' ? r[4] - LM : RM - r[2];
+      f = Math.min(f, room / W);
+    }
+    f = (w.fit && w.fit.scale) || clamp(f, .9, 1);
+    const rowsOut = [];
+    for (const u of units) {
+      const ks = u.rows, R0 = ks[0], size = R0[5] * f, b = !!R0[7];
+      const lead = (() => { const d = []; for (let i = 1; i < ks.length; i++) if (ks[i][8] === ks[i - 1][8]) d.push(ks[i - 1][3] - ks[i][3]); return median(d) || size0 * 1.7 * f; })();
+      const out = [];
+      const add = (s, e, x, y, x1, src, rag, oy) => { const r = src.slice(0, 10); r[0] = s; r[1] = e; r[2] = x; r[3] = y; r[4] = x1; r[5] = size; if (rag) r[10] = 'rag'; out.push({r, oy}); };
+      if (u.kind === 'col') {
+        // a column: one letter to a row, at the book's step; a space a little more
+        const steps = [], gaps = [];
+        for (let i = 1; i < ks.length; i++) { const d = ks[i - 1][3] - ks[i][3]; (/\s/.test(w.ko.slice(ks[i - 1][1], ks[i][0])) ? gaps : steps).push(d); }
+        const step = median(steps) || size * 1.3, gap = (median(gaps) || step * 1.45) - step, cw = R0[4] - R0[2];
+        let y = R0[3], first = true;
+        for (let i = u.en.s; i < u.en.e; i++) {
+          const c = w.text[i]; if (/\s/.test(c)) { y -= gap; continue; }
+          if (!first) y -= step; first = false;
+          const cwid = meas(c, size, b), x = R0[2] + (cw - cwid) / 2;
+          add(i, i + 1, x, y, x + cwid, R0, true, R0[3]);
+        }
+        const over = ks[ks.length - 1][3] - y; if (over > .5) pushes.push({page: R0[8], y: ks[ks.length - 1][3], h: over, unit: u.n});
+        unitLead[u.n] = step;
+      } else if (u.kind === 'line') {
+        const a = alignOn[R0[8]];
+        // (fit.justify: one-row lines the book sets as a block, all as wide as each other: all set to the widest of them)
+        const J = w.fit && w.fit.justify, W = J ? Math.max(...units.filter(v => v.kind === 'line' && v.rows[0][8] === R0[8]).map(v => meas(v.en.t, size, !!v.rows[0][7]))) : meas(u.en.t, size, b);
+        let x = a === 'c' ? (R0[2] + R0[4]) / 2 - W / 2 : a === 'r' ? R0[4] - W : R0[2];
+        if ((a !== 'l' || J) && W <= RM - LM) x = clamp(x, LM, RM - W);
+        if (x >= LM - .01 && x + W <= RM + .01) add(u.en.s, u.en.e, x, R0[3], x + W, R0, !J, R0[3]);
+        else {   // too long even so: it turns over under itself, a little in, as the book's own long lines do
+          x = Math.max(LM, Math.min(R0[2], RM - Math.min(W, (RM - LM) * .8)));
+          LOG.push(`en ${id}: "${u.en.t.slice(0, 28)}" ${x < R0[2] - 1 ? 'moved ' + (R0[2] - x).toFixed(0) + ' left' : ''}${W > RM - x + .01 ? ' turned over' : ''}`);
+          const ws = words(u.en), lim = RM - x; let i = 0, y = R0[3], n = 0;
+          while (i < ws.length) {
+            const xi = n ? x + size : x; let j = i + 1;
+            while (j < ws.length && meas(u.en.t.slice(ws[i].s - u.en.s, ws[j].e - u.en.s), size, b) <= lim - (xi - x)) j++;
+            const t = w.text.slice(ws[i].s, ws[j - 1].e); add(ws[i].s, ws[j - 1].e, xi, y, xi + meas(t, size, b), R0, true, R0[3]);
+            i = j; y -= lead; n++;
+          }
+          pushes.push({page: R0[8], y: R0[3], h: (n - 1) * lead, unit: u.n});
+        }
+      } else {
+        // run over the book's rows, to its measure (the end of its longest row on that page), justified but the last. The
+        // rows go where the book's go, but for its last: rows past the book's run on below at its leading, from where its
+        // rows after the first begin; the last row ends the paragraph as the book's does (from the right, where the book's
+        // last row is set in from the left and runs to the measure)
+        const end = {}; for (const r of ks) end[r[8]] = Math.max(end[r[8]] || 0, r[4]);
+        const last = ks[ks.length - 1], midX = median(ks.slice(1, -1).map(r => r[2])) || last[2];
+        const lastRight = ks.length > 1 && Math.abs(last[4] - end[last[8]]) < 1 && last[2] > midX + 5;
+        // (a paragraph the book sets ragged, its rows ending where they fall, is set ragged)
+        const short = ks.slice(0, -1).map(r => end[r[8]] - r[4]), ragged = short.length > 1 && short.filter(d => d > 4).length >= short.length / 3;
+        // (fit.lead: a piece whose English runs much longer than the book's set at a closer leading, from its first row)
+        const ws = words(u.en), fl = w.fit && w.fit.lead && ks.every(r => r[8] === R0[8]) ? w.fit.lead : 0, rows = [];
+        for (let i = 0, k = 0; i < ws.length; k++) {
+          const src = k < ks.length - 1 ? ks[k] : last, x = k < ks.length - 1 ? ks[k][2] : midX, room = end[src[8]] - x;
+          let j = i + 1;
+          while (j < ws.length && meas(w.text.slice(ws[i].s, ws[j].e), size, b) <= room) j++;
+          rows.push({i, j, x, src}); i = j;
+        }
+        rows.forEach((o, k) => {
+          const {i, j, src} = o, x1 = end[src[8]], t = w.text.slice(ws[i].s, ws[j - 1].e), nat = meas(t, size, b), lastRow = k === rows.length - 1;
+          const yy = fl ? R0[3] - k * lead * fl : k < ks.length ? ks[k][3] : last[3] - (k - ks.length + 1) * lead;
+          const x = lastRow && lastRight ? x1 - nat : o.x;
+          const rag = lastRow || ragged || j - i < 2;
+          add(ws[i].s, ws[j - 1].e, x, yy, rag ? x + nat : x1, src, rag, k < ks.length ? ks[k][3] : last[3]);
+        });
+        const k = rows.length, grew = fl ? (k - 1) * lead * fl - (R0[3] - last[3]) : (k - ks.length) * lead;
+        if (grew > .5) pushes.push({page: last[8], y: last[3], h: grew, unit: u.n});
+      }
+      if (u.kind !== 'col') unitLead[u.n] = lead;
+      let ux0 = 1e9, ux1 = -1e9; for (const o of out) { ux0 = Math.min(ux0, o.r[2]); ux1 = Math.max(ux1, o.r[4]); }
+      for (const o of out) { made.push({r: o.r, oy: o.oy, unit: u.n, page: o.r[8]}); rowsOut.push(o.r); }
+      for (const p of pushes) if (p.unit === u.n) { p.x0 = ux0; p.x1 = ux1; }
+    }
+    LINES[id] = rowsOut;
+    const tt = TITLES[id];
+    if (tt && w.koTitle != null) { tt[4] = tt[0] + meas(w.title, tt[2], !!tt[3]); unitLead[unitN] = tt[2] * 1.7; made.push({title: tt, oy: tt[1], unit: unitN++, page: K[0][8]}); }
+  }
+  // what lies under a line that grew (on its page, across from it) goes down, as far as it must: under the grown line as
+  // much room as the book leaves there, up to twice that line's leading (a wider gap gives up the rest), from the top down
+  const grow = {}; for (const p of pushes) grow[p.unit + '@' + p.page] = (grow[p.unit + '@' + p.page] || 0) + p.h;
+  const onPage = {}; for (const m of made) (onPage[m.page] = onPage[m.page] || []).push(m);
+  for (const pg in onPage) {
+    const us = {};
+    for (const m of onPage[pg]) {
+      const U = us[m.unit] = us[m.unit] || {n: m.unit, ms: [], top: -1e9, bot: 1e9, x0: 1e9, x1: -1e9, off: 0};
+      U.ms.push(m); U.top = Math.max(U.top, m.oy); U.bot = Math.min(U.bot, m.oy);
+      U.x0 = Math.min(U.x0, m.title ? m.title[0] : m.r[2]); U.x1 = Math.max(U.x1, m.title ? m.title[4] : m.r[4]);
+    }
+    const list = Object.values(us).sort((a, b) => b.top - a.top);
+    list.forEach((U, i) => {
+      const h = grow[U.n + '@' + pg] || 0; if (!h && !U.off) return;
+      const yb = U.bot - U.off - h, lead = unitLead[U.n] || 17;
+      for (const V of list.slice(i + 1)) {
+        if (V.top >= U.bot - .01 || V.x1 < U.x0 - 2 || V.x0 > U.x1 + 2) continue;
+        V.off = Math.max(V.off, V.top - (yb - Math.min(U.bot - V.top, 2 * lead)));
+      }
+    });
+    for (const U of list) if (U.off > .01) for (const m of U.ms) { if (m.title) m.title[1] -= U.off; else m.r[3] -= U.off; }
+  }
+  // the title page: the title and the name as they fall, from where the book begins them
+  const tp = BOOK.title_page;
+  if (tp) { tp.title[5] = tp.title[0] + meas(TITLE, tp.title[2], !!tp.title[3]); tp.author[5] = tp.author[0] + meas('Ryu Jeonghwan', tp.author[2], !!tp.author[3]); }
+  // 525: the English round the book's ring, from where its first letter is, the same way round, spaced to close it
+  const w525 = WK['525'];
+  if (w525 && w525.ko != null && BOOK.ring525) {
+    const ring = BOOK.ring525; let cx = 0, cy = 0; for (const [, x, y] of ring) { cx += x; cy += y; } cx /= ring.length; cy /= ring.length;
+    let rp = 0; for (const [, x, y] of ring) rp += Math.hypot(x - cx, y - cy); rp /= ring.length;
+    const size = 10.12, cs = [...w525.text], adv = cs.map(c => meas(c, size, false)), total = adv.reduce((a, b) => a + b, 0);
+    const span = 2 * Math.PI * rp - 14, track = cs.length > 1 ? (span - total) / (cs.length - 1) : 0;
+    let th = Math.atan2(ring[0][1] - cx, ring[0][2] - cy), i = 0; const out = [];
+    for (const c of cs) { if (c !== ' ') out.push([i, cx + rp * Math.sin(th), cy + rp * Math.cos(th), -(th + adv[i] / 2 / rp)]); th += (adv[i] + track) / rp; i += c.length; }
+    BOOK.ring525 = out;
+  }
+}
 
 /* ================= level of detail ================= */
 // every surface is drawn at the middle detail while the page loads (so nothing comes into sight as a blur and sharpens);
@@ -6430,7 +6646,7 @@ function runChecks() {
   return rep;
 }
 window.__check = runChecks;
-window.__debug = {me, scene, camera, renderer, SURFS, TARGETS, RUN_LIST, SP, PN, OBST, FX, hitsAt, goTo, draw, groundAt, stanceFor, pickCentre, pickAt, openBoard, closeBoard, get boardOpen() { return boardIsOpen; }, tick: (dt, n = 1) => { for (let i = 0; i < n; i++) update(dt); }, advance: (dt, n = 1) => { for (let i = 0; i < n; i++) advance(dt); }, get space() { return curSpace && curSpace.key; }, levels: () => SURFS.map(s => s.level)};
+window.__debug = {me, scene, camera, renderer, SURFS, TARGETS, RUN_LIST, SP, PN, OBST, FX, hitsAt, goTo, draw, groundAt, stanceFor, pickCentre, pickAt, openBoard, closeBoard, get boardOpen() { return boardIsOpen; }, tick: (dt, n = 1) => { for (let i = 0; i < n; i++) update(dt); }, advance: (dt, n = 1) => { for (let i = 0; i < n; i++) advance(dt); }, get space() { return curSpace && curSpace.key; }, levels: () => SURFS.map(s => s.level), LINES, TITLES, BOOK, LOG};
 
 /* ================= start ================= */
 function enter() {
@@ -6511,6 +6727,7 @@ function frame(now) {
     await loadFonts();
     $('#sLoad').textContent = FONT_OK ? '책의 쪽들을 벽에 거는 중…' : '글꼴을 받지 못해 기기의 글꼴로 겁니다…';
     await new Promise(r => setTimeout(r, 20));
+    flowEnglish();
     flowDiary();
     squareUp('553');
     buildWorld();
