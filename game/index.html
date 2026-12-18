@@ -31,7 +31,7 @@
     <div class="post">
       <div class="carousel" role="region" aria-roledescription="carousel" aria-label="웨기스의 전설적인 전쟁 게임 트레일러와 스크린샷">
         <div class="track" tabindex="0">
-          <video src="media/trailer-ko.mp4" poster="media/trailer.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="트레일러"></video>
+          <iframe src="https://www.youtube.com/embed/wnMtNIbbTRg?enablejsapi=1&amp;rel=0&amp;hl=ko" title="트레일러" width="1920" height="1080" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           <img src="media/ko/01.jpg" width="1920" height="1080" alt="전투 화면: 애쉬의 공성">
           <img src="media/ko/02.jpg" width="1920" height="1080" alt="전투: 글로우에 맞서는 인간 군대" loading="lazy">
           <img src="media/ko/03.jpg" width="1920" height="1080" alt="작전지도: 영토 800곳의 대륙" loading="lazy">
@@ -124,7 +124,7 @@
   var n = slides.length, cur = 0;
   var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (var i = 0, shot = 0; i < n; i++) {
-    var b = document.createElement('button'), vid = slides[i].tagName === 'VIDEO';
+    var b = document.createElement('button'), vid = slides[i].tagName === 'IFRAME';
     b.type = 'button'; b.setAttribute('aria-label', vid ? '트레일러' : '스크린샷 ' + (++shot));
     if (vid) b.className = 'video';
     b.addEventListener('click', go.bind(null, i));
@@ -141,7 +141,7 @@
       dots.children[k].setAttribute('aria-current', k === i ? 'true' : 'false');
       slides[k].setAttribute('aria-hidden', k === i ? 'false' : 'true');
       // (the trailer stops when one moves on from it)
-      if (k !== i && slides[k].tagName === 'VIDEO' && !slides[k].paused) slides[k].pause();
+      if (k !== i && slides[k].tagName === 'IFRAME') slides[k].contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
     }
     prev.disabled = i === 0; next.disabled = i === n - 1;
     where.textContent = (i + 1) + ' / ' + n;
@@ -157,7 +157,6 @@
   prev.addEventListener('click', function () { go(cur - 1); });
   next.addEventListener('click', function () { go(cur + 1); });
   track.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'VIDEO') return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
   });
